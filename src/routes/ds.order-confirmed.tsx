@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { DigistoreScript, DS24_THANKYOU_BADGE } from "@/components/ds/DigistoreScript";
+import { DsQuietFooter } from "@/components/ds/DsQuietFooter";
+import { DS24_THANKYOU_BADGE } from "@/components/ds/DigistoreScript";
 
 export const Route = createFileRoute("/ds/order-confirmed")({
   component: DsOrderConfirmed,
@@ -104,11 +105,8 @@ function DsOrderConfirmed() {
             </a>
           </p>
         </section>
-
-        <div className="mt-8">
-          <DigistoreScript src={DS24_THANKYOU_BADGE} />
-        </div>
       </main>
+      <DsQuietFooter src={DS24_THANKYOU_BADGE} tone="light" />
     </div>
   );
 }

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { KIT_OFFERS, DS24_NO, DS24_PRODUCT_CHECKOUT, DS24_YES } from "@/config/checkouts";
 import { META_PIXEL_ID, UTMIFY_PIXEL_ID } from "@/config/pixels";
-import { VTURB_PLAYER_ID } from "@/config/vturb";
+import { VTURB_AB_ELEMENT_ID, VTURB_PLAYER_SCRIPT_URL, VTURB_VARIANTS } from "@/config/vturb";
 import { mergeQuery } from "@/lib/funnel-session";
-import { balanceAfterPath } from "@/lib/quiz-flow";
+import { TIMING, balanceAfterPath } from "@/lib/quiz-flow";
 
 describe("quiz balance", () => {
   it("ends at $6,112,500 when the entered amount is 500", () => {
@@ -58,9 +58,15 @@ describe("checkout links", () => {
 });
 
 describe("owner config stays empty of vendor ids", () => {
-  it("ships no pixel ids and keeps the vturb player id in one place", () => {
+  it("ships no pixel ids and uses the competitor A/B player", () => {
     expect(META_PIXEL_ID).toBe("");
     expect(UTMIFY_PIXEL_ID).toBe("");
-    expect(VTURB_PLAYER_ID).toBe("vid-6aef8b3377c651ee44d6b98f");
+    expect(VTURB_AB_ELEMENT_ID).toBe("ab-6aef8b14a315ca797236aba7");
+    expect(VTURB_PLAYER_SCRIPT_URL).toContain("/ab-test/6aef8b14a315ca797236aba7/player.js");
+    expect(VTURB_VARIANTS.map((variant) => variant.ctaRevealSeconds)).toEqual([120, 300]);
+  });
+
+  it("keeps the transformation wait short", () => {
+    expect(TIMING.loadingMs).toBe(5000);
   });
 });

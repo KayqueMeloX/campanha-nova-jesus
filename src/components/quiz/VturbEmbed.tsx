@@ -1,11 +1,16 @@
 import { useEffect, useRef } from "react";
 
-import { VTURB_AB_ELEMENT_ID, VTURB_PLAYER_SCRIPT_URL, VTURB_PLAYER_STYLE } from "@/config/vturb";
+import {
+  VTURB_AB_ELEMENT_ID,
+  VTURB_PLACEHOLDER_PADDING,
+  VTURB_PLAYER_SCRIPT_URL,
+  VTURB_PLAYER_STYLE,
+  VTURB_SCRIPT_DELAY_MS,
+} from "@/config/vturb";
 
 /**
- * VTurb smartplayer. Ids and script URLs live in src/config/vturb.ts.
- * The player script looks up the A/B test element, fills its preload,
- * rewrites the id to the vid- id, and loads smartplayer.js itself.
+ * Same mount the competitor uses: a 9:16 placeholder inside the A/B smartplayer,
+ * then player.js on the next tick. That script picks the variant and its pitchTime.
  */
 export function VturbEmbed() {
   const host = useRef<HTMLDivElement>(null);
@@ -13,19 +18,30 @@ export function VturbEmbed() {
   useEffect(() => {
     const parent = host.current;
     if (!parent || document.getElementById(VTURB_AB_ELEMENT_ID)) return;
-    const player = document.createElement("vturb-smartplayer");
-    player.id = VTURB_AB_ELEMENT_ID;
-    player.setAttribute("style", VTURB_PLAYER_STYLE);
-    parent.appendChild(player);
-    const script = document.createElement("script");
-    script.src = VTURB_PLAYER_SCRIPT_URL;
-    script.async = true;
-    parent.appendChild(script);
+    parent.innerHTML =
+      `<vturb-smartplayer id="${VTURB_AB_ELEMENT_ID}" style="${VTURB_PLAYER_STYLE}">` +
+      `<div class="vturb-player-placeholder" style="position: relative; width: 100%; padding: ${VTURB_PLACEHOLDER_PADDING} 0 0; z-index: 0; background-color: black;"></div>` +
+      `</vturb-smartplayer>`;
+    let script: HTMLScriptElement | null = null;
+    const timer = window.setTimeout(() => {
+      script = document.createElement("script");
+      script.src = VTURB_PLAYER_SCRIPT_URL;
+      script.async = true;
+      document.head.appendChild(script);
+    }, VTURB_SCRIPT_DELAY_MS);
     return () => {
-      script.remove();
-      player.remove();
+      window.clearTimeout(timer);
+      script?.remove();
+      parent.innerHTML = "";
     };
   }, []);
 
-  return <div className="mx-auto w-full max-w-[400px]" data-testid="vturb-player" ref={host} />;
+  return (
+    <div
+      className="mx-auto w-full max-w-[400px]"
+      style={{ aspectRatio: "9 / 16" }}
+      data-testid="vturb-player"
+      ref={host}
+    />
+  );
 }

@@ -251,3 +251,46 @@
 .ttt-dot {
   animation: ttt-dot 1.2s ease-in-out infinite;
 }
+
+/* Hide the badge until it has been moved into the page footer, so it never pushes the page. */
+body > .ds24b-top,
+body > .ds24b-bottom,
+body > [id^="ds24b-"] {
+  display: none !important;
+}
+
+/* Digistore24 badge stays in the page footer instead of a sticky bar. */
+.ds-quiet-footer .ds24b-container {
+  position: static !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: 42rem !important;
+  margin-inline: auto !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ds-quiet-badge .ds24b-top {
+  display: inline-flex !important;
+  width: auto !important;
+  justify-content: center !important;
+}
+
+.ds-quiet-badge .ds24b-trust,
+.ds-quiet-badge .ds24b-text {
+  display: none !important;
+}
+
+.ds-quiet-badge .ds24b-icon {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+}
+
+.ds-quiet-disclaimer .ds24b-bottom,
+.ds-quiet-disclaimer .ds24b-container {
+  position: static !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
