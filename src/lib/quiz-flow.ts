@@ -12,9 +12,11 @@
  */
 
 export const TIMING = {
-  answerPauseMs: 1100,
-  numberProcessingMs: 1400,
-  balanceAnimMs: 900,
+  /** Competitor advances 600ms after the answer click. Nothing longer sits between steps. */
+  answerPauseMs: 600,
+  numberProcessingMs: 600,
+  /** Competitor count-up duration. */
+  balanceAnimMs: 1200,
   toastMs: 3200,
   /** Was 28000ms. Shortened so the "Starting transformation" step does not sit idle. */
   loadingMs: 5000,
