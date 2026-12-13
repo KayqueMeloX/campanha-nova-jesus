@@ -66,7 +66,8 @@ describe("owner config stays empty of vendor ids", () => {
     expect(VTURB_VARIANTS.map((variant) => variant.ctaRevealSeconds)).toEqual([120, 300]);
   });
 
-  it("keeps the transformation wait short", () => {
+  it("keeps the transformation wait short and the step gap at the competitor 600ms", () => {
     expect(TIMING.loadingMs).toBe(5000);
+    expect(TIMING.answerPauseMs).toBe(600);
   });
 });

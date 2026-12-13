@@ -1,51 +1,97 @@
 /**
- * One cash-register element for the whole quiz.
- * It lives outside React so a step change cannot remount it and restart or cut the sound.
+ * Cash-register cue via the Web Audio API, matching the competitor:
+ * fetch the mp3, decode it to an AudioBuffer, unlock the context on the first
+ * gesture with a 1-sample buffer, then start() the decoded buffer.
+ * Playback is synchronous once the buffer is ready, so it lines up with pointerdown.
  */
-let cash: HTMLAudioElement | null = null;
+let ctx: AudioContext | null = null;
+let buffer: AudioBuffer | null = null;
+let loading: Promise<void> | null = null;
+let unlocked = false;
+let muted = false;
+let lastStart = -1;
 
-function element(): HTMLAudioElement {
-  if (!cash) {
-    cash = new Audio("/sounds/cash-register.mp3");
-    cash.preload = "auto";
-  }
-  return cash;
+function audioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const Ctor =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  ctx ??= new Ctor();
+  return ctx;
 }
 
-/** Decode the file during the first click so the later credit sound starts with the balance. */
-export function primeCashAudio(): void {
-  const audio = element();
-  if (audio.dataset["primed"] === "1") return;
-  audio.dataset["primed"] = "1";
-  const wasMuted = audio.muted;
-  audio.muted = true;
-  void audio
-    .play()
-    .then(() => {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = wasMuted;
+function loadBuffer(audio: AudioContext): Promise<void> {
+  if (buffer) return Promise.resolve();
+  loading ??= fetch("/sounds/cash-register.mp3")
+    .then((response) => (response.ok ? response.arrayBuffer() : null))
+    .then((data) => {
+      if (!data) throw new Error("missing cash-register audio");
+      return audio.decodeAudioData(data.slice(0));
+    })
+    .then((decoded) => {
+      buffer = decoded;
     })
     .catch(() => {
-      audio.muted = wasMuted;
+      loading = null;
     });
+  return loading;
 }
 
-export function setCashMuted(muted: boolean): void {
-  const audio = element();
-  audio.muted = muted;
-  if (muted) audio.pause();
+if (typeof window !== "undefined") {
+  const audio = audioContext();
+  if (audio) void loadBuffer(audio);
 }
 
-/** Start the register at the moment a new simulated credit appears. Does not run from render. */
-export function playCashCredit(): void {
-  const audio = element();
-  if (audio.muted) return;
-  audio.pause();
+/** Call inside the first user gesture so later start() is not blocked. */
+export function primeCashAudio(): void {
   try {
-    audio.currentTime = 0;
+    const audio = audioContext();
+    if (!audio) return;
+    if (audio.state === "suspended") void audio.resume();
+    if (!unlocked) {
+      const silent = audio.createBuffer(1, 1, 22050);
+      const src = audio.createBufferSource();
+      src.buffer = silent;
+      src.connect(audio.destination);
+      try {
+        src.start(0);
+      } catch {
+        // A suspended context rejects start(); resume() above unlocks the next tap.
+      }
+      unlocked = true;
+    }
+    void loadBuffer(audio);
   } catch {
-    // The file may not be seekable on the first tick; play() still starts at the beginning.
+    // Sound must never block the button that unlocked it.
   }
-  void audio.play().catch(() => undefined);
+}
+
+export function setCashMuted(value: boolean): void {
+  muted = value;
+}
+
+/** Play at the current audio clock. Ignores a second start within 300ms, same as the competitor. */
+export function playCashCredit(): void {
+  try {
+    const audio = audioContext();
+    if (!audio || muted) return;
+    if (audio.state === "suspended") void audio.resume();
+    if (!buffer) {
+      void loadBuffer(audio);
+      return;
+    }
+    const now = audio.currentTime;
+    if (lastStart >= 0 && now - lastStart < 0.3) return;
+    lastStart = now;
+    const gain = audio.createGain();
+    gain.gain.value = 0.7;
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.connect(gain);
+    gain.connect(audio.destination);
+    src.start(0);
+  } catch {
+    // Ignore autoplay rejection; the tap itself still advances the quiz.
+  }
 }

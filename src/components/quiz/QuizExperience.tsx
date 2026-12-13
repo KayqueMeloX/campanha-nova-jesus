@@ -116,12 +116,14 @@ function GoldButton({
   type = "button",
   disabled = false,
   onClick,
+  onPointerDown,
   testId,
 }: {
   children: ReactNode;
   type?: "button" | "submit";
   disabled?: boolean;
   onClick?: () => void;
+  onPointerDown?: () => void;
   testId?: string;
 }) {
   return (
@@ -129,6 +131,7 @@ function GoldButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
+      onPointerDown={onPointerDown}
       data-testid={testId}
       className="ttt-gold-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-base"
     >
@@ -300,6 +303,7 @@ export function QuizExperience() {
   const nameRef = useRef("");
   const unlockedRef = useRef<string[]>([...STARTER_UNLOCKED]);
   const alive = useRef(true);
+  const acting = useRef(false);
 
   useEffect(() => {
     alive.current = true;
@@ -313,6 +317,17 @@ export function QuizExperience() {
   }, [muted]);
 
   const step = STEPS[index];
+
+  useEffect(() => {
+    const upcoming = [STEPS[index + 1], STEPS[index + 2]];
+    for (const next of upcoming) {
+      if (next && "image" in next && typeof next.image === "string") {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = next.image;
+      }
+    }
+  }, [index]);
 
   function persist(nextName = nameRef.current, nextBalance = balanceRef.current) {
     saveProfile({
@@ -328,7 +343,6 @@ export function QuizExperience() {
     setBalance(balanceRef.current);
     setLastDelta(amount);
     setToast({ amount, key: Date.now() });
-    playCashCredit();
     persist();
   }
 
@@ -338,49 +352,51 @@ export function QuizExperience() {
     setUnlocked(unlockedRef.current);
   }
 
-  function goTo(nextIndex: number) {
+  function goTo(nextIndex: number, skipUnlockCredit = false) {
     const next = STEPS[nextIndex];
     if (!next) return;
     if (next.kind === "unlock") {
       unlockPortal(next.portalId);
-      if (next.credit > 0) addMoney(next.credit);
+      if (next.credit > 0 && !skipUnlockCredit) addMoney(next.credit);
     }
     setIndex(nextIndex);
     setBusy(false);
     setProcessing(false);
   }
 
-  function wait(ms: number) {
-    return new Promise<void>((resolve) => {
-      window.setTimeout(() => resolve(), ms);
-    });
-  }
-
-  async function submitNumber() {
-    if (busy) return;
+  function submitNumber() {
+    if (acting.current) return;
     const entered = Number.parseInt(digits, 10);
     if (!Number.isFinite(entered) || entered < 0) return;
+    acting.current = true;
+    primeCashAudio();
+    playCashCredit();
     setBusy(true);
     setProcessing(true);
-    await wait(TIMING.numberProcessingMs);
-    if (!alive.current) return;
-    setProcessing(false);
     addMoney(entered);
-    await wait(TIMING.balanceAnimMs + 350);
-    if (!alive.current) return;
-    addMoney(entered * 100);
-    await wait(TIMING.balanceAnimMs + 450);
-    if (!alive.current) return;
-    goTo(index + 1);
-  }
-
-  function pickOption(credit: number) {
-    if (busy) return;
-    setBusy(true);
-    if (credit > 0) addMoney(credit);
     window.setTimeout(() => {
       if (!alive.current) return;
+      addMoney(entered * 100);
       goTo(index + 1);
+      acting.current = false;
+    }, TIMING.answerPauseMs);
+  }
+
+  function pressAnswer(credit: number) {
+    if (acting.current) return;
+    acting.current = true;
+    primeCashAudio();
+    playCashCredit();
+    setBusy(true);
+    setProcessing(true);
+    if (credit > 0) addMoney(credit);
+    const next = STEPS[index + 1];
+    const skipUnlockCredit = Boolean(next?.kind === "unlock" && next.credit > 0 && credit <= 0);
+    if (skipUnlockCredit && next?.kind === "unlock") addMoney(next.credit);
+    window.setTimeout(() => {
+      if (!alive.current) return;
+      goTo(index + 1, skipUnlockCredit);
+      acting.current = false;
     }, TIMING.answerPauseMs);
   }
 
@@ -622,6 +638,11 @@ export function QuizExperience() {
                   type="submit"
                   disabled={busy || digits.length === 0}
                   testId="balance-continue"
+                  onPointerDown={() => {
+                    if (busy) return;
+                    submitNumber();
+                  }}
+                  onClick={() => submitNumber()}
                 >
                   {processing ? "Processing..." : "Continue"}
                 </GoldButton>
@@ -634,7 +655,8 @@ export function QuizExperience() {
                     type="button"
                     disabled={busy}
                     data-testid="quiz-option"
-                    onClick={() => pickOption(backdrop.credit)}
+                    onPointerDown={() => pressAnswer(backdrop.credit)}
+                    onClick={() => pressAnswer(backdrop.credit)}
                     className="ttt-answer rounded-lg px-4 py-3 text-left text-sm sm:text-base"
                   >
                     {option}
