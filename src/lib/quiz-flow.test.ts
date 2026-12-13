@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { KIT_OFFERS, DS24_NO, DS24_PRODUCT_CHECKOUT, DS24_YES } from "@/config/checkouts";
+import { OFFER_PITCH_SECONDS, OFFER_VSL_POSTER, OFFER_VSL_SRC } from "@/config/offer-vsl";
 import { META_PIXEL_ID, UTMIFY_PIXEL_ID } from "@/config/pixels";
-import { VTURB_AB_ELEMENT_ID, VTURB_PLAYER_SCRIPT_URL, VTURB_VARIANTS } from "@/config/vturb";
 import { mergeQuery } from "@/lib/funnel-session";
 import { TIMING, balanceAfterPath } from "@/lib/quiz-flow";
 
@@ -58,12 +58,12 @@ describe("checkout links", () => {
 });
 
 describe("owner config stays empty of vendor ids", () => {
-  it("ships no pixel ids and uses the competitor A/B player", () => {
+  it("ships no pixel ids and reveals seeds after the Time to Thrive pitch", () => {
     expect(META_PIXEL_ID).toBe("");
     expect(UTMIFY_PIXEL_ID).toBe("");
-    expect(VTURB_AB_ELEMENT_ID).toBe("ab-6aef8b14a315ca797236aba7");
-    expect(VTURB_PLAYER_SCRIPT_URL).toContain("/ab-test/6aef8b14a315ca797236aba7/player.js");
-    expect(VTURB_VARIANTS.map((variant) => variant.ctaRevealSeconds)).toEqual([120, 300]);
+    expect(OFFER_PITCH_SECONDS).toBe(300);
+    expect(OFFER_VSL_SRC).toBe("/media/vsl-time-to-thrive.mp4");
+    expect(OFFER_VSL_POSTER).toBe("/media/vsl-time-to-thrive-poster.jpg");
   });
 
   it("keeps the transformation wait short and the step gap at the competitor 600ms", () => {

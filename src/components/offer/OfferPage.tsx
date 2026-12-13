@@ -1,9 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { DsQuietFooter } from "@/components/ds/DsQuietFooter";
 import { DS24_SALES_BADGE } from "@/components/ds/DigistoreScript";
-import { VturbEmbed } from "@/components/quiz/VturbEmbed";
+import { OfferVslPlayer } from "@/components/offer/OfferVslPlayer";
 import { KIT_OFFERS, type KitOffer } from "@/config/checkouts";
+import {
+  OFFER_PITCH_KEY,
+  OFFER_PITCH_SECONDS,
+  OFFER_VSL_POSTER,
+  OFFER_VSL_SRC,
+} from "@/config/offer-vsl";
 import { useTrackedHref } from "@/hooks/use-tracked-href";
 import { captureIncomingQuery, readProfile, type FunnelProfile } from "@/lib/funnel-session";
 import { PORTALS, formatMoney } from "@/lib/quiz-flow";
@@ -58,9 +64,20 @@ function StoryCard({ children, tone = "navy" }: { children: ReactNode; tone?: "n
   );
 }
 
+function pitchAlreadySeen(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(OFFER_PITCH_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function OfferPage() {
   const [profile, setProfile] = useState<FunnelProfile>(FALLBACK);
   const [dateLabel, setDateLabel] = useState("");
+  const [seedsReady, setSeedsReady] = useState(false);
+  const pitchMarked = useRef(false);
 
   useEffect(() => {
     captureIncomingQuery();
@@ -74,7 +91,22 @@ export function OfferPage() {
     setDateLabel(
       new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
     );
+    if (pitchAlreadySeen()) {
+      pitchMarked.current = true;
+      setSeedsReady(true);
+    }
   }, []);
+
+  const onVslProgress = (seconds: number) => {
+    if (pitchMarked.current || seconds < OFFER_PITCH_SECONDS) return;
+    pitchMarked.current = true;
+    setSeedsReady(true);
+    try {
+      localStorage.setItem(OFFER_PITCH_KEY, "1");
+    } catch {
+      /* The buttons still show for this visit. */
+    }
+  };
 
   const portals = PORTALS.filter((portal) => profile.unlocked.includes(portal.id));
 
@@ -121,7 +153,11 @@ export function OfferPage() {
               Watch the video below to discover what comes next in your journey.
             </p>
             <div className="mt-4">
-              <VturbEmbed />
+              <OfferVslPlayer
+                src={OFFER_VSL_SRC}
+                poster={OFFER_VSL_POSTER}
+                onProgress={onVslProgress}
+              />
             </div>
           </section>
 
@@ -218,17 +254,21 @@ export function OfferPage() {
             </p>
           </section>
 
-          <h2 className="text-center font-serif text-2xl font-semibold text-white">
-            Make your choice
-          </h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {KIT_OFFERS.slice(0, 3).map((kit) => (
-              <KitCard key={kit.id} kit={kit} />
-            ))}
-          </div>
-          <div className="mx-auto w-full max-w-sm">
-            {KIT_OFFERS[3] ? <KitCard kit={KIT_OFFERS[3]} /> : null}
-          </div>
+          {seedsReady ? (
+            <div className="flex flex-col gap-4" data-testid="seed-choices">
+              <h2 className="text-center font-serif text-2xl font-semibold text-white">
+                Make your choice
+              </h2>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                {KIT_OFFERS.slice(0, 3).map((kit) => (
+                  <KitCard key={kit.id} kit={kit} />
+                ))}
+              </div>
+              <div className="mx-auto w-full max-w-sm">
+                {KIT_OFFERS[3] ? <KitCard kit={KIT_OFFERS[3]} /> : null}
+              </div>
+            </div>
+          ) : null}
 
           <section className="rounded-2xl border border-[#e6b325] bg-[#14180c] px-4 py-5 text-center">
             <h2 className="font-serif text-xl font-semibold text-[#f6d978]">

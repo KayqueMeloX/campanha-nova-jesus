@@ -454,24 +454,15 @@ const OFFER_IMAGE_URLS = [
   "/images/seed-47-new.webp",
   "/images/seed-77-new.webp",
   "/images/seed-100-new.webp",
+  "/media/vsl-time-to-thrive-poster.jpg",
   ...PORTALS.map((portal) => portal.image),
 ];
 
-/** Warm the offer page images and the VTurb script while the loading step runs. */
+/** Warm the offer images and the video poster. The sales video itself stays on metadata preload. */
 export function preloadOfferPage(): void {
   for (const src of OFFER_IMAGE_URLS) {
     const img = new Image();
     img.decoding = "async";
     img.src = src;
-  }
-  const existing = document.querySelector('link[data-preload="vturb-player"]');
-  if (!existing) {
-    const link = document.createElement("link");
-    link.rel = "prefetch";
-    link.as = "script";
-    link.href =
-      "https://scripts.converteai.net/b9caa012-7f84-46a7-9dd1-e301e6f20818/ab-test/6aef8b14a315ca797236aba7/player.js";
-    link.dataset["preload"] = "vturb-player";
-    document.head.appendChild(link);
   }
 }
