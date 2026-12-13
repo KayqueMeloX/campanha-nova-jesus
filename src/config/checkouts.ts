@@ -18,6 +18,27 @@ export const DS24_PRODUCT_CHECKOUT = {
   holySeals: "https://www.checkout-ds24.com/product/789720",
 } as const;
 
+/**
+ * Psalm 91 Divine Shield Prayer Pack, $17. This is an order bump on the four
+ * kit order forms, set in the Digistore24 panel. It has no button on this site.
+ */
+export const DS24_ORDER_BUMP = {
+  id: 789716,
+  name: "Psalm 91 Divine Shield Prayer Pack",
+  price: 17,
+} as const;
+
+/** Pages the Digistore24 panel should point at. The live host is set in the panel, not here. */
+export const DS24_SITE_PATHS = {
+  sales: "/offer",
+  thankYou: "/ds/order-confirmed",
+  refund: "/ds/refund",
+  activationPlan: "/ds/activation-plan",
+  activationOffer: "/ds/activation-offer",
+  vipPass: "/ds/vip-pass",
+  holySeals: "/ds/holy-seals",
+} as const;
+
 export const DS24_YES = "https://www.checkout-ds24.com/answer/yes?template=light";
 export const DS24_NO = "https://www.checkout-ds24.com/answer/no";
 
