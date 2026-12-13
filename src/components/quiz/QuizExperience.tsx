@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lock, Sparkles, UserRound, Volume2, VolumeX, Zap } from "lucide-react";
 
+import { playCashCredit, primeCashAudio, setCashMuted } from "@/lib/cash-sound";
+import { readStoredQuery, saveProfile } from "@/lib/funnel-session";
 import {
   LOADING_TOASTS,
   PORTALS,
@@ -9,11 +11,11 @@ import {
   TIMING,
   fillName,
   formatMoney,
+  preloadOfferPage,
   progressCaption,
   questionProgress,
   type QuizStep,
 } from "@/lib/quiz-flow";
-import { readStoredQuery, saveProfile } from "@/lib/funnel-session";
 
 function ThriveLogo({ compact = false }: { compact?: boolean }) {
   return (
@@ -33,6 +35,26 @@ function ThriveLogo({ compact = false }: { compact?: boolean }) {
 }
 
 function BankCard({ name, amount, delta }: { name: string; amount: number; delta: number }) {
+  const [shown, setShown] = useState(amount);
+  const shownRef = useRef(amount);
+
+  useEffect(() => {
+    const from = shownRef.current;
+    const to = amount;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / TIMING.balanceAnimMs);
+      const eased = 1 - (1 - t) ** 3;
+      const value = Math.round(from + (to - from) * eased);
+      shownRef.current = value;
+      setShown(value);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [amount]);
+
   return (
     <div className="mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl shadow-lg">
       <div className="bg-[#0c2348] px-4 py-2 text-white">
@@ -44,7 +66,7 @@ function BankCard({ name, amount, delta }: { name: string; amount: number; delta
       <div className="bg-white px-4 py-3 text-[#0c2348]">
         <div className="text-[11px] text-neutral-500">Your simulated balance</div>
         <div className="text-[1.65rem] font-bold leading-tight tracking-tight">
-          {formatMoney(amount)}
+          {formatMoney(shown)}
         </div>
         {delta > 0 ? (
           <div className="text-sm font-semibold text-emerald-600">↗ +{formatMoney(delta)}</div>
@@ -65,7 +87,12 @@ function PortalRow({ unlocked }: { unlocked: readonly string[] }) {
           key={portal.id}
           className="rounded-xl border border-[#e6c15a] bg-[#141000]/80 p-1 shadow-[0_0_12px_rgba(230,180,40,0.25)]"
         >
-          <img src={portal.image} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <img
+            src={portal.image}
+            alt=""
+            decoding="async"
+            className="aspect-[4/3] w-full rounded-lg object-cover"
+          />
           <p className="mt-1 text-center text-[8px] font-semibold leading-tight text-[#f6d978] sm:text-[10px]">
             {portal.label}
           </p>
@@ -116,12 +143,151 @@ function isQuestion(
   return step?.kind === "number" || step?.kind === "choice";
 }
 
+function TransformationLoader({
+  name,
+  balance,
+  muted,
+  onToggleMute,
+}: {
+  name: string;
+  balance: number;
+  muted: boolean;
+  onToggleMute: () => void;
+}) {
+  const [progress, setProgress] = useState(0);
+  const [toastIndex, setToastIndex] = useState(0);
+
+  useEffect(() => {
+    preloadOfferPage();
+    const started = performance.now();
+    let frame = 0;
+    let last = -1;
+    let redirected = false;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - started) / TIMING.loadingMs);
+      const pct = t >= 1 ? 100 : Math.floor(t * 100);
+      if (pct !== last) {
+        last = pct;
+        setProgress(pct);
+      }
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      if (redirected) return;
+      redirected = true;
+      const stored = readStoredQuery();
+      const search = window.location.search || (stored ? `?${stored}` : "");
+      window.location.assign(`/offer${search}`);
+    };
+    frame = requestAnimationFrame(tick);
+    const toastTimer = window.setInterval(() => {
+      setToastIndex((current) => (current + 1) % LOADING_TOASTS.length);
+    }, TIMING.loadingToastMs);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearInterval(toastTimer);
+    };
+  }, []);
+
+  const loadingToast = LOADING_TOASTS[toastIndex] ?? LOADING_TOASTS[0];
+
+  return (
+    <main
+      data-testid="quiz-loading"
+      className="relative min-h-screen bg-cover bg-center px-3 py-8"
+      style={{ backgroundImage: "url(/images/manifestation-boost-bg.webp)" }}
+    >
+      <button
+        type="button"
+        aria-label={muted ? "Unmute sound" : "Mute sound"}
+        onClick={onToggleMute}
+        className="fixed right-3 top-3 z-40 grid h-9 w-9 place-items-center rounded-full border border-[#f5c518] bg-black/50 text-[#f5c518]"
+      >
+        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+      </button>
+      <div className="pointer-events-none absolute right-4 top-16 z-30 max-w-[260px] rounded-xl border border-[#e6b325] bg-black/80 px-3 py-2 text-xs text-[#f6d978]">
+        <div className="text-[10px] font-bold tracking-widest text-[#f5c518]">PROCESSING</div>
+        {loadingToast}
+      </div>
+      <section className="relative mx-auto w-full max-w-[520px] rounded-3xl border-2 border-[#e6b325] bg-[#070b14]/92 px-4 py-7 text-center shadow-[0_0_40px_rgba(230,179,37,0.25)]">
+        <span className="absolute left-6 top-8 h-3 w-3 rounded-full bg-[#f5c518] shadow-[0_0_12px_#f5c518]" />
+        <span className="absolute right-8 top-16 h-2.5 w-2.5 rounded-full bg-[#f5c518]" />
+        <ThriveLogo compact />
+        <h2 className="mt-4 font-serif text-2xl font-bold leading-tight text-white sm:text-3xl">
+          {name}, your Divine Manifestation Script is being created...
+        </h2>
+        <div className="mx-auto mt-2 h-[2px] w-24 bg-[#f5c518]" />
+        <p className="mt-3 text-sm font-semibold text-[#f5c518]">
+          Processing your answers with divine precision
+        </p>
+        <div className="mt-4">
+          <BankCard name={name} amount={balance} delta={0} />
+        </div>
+        <div className="mt-5">
+          <div className="h-2.5 overflow-hidden rounded-full bg-[#1c2433]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#c48a00] to-[#ffe566]"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="mt-1 flex items-center justify-between text-sm">
+            <span className="text-xs italic text-[#f6d978]/80">Starting transformation...</span>
+            <span className="text-2xl font-bold text-[#f5c518]">{progress}%</span>
+          </div>
+        </div>
+        <div className="mt-6 flex items-center gap-3 text-[#f5c518]">
+          <span className="h-px flex-1 bg-[#e6b325]/50" />
+          <span className="text-sm font-semibold">Unlocked Portals</span>
+          <span className="h-px flex-1 bg-[#e6b325]/50" />
+        </div>
+        <div className="mt-3 grid grid-cols-5 gap-2">
+          {PORTALS.map((portal) => (
+            <div
+              key={portal.id}
+              className="relative rounded-xl border border-[#e6b325] bg-black/40 p-1"
+            >
+              <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-[#f5c518] text-[10px] font-bold text-black">
+                ✓
+              </span>
+              <img
+                src={portal.image}
+                alt=""
+                decoding="async"
+                className="aspect-square w-full rounded-lg object-cover"
+              />
+              <p className="mt-1 text-[8px] leading-tight text-[#f6d978] sm:text-[10px]">
+                {portal.label}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 font-serif text-sm italic text-white/80">
+          “We&apos;re preparing your Divine Manifestation Script, based on everything you&apos;ve
+          told us, {name}...”
+        </p>
+        <p className="mt-2 text-xs text-neutral-400">You will be redirected automatically</p>
+        <div className="mt-3 flex justify-center gap-2">
+          <span className="ttt-dot h-2.5 w-2.5 rounded-full bg-[#f5c518]" />
+          <span
+            className="ttt-dot h-2.5 w-2.5 rounded-full bg-[#f5c518]"
+            style={{ animationDelay: "0.2s" }}
+          />
+          <span
+            className="ttt-dot h-2.5 w-2.5 rounded-full bg-[#f5c518]"
+            style={{ animationDelay: "0.4s" }}
+          />
+        </div>
+      </section>
+    </main>
+  );
+}
+
 export function QuizExperience() {
   const [index, setIndex] = useState(0);
   const [name, setName] = useState("");
   const [nameDraft, setNameDraft] = useState("");
   const [balance, setBalance] = useState(0);
-  const [shownBalance, setShownBalance] = useState(0);
   const [lastDelta, setLastDelta] = useState(0);
   const [toast, setToast] = useState<{ amount: number; key: number } | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -129,15 +295,10 @@ export function QuizExperience() {
   const [muted, setMuted] = useState(false);
   const [unlocked, setUnlocked] = useState<string[]>([...STARTER_UNLOCKED]);
   const [busy, setBusy] = useState(false);
-  const [loadProgress, setLoadProgress] = useState(0);
-  const [loadToast, setLoadToast] = useState(0);
 
   const balanceRef = useRef(0);
   const nameRef = useRef("");
   const unlockedRef = useRef<string[]>([...STARTER_UNLOCKED]);
-  const mutedRef = useRef(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const shownRef = useRef(0);
   const alive = useRef(true);
 
   useEffect(() => {
@@ -148,25 +309,8 @@ export function QuizExperience() {
   }, []);
 
   useEffect(() => {
-    mutedRef.current = muted;
+    setCashMuted(muted);
   }, [muted]);
-
-  useEffect(() => {
-    const from = shownRef.current;
-    const to = balance;
-    const start = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / TIMING.balanceAnimMs);
-      const eased = 1 - (1 - t) ** 3;
-      const value = Math.round(from + (to - from) * eased);
-      shownRef.current = value;
-      setShownBalance(value);
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [balance]);
 
   const step = STEPS[index];
 
@@ -178,20 +322,13 @@ export function QuizExperience() {
     });
   }
 
-  function playCash() {
-    const audio = audioRef.current;
-    if (!audio || mutedRef.current) return;
-    audio.currentTime = 0;
-    void audio.play().catch(() => undefined);
-  }
-
   function addMoney(amount: number) {
     if (amount <= 0) return;
     balanceRef.current += amount;
     setBalance(balanceRef.current);
     setLastDelta(amount);
     setToast({ amount, key: Date.now() });
-    playCash();
+    playCashCredit();
     persist();
   }
 
@@ -252,36 +389,6 @@ export function QuizExperience() {
     const id = window.setTimeout(() => setToast(null), TIMING.toastMs);
     return () => window.clearTimeout(id);
   }, [toast]);
-
-  useEffect(() => {
-    if (step?.kind !== "loading") return;
-    persist();
-    const started = performance.now();
-    let frame = 0;
-    let redirected = false;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - started) / TIMING.loadingMs);
-      setLoadProgress(Math.round(t * 100));
-      if (t < 1) {
-        frame = requestAnimationFrame(tick);
-        return;
-      }
-      if (redirected) return;
-      redirected = true;
-      const stored = readStoredQuery();
-      const search = window.location.search || (stored ? `?${stored}` : "");
-      window.location.assign(`/offer${search}`);
-    };
-    frame = requestAnimationFrame(tick);
-    const toastTimer = window.setInterval(() => {
-      setLoadToast((current) => (current + 1) % LOADING_TOASTS.length);
-    }, TIMING.loadingToastMs);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearInterval(toastTimer);
-    };
-    // The loading screen runs once, for the step that is on screen when it mounts.
-  }, [step?.kind]);
 
   const toastNode = toast ? (
     <div
@@ -344,6 +451,7 @@ export function QuizExperience() {
             event.preventDefault();
             const trimmed = nameDraft.trim().replace(/\s+/g, " ");
             if (!trimmed) return;
+            primeCashAudio();
             nameRef.current = trimmed;
             setName(trimmed);
             persist(trimmed, 0);
@@ -377,7 +485,6 @@ export function QuizExperience() {
             </GoldButton>
           </div>
         </form>
-        <audio ref={audioRef} src="/sounds/cash-register.mp3" preload="auto" />
       </main>
     );
   }
@@ -387,7 +494,7 @@ export function QuizExperience() {
       <main
         data-testid="quiz-phrase"
         className="flex min-h-screen items-center justify-center bg-cover bg-center px-4 py-10"
-        style={{ backgroundImage: "url(/images/celestial-background.jpg)" }}
+        style={{ backgroundImage: "url(/images/celestial-background.webp)" }}
       >
         <div className="w-full max-w-md">
           <ThriveLogo />
@@ -412,94 +519,18 @@ export function QuizExperience() {
             </div>
           </div>
         </div>
-        <audio ref={audioRef} src="/sounds/cash-register.mp3" preload="auto" />
       </main>
     );
   }
 
   if (step.kind === "loading") {
-    const loadingToast = LOADING_TOASTS[loadToast] ?? LOADING_TOASTS[0];
     return (
-      <main
-        data-testid="quiz-loading"
-        className="relative min-h-screen bg-cover bg-center px-3 py-8"
-        style={{ backgroundImage: "url(/images/manifestation-boost-bg.png)" }}
-      >
-        {muteButton}
-        <div className="pointer-events-none absolute right-4 top-16 z-30 max-w-[260px] rounded-xl border border-[#e6b325] bg-black/80 px-3 py-2 text-xs text-[#f6d978]">
-          <div className="text-[10px] font-bold tracking-widest text-[#f5c518]">PROCESSING</div>
-          {loadingToast}
-        </div>
-        <section className="relative mx-auto w-full max-w-[520px] rounded-3xl border-2 border-[#e6b325] bg-[#070b14]/92 px-4 py-7 text-center shadow-[0_0_40px_rgba(230,179,37,0.25)]">
-          <span className="absolute left-6 top-8 h-3 w-3 rounded-full bg-[#f5c518] shadow-[0_0_12px_#f5c518]" />
-          <span className="absolute right-8 top-16 h-2.5 w-2.5 rounded-full bg-[#f5c518]" />
-          <ThriveLogo compact />
-          <h2 className="mt-4 font-serif text-2xl font-bold leading-tight text-white sm:text-3xl">
-            {name}, your Divine Manifestation Script is being created...
-          </h2>
-          <div className="mx-auto mt-2 h-[2px] w-24 bg-[#f5c518]" />
-          <p className="mt-3 text-sm font-semibold text-[#f5c518]">
-            Processing your answers with divine precision
-          </p>
-          <div className="mt-4">
-            <BankCard name={name} amount={shownBalance} delta={0} />
-          </div>
-          <div className="mt-5">
-            <div className="h-2.5 overflow-hidden rounded-full bg-[#1c2433]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#c48a00] to-[#ffe566]"
-                style={{ width: `${loadProgress}%` }}
-              />
-            </div>
-            <div className="mt-1 flex items-center justify-between text-sm">
-              <span className="text-xs italic text-[#f6d978]/80">Starting transformation...</span>
-              <span className="text-2xl font-bold text-[#f5c518]">{loadProgress}%</span>
-            </div>
-          </div>
-          <div className="mt-6 flex items-center gap-3 text-[#f5c518]">
-            <span className="h-px flex-1 bg-[#e6b325]/50" />
-            <span className="text-sm font-semibold">Unlocked Portals</span>
-            <span className="h-px flex-1 bg-[#e6b325]/50" />
-          </div>
-          <div className="mt-3 grid grid-cols-5 gap-2">
-            {PORTALS.map((portal) => (
-              <div
-                key={portal.id}
-                className="relative rounded-xl border border-[#e6b325] bg-black/40 p-1"
-              >
-                <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-[#f5c518] text-[10px] font-bold text-black">
-                  ✓
-                </span>
-                <img
-                  src={portal.image}
-                  alt=""
-                  className="aspect-square w-full rounded-lg object-cover"
-                />
-                <p className="mt-1 text-[8px] leading-tight text-[#f6d978] sm:text-[10px]">
-                  {portal.label}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 font-serif text-sm italic text-white/80">
-            “We&apos;re preparing your Divine Manifestation Script, based on everything you&apos;ve
-            told us, {name}...”
-          </p>
-          <p className="mt-2 text-xs text-neutral-400">You will be redirected automatically</p>
-          <div className="mt-3 flex justify-center gap-2">
-            <span className="ttt-dot h-2.5 w-2.5 rounded-full bg-[#f5c518]" />
-            <span
-              className="ttt-dot h-2.5 w-2.5 rounded-full bg-[#f5c518]"
-              style={{ animationDelay: "0.2s" }}
-            />
-            <span
-              className="ttt-dot h-2.5 w-2.5 rounded-full bg-[#f5c518]"
-              style={{ animationDelay: "0.4s" }}
-            />
-          </div>
-        </section>
-        <audio ref={audioRef} src="/sounds/cash-register.mp3" preload="auto" />
-      </main>
+      <TransformationLoader
+        name={name}
+        balance={balance}
+        muted={muted}
+        onToggleMute={() => setMuted((value) => !value)}
+      />
     );
   }
 
@@ -521,7 +552,7 @@ export function QuizExperience() {
       data-testid="quiz-question"
       data-step={step.kind}
       className="min-h-screen bg-black bg-cover bg-center text-white"
-      style={{ backgroundImage: "url(/images/celestial-background.jpg)" }}
+      style={{ backgroundImage: "url(/images/celestial-background.webp)" }}
     >
       {muteButton}
       {toastNode}
@@ -531,7 +562,7 @@ export function QuizExperience() {
           Hello, {name} Your Journey has begun...
         </p>
         <div className="mt-3">
-          <BankCard name={name} amount={shownBalance} delta={lastDelta} />
+          <BankCard name={name} amount={balance} delta={lastDelta} />
         </div>
         <div className="mt-4">
           <div className="h-1.5 overflow-hidden rounded-full bg-[#1a2230]">
@@ -641,7 +672,7 @@ export function QuizExperience() {
                 <p className="mt-2 text-sm text-white/90">{fillName(modal.body, name)}</p>
                 {modal.showNewBalance ? (
                   <div className="mt-4 rounded-lg bg-[#0c2348] px-3 py-2 text-sm font-bold text-white">
-                    New Balance: {formatMoney(shownBalance)}
+                    New Balance: {formatMoney(balance)}
                   </div>
                 ) : null}
               </>
@@ -664,7 +695,6 @@ export function QuizExperience() {
           </div>
         </div>
       ) : null}
-      <audio ref={audioRef} src="/sounds/cash-register.mp3" preload="auto" />
     </div>
   );
 }

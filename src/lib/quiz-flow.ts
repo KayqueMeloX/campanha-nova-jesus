@@ -16,8 +16,9 @@ export const TIMING = {
   numberProcessingMs: 1400,
   balanceAnimMs: 900,
   toastMs: 3200,
-  loadingMs: 28000,
-  loadingToastMs: 4500,
+  /** Was 28000ms. Shortened so the "Starting transformation" step does not sit idle. */
+  loadingMs: 5000,
+  loadingToastMs: 1600,
 } as const;
 
 export interface Portal {
@@ -28,16 +29,16 @@ export interface Portal {
 
 /** Display order. 100x Multiplication stays last and is visible from the first question. */
 export const PORTALS: readonly Portal[] = [
-  { id: "future", label: "I Choose My Future", image: "/images/choose-future.png" },
-  { id: "faith", label: "Faith Decision", image: "/images/faith-decision.png" },
-  { id: "home", label: "Dream Home", image: "/images/dream-home.png" },
-  { id: "car", label: "Dream Car", image: "/images/dream-car.png" },
-  { id: "family", label: "Happy Family", image: "/images/happy-family.png" },
-  { id: "health", label: "Perfect Health", image: "/images/perfect-health.png" },
-  { id: "abundance", label: "Abundance", image: "/images/abundance.png" },
-  { id: "boost", label: "100x Boost", image: "/images/100x-boost-new.png" },
-  { id: "blocks", label: "Blocks Broken", image: "/images/blocks-broken.png" },
-  { id: "mult", label: "100x Multiplication", image: "/images/100x-multiplication-new.png" },
+  { id: "future", label: "I Choose My Future", image: "/images/choose-future.webp" },
+  { id: "faith", label: "Faith Decision", image: "/images/faith-decision.webp" },
+  { id: "home", label: "Dream Home", image: "/images/dream-home.webp" },
+  { id: "car", label: "Dream Car", image: "/images/dream-car.webp" },
+  { id: "family", label: "Happy Family", image: "/images/happy-family.webp" },
+  { id: "health", label: "Perfect Health", image: "/images/perfect-health.webp" },
+  { id: "abundance", label: "Abundance", image: "/images/abundance.webp" },
+  { id: "boost", label: "100x Boost", image: "/images/100x-boost-new.webp" },
+  { id: "blocks", label: "Blocks Broken", image: "/images/blocks-broken.webp" },
+  { id: "mult", label: "100x Multiplication", image: "/images/100x-multiplication-new.webp" },
 ];
 
 export const STARTER_UNLOCKED = ["mult"] as const;
@@ -83,7 +84,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "100x Multiplication",
     body: "{name}, today I'm adding 100x more to your account — do you believe?",
     button: "YES! I receive 100x more!",
-    image: "/images/100x-multiplication-new.png",
+    image: "/images/100x-multiplication-new.webp",
     credit: 0,
     showNewBalance: true,
   },
@@ -130,7 +131,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "I Choose My Future",
     body: "The power to change your life is in your hands!",
     button: "Continue Evolution",
-    image: "/images/choose-future.png",
+    image: "/images/choose-future.webp",
     credit: 50_000,
     showNewBalance: false,
   },
@@ -182,7 +183,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Faith Decision",
     body: "🙏 Your Faith Will Move Mountains",
     button: "Continue Evolution",
-    image: "/images/faith-decision.png",
+    image: "/images/faith-decision.webp",
     credit: 100_000,
     showNewBalance: false,
   },
@@ -205,7 +206,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Dream Home",
     body: "🏠 Your Dream Home Is on Its Way",
     button: "Continue Evolution",
-    image: "/images/dream-home.png",
+    image: "/images/dream-home.webp",
     credit: 250_000,
     showNewBalance: false,
   },
@@ -228,7 +229,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Dream Car",
     body: "🚗 Your Dream Car Is Reserved",
     button: "Continue Evolution",
-    image: "/images/dream-car.png",
+    image: "/images/dream-car.webp",
     credit: 250_000,
     showNewBalance: false,
   },
@@ -251,7 +252,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Happy Family",
     body: "👨‍👩‍👧‍👦 The Happy Family You Deserve",
     button: "Continue Evolution",
-    image: "/images/happy-family.png",
+    image: "/images/happy-family.webp",
     credit: 250_000,
     showNewBalance: false,
   },
@@ -274,7 +275,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Perfect Health",
     body: "❤️ Your Perfect Health Is Activated",
     button: "Continue Evolution",
-    image: "/images/perfect-health.png",
+    image: "/images/perfect-health.webp",
     credit: 250_000,
     showNewBalance: false,
   },
@@ -297,7 +298,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Abundance",
     body: "💸 Imagine… $277,000 being deposited into your account right now!",
     button: "YES! I believe, I receive!",
-    image: "/images/abundance.png",
+    image: "/images/abundance.webp",
     credit: 2_277_000,
     showNewBalance: false,
   },
@@ -305,7 +306,7 @@ export const STEPS: readonly QuizStep[] = [
     kind: "message",
     body: "Your manifestation potential depends on your choice, think big to manifest big things, you are the size of your courage.",
     button: "Continue Journey",
-    image: "/images/abundance.png",
+    image: "/images/abundance.webp",
   },
   {
     kind: "choice",
@@ -327,7 +328,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "100x Boost",
     body: "⚡ Your Manifestation Power Just Multiplied by 100x",
     button: "Continue Evolution",
-    image: "/images/100x-boost-new.png",
+    image: "/images/100x-boost-new.webp",
     credit: 0,
     showNewBalance: false,
   },
@@ -358,7 +359,7 @@ export const STEPS: readonly QuizStep[] = [
     title: "Blocks Broken",
     body: "🔓 All Mental Blocks Have Been Removed",
     button: "Continue Evolution",
-    image: "/images/blocks-broken.png",
+    image: "/images/blocks-broken.webp",
     credit: 300_000,
     showNewBalance: false,
   },
@@ -444,4 +445,31 @@ export function questionProgress(index: number): number {
     if (step && (step.kind === "number" || step.kind === "choice")) return step.progress;
   }
   return 5;
+}
+
+const OFFER_IMAGE_URLS = [
+  "/images/seed-27-new.webp",
+  "/images/seed-47-new.webp",
+  "/images/seed-77-new.webp",
+  "/images/seed-100-new.webp",
+  ...PORTALS.map((portal) => portal.image),
+];
+
+/** Warm the offer page images and the VTurb script while the loading step runs. */
+export function preloadOfferPage(): void {
+  for (const src of OFFER_IMAGE_URLS) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+  }
+  const existing = document.querySelector('link[data-preload="vturb-player"]');
+  if (!existing) {
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.as = "script";
+    link.href =
+      "https://scripts.converteai.net/b9caa012-7f84-46a7-9dd1-e301e6f20818/ab-test/6aef8b14a315ca797236aba7/player.js";
+    link.dataset["preload"] = "vturb-player";
+    document.head.appendChild(link);
+  }
 }

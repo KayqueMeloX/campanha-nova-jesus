@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import { DigistoreScript, DS24_SALES_BADGE } from "@/components/ds/DigistoreScript";
+import { DsQuietFooter } from "@/components/ds/DsQuietFooter";
+import { DS24_SALES_BADGE } from "@/components/ds/DigistoreScript";
 import { VturbEmbed } from "@/components/quiz/VturbEmbed";
 import { KIT_OFFERS, type KitOffer } from "@/config/checkouts";
 import { useTrackedHref } from "@/hooks/use-tracked-href";
@@ -20,6 +21,10 @@ function KitCard({ kit }: { kit: KitOffer }) {
       <img
         src={kit.image}
         alt={kit.imageAlt}
+        width={440}
+        height={440}
+        loading="lazy"
+        decoding="async"
         className="aspect-square w-full max-w-[220px] rounded-xl border-2 border-[#e6b325] object-cover"
       />
       <h3 className="mt-3 font-serif text-lg font-semibold text-[#f6d978]">{kit.name}</h3>
@@ -130,6 +135,10 @@ export function OfferPage() {
                   <img
                     src={portal.image}
                     alt=""
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                    decoding="async"
                     className="aspect-square w-full rounded-lg border border-[#e6b325] object-cover"
                   />
                   <p className="mt-1 text-[9px] leading-tight text-[#f6d978] sm:text-xs">
@@ -236,37 +245,10 @@ export function OfferPage() {
           </section>
         </main>
 
-        <footer className="border-t border-white/10 px-4 py-8 text-center text-xs text-neutral-400">
-          <p>
-            © {new Date().getFullYear()} Time to Thrive. Digital products only — nothing is shipped.
-          </p>
-          <p className="mx-auto mt-3 max-w-2xl">
-            Our order process is conducted by our online reseller Digistore24 Inc. Digistore24 Inc.
-            is the merchant of record for all purchases.
-          </p>
-          <p className="mt-3">
-            <a href="/terms" className="underline">
-              Terms
-            </a>{" "}
-            ·{" "}
-            <a href="/privacy" className="underline">
-              Privacy
-            </a>{" "}
-            ·{" "}
-            <a href="/ds/refund" className="underline">
-              Refunds
-            </a>{" "}
-            ·{" "}
-            <a href="/support" className="underline">
-              Support
-            </a>{" "}
-            ·{" "}
-            <a href="/imprint" className="underline">
-              Imprint
-            </a>
-          </p>
-        </footer>
-        <DigistoreScript src={DS24_SALES_BADGE} />
+        <DsQuietFooter
+          src={DS24_SALES_BADGE}
+          note="Our order process is conducted by our online reseller Digistore24 Inc. Digistore24 Inc. is the merchant of record for all purchases. Digital products only — nothing is shipped."
+        />
       </div>
     </div>
   );
