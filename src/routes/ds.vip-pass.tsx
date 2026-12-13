@@ -120,9 +120,6 @@ function DsVipPass() {
           height={420}
           className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary"
         />
-        <p className="text-xs text-muted-foreground">
-          Placeholder image — replace public/media/faith-sanctuary-phone.jpg.
-        </p>
         {offer}
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">
           {FEATURES.map((feature) => (

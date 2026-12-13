@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { KIT_OFFERS, DS24_NO, DS24_PRODUCT_CHECKOUT, DS24_YES } from "@/config/checkouts";
+import {
+  DS24_NO,
+  DS24_ORDER_BUMP,
+  DS24_PRODUCT_CHECKOUT,
+  DS24_SITE_PATHS,
+  DS24_YES,
+  KIT_OFFERS,
+} from "@/config/checkouts";
 import { OFFER_PITCH_SECONDS, OFFER_VSL_POSTER, OFFER_VSL_SRC } from "@/config/offer-vsl";
 import { META_PIXEL_ID, UTMIFY_PIXEL_ID } from "@/config/pixels";
 import { mergeQuery } from "@/lib/funnel-session";
@@ -36,6 +43,24 @@ describe("checkout links", () => {
     expect(DS24_PRODUCT_CHECKOUT.holySeals).toBe("https://www.checkout-ds24.com/product/789720");
     expect(DS24_YES).toBe("https://www.checkout-ds24.com/answer/yes?template=light");
     expect(DS24_NO).toBe("https://www.checkout-ds24.com/answer/no");
+    expect(DS24_ORDER_BUMP.id).toBe(789716);
+    expect(DS24_SITE_PATHS).toEqual({
+      sales: "/offer",
+      thankYou: "/ds/order-confirmed",
+      refund: "/ds/refund",
+      activationPlan: "/ds/activation-plan",
+      activationOffer: "/ds/activation-offer",
+      vipPass: "/ds/vip-pass",
+      holySeals: "/ds/holy-seals",
+    });
+  });
+
+  it("keeps Digistore24 able to recognize a Yes link after UTMs are added", () => {
+    const href = mergeQuery(DS24_YES, "utm_source=ig&utm_medium=cpc&fbclid=fb123");
+    const match = href.match(/(.*\/answer\/)(yes|no)(\/*|\/*\?.*)$/i);
+    expect(match?.[2]).toBe("yes");
+    expect(match?.[3]).toContain("template=light");
+    expect(match?.[3]).toContain("utm_source=ig");
   });
 
   it("appends the landing query string without dropping existing params", () => {

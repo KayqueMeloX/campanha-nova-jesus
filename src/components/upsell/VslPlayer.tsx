@@ -6,11 +6,9 @@ export function VslPlayer({ src, poster }: { src: string; poster?: string }) {
         playsInline
         poster={poster}
         src={src}
+        preload="metadata"
         className="aspect-video w-full rounded-xl border border-primary bg-black"
       />
-      <figcaption className="mt-2 text-xs text-muted-foreground">
-        Placeholder video — replace the file in public/media when the real message is ready.
-      </figcaption>
     </figure>
   );
 }
