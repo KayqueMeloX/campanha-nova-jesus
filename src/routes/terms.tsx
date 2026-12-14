@@ -7,7 +7,11 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms" },
-      { name: "description", content: "Terms for digital prayer kits sold through Digistore24." },
+      {
+        name: "description",
+        content:
+          "Terms for digital prayer kits. Payments are processed securely by the checkout provider. 60-day money-back guarantee.",
+      },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -15,22 +19,34 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <LegalPage title="Terms">
+    <LegalPage title="Terms" refundHref="/refund" kitsHref="/ds">
       <p>
-        These pages sell digital prayer kits and related digital guides. Payment is processed by our
-        reseller Digistore24, which is the merchant of record. Prices shown are one-time payments in
-        USD. There is no subscription.
+        These pages sell digital prayer kits and related digital guides. Payments are processed
+        securely by the checkout provider. Prices shown are one-time payments in USD. There is no
+        subscription.
       </p>
       <p>
-        After checkout you receive instant digital access by download link in your Digistore24 order
-        confirmation email and on the Digistore24 receipt page. Nothing is shipped.
+        After checkout, the download link is emailed to the address you entered and shown on the
+        checkout receipt. Nothing is shipped.
       </p>
+      <p>
+        The files are written prayers and readings for personal use. They are not financial,
+        medical, legal, or psychological advice, and they are not a promise of income, health, or
+        any other result.
+      </p>
+      <p>The files are for your personal use. Please do not resell or redistribute them.</p>
       <p>
         Every purchase is covered by a 60-day money-back guarantee. See the{" "}
-        <a href="/ds/refund" className="underline">
+        <a href="/refund" className="underline">
           refund policy
         </a>
         .
+      </p>
+      <p>
+        Contact:{" "}
+        <a href="mailto:support.fakko.solutions@gmail.com" className="underline">
+          support.fakko.solutions@gmail.com
+        </a>
       </p>
     </LegalPage>
   );
