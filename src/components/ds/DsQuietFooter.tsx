@@ -4,16 +4,15 @@ const EARNINGS =
   "These earnings are not representative for the average participants. The average participant will earn significantly less or no money at all through this product or service.";
 
 /**
- * Loads the official badge script (50322 or 50323), then moves its bar and
- * disclaimer into this footer so they are not fixed over the page.
- * The disclaimer wording and Digistore24 links stay the ones the script injects.
+ * Optional badge slot. When a script URL is passed, its bar is moved into this
+ * footer so it is not fixed over the page.
  */
 export function DsQuietFooter({
   src,
   note,
   tone = "dark",
 }: {
-  src: string;
+  src?: string;
   note?: string;
   tone?: "dark" | "light";
 }) {
@@ -22,6 +21,7 @@ export function DsQuietFooter({
   const [officialDisclaimer, setOfficialDisclaimer] = useState(false);
 
   useEffect(() => {
+    if (!src) return;
     const script = document.createElement("script");
     script.src = src;
     script.async = true;
@@ -64,41 +64,10 @@ export function DsQuietFooter({
         <div className="mx-auto mt-3 max-w-3xl space-y-2">
           <p>{EARNINGS}</p>
           <p>
-            2026 © Digistore24 Inc. (United States) Inc. and/or its licensors. Review legal notice{" "}
-            <a
-              href="https://www.digistore24.com/info/imprint/2?lang=en"
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              here
-            </a>
-            , terms of use{" "}
-            <a
-              href="https://www.digistore24.com/info/terms/2?lang=en"
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              here
-            </a>{" "}
-            and privacy policy{" "}
-            <a
-              href="https://www.digistore24.com/info/privacy/2?lang=en"
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              here
-            </a>
-            . Contact us{" "}
-            <a
-              href="https://www.digistore24.com/info/contact/2?lang=en"
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              here
+            Payments are processed securely by the checkout provider. Refunds are handled by the
+            checkout provider. Contact{" "}
+            <a href="mailto:support.fakko.solutions@gmail.com" className="underline">
+              support.fakko.solutions@gmail.com
             </a>
             .
           </p>
@@ -114,7 +83,7 @@ export function DsQuietFooter({
         <a href="/imprint" className="underline">
           Imprint
         </a>
-        <a href="/ds/refund" className="underline">
+        <a href="/refund" className="underline">
           Refund
         </a>
         <a href="/support" className="underline">

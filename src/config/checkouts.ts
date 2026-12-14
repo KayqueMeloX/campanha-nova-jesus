@@ -1,10 +1,9 @@
 /**
- * Digistore24 checkout URLs.
- * Change a product link here — the offer buttons and the upsell flow read this file only.
+ * Checkout URLs for the offer buttons and the upsell flow.
+ * Change a product link here — those buttons read this file only.
  *
  * Kit buy buttons open the product order form in the same tab.
- * Upsell Yes/No buttons use DS24_YES / DS24_NO. digistore.js + digistoreUpsell()
- * attaches the current order to those links.
+ * Upsell Yes/No buttons use DS24_YES / DS24_NO.
  */
 
 export const DS24_PRODUCT_CHECKOUT = {
@@ -20,7 +19,7 @@ export const DS24_PRODUCT_CHECKOUT = {
 
 /**
  * Psalm 91 Divine Shield Prayer Pack, $17. This is an order bump on the four
- * kit order forms, set in the Digistore24 panel. It has no button on this site.
+ * kit order forms. It has no button on this site.
  */
 export const DS24_ORDER_BUMP = {
   id: 789716,
@@ -28,11 +27,11 @@ export const DS24_ORDER_BUMP = {
   price: 17,
 } as const;
 
-/** Pages the Digistore24 panel should point at. The live host is set in the panel, not here. */
+/** Pages the checkout should point at. The live host is set outside this file. */
 export const DS24_SITE_PATHS = {
   sales: "/offer",
   thankYou: "/ds/order-confirmed",
-  refund: "/ds/refund",
+  refund: "/refund",
   activationPlan: "/ds/activation-plan",
   activationOffer: "/ds/activation-offer",
   vipPass: "/ds/vip-pass",
@@ -41,16 +40,6 @@ export const DS24_SITE_PATHS = {
 
 export const DS24_YES = "https://www.checkout-ds24.com/answer/yes?template=light";
 export const DS24_NO = "https://www.checkout-ds24.com/answer/no";
-
-export const DS24_UPSELL_JS = "https://www.digistore24-scripts.com/service/digistore.js";
-
-/** EN sales-page trusted badge (ID 50322). */
-export const DS24_SALES_BADGE =
-  "https://www.digistore24.com/trusted-badge/50322/ADECa9gZZwEU0CC/salespage";
-
-/** EN thank-you trusted badge (ID 50323). */
-export const DS24_THANKYOU_BADGE =
-  "https://www.digistore24.com/trusted-badge/50323/oIih1B9wZW2sjbn/thankyoupage";
 
 export interface KitOffer {
   readonly id: string;

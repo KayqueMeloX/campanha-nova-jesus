@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { DS24_NO, DS24_YES, DigistoreUpsell } from "@/components/ds/DigistoreScript";
+import { DS24_NO, DS24_YES } from "@/config/checkouts";
 import { VslPlayer } from "@/components/upsell/VslPlayer";
 import { useTrackedHref } from "@/hooks/use-tracked-href";
 
@@ -13,7 +13,7 @@ export interface DsUpsellShellProps {
   children: ReactNode;
 }
 
-/** Layout for the Digistore24 upsell pages: bars, headline, optional video, offer always visible. */
+/** Layout for the upsell pages: bars, headline, optional video, offer always visible. */
 export function DsUpsellShell({
   eyebrow,
   title,
@@ -28,8 +28,8 @@ export function DsUpsellShell({
         complete.
       </div>
       <div className="border-b border-border bg-card px-4 py-3 text-center text-sm">
-        ✅ Your order is confirmed. Your Digistore24 order confirmation with your access link has
-        been sent to your email.
+        ✅ Your order is confirmed. Your order confirmation with your access link has been sent to
+        your email.
       </div>
       <main className="mx-auto max-w-2xl px-4 py-10 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">{eyebrow}</p>
@@ -42,16 +42,11 @@ export function DsUpsellShell({
           )
         ) : null}
         <div className="mt-8">{children}</div>
-        <DigistoreUpsell />
       </main>
       <footer className="pb-8 text-center text-xs text-muted-foreground">
-        <p>
-          Your order is processed by our online reseller Digistore24, which will appear on your bank
-          statement.
-        </p>
+        <p>Payments are processed securely by the checkout provider.</p>
         <p className="mt-1">
-          Your access link is in your Digistore24 order confirmation email. 60-day money-back
-          guarantee.
+          Your access link is in your order confirmation email. 60-day money-back guarantee.
         </p>
         <p className="mt-2">
           <a href="/imprint" className="underline">
@@ -66,7 +61,7 @@ export function DsUpsellShell({
             Privacy
           </a>{" "}
           ·{" "}
-          <a href="/ds/refund" className="underline">
+          <a href="/refund" className="underline">
             Refund
           </a>
         </p>
@@ -84,7 +79,7 @@ export interface DsOfferCardProps {
   children?: ReactNode;
 }
 
-/** Price box with the Digistore24 "Yes" button and a clearly visible "No" button below it. */
+/** Price box with the Yes button and a clearly visible No button below it. */
 export function DsOfferCard({
   price,
   regularPrice,
@@ -122,8 +117,7 @@ export function DsOfferCard({
         {noLabel}
       </a>
       <p className="text-xs text-muted-foreground">
-        {note ??
-          "Instant digital access · Secure checkout by Digistore24 · 60-day money-back guarantee"}
+        {note ?? "Instant digital access · Secure checkout · 60-day money-back guarantee"}
       </p>
     </div>
   );

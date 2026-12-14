@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { DsQuietFooter } from "@/components/ds/DsQuietFooter";
-import { DS24_SALES_BADGE } from "@/components/ds/DigistoreScript";
 import { OfferVslPlayer } from "@/components/offer/OfferVslPlayer";
 import { KIT_OFFERS, type KitOffer } from "@/config/checkouts";
 import {
@@ -276,8 +275,15 @@ export function OfferPage() {
             </h2>
             <p className="mt-2 text-sm text-neutral-200">
               If this digital prayer kit is not right for you, request a full refund within 60 days
-              of purchase. Refunds are handled by our reseller Digistore24. Read the{" "}
-              <a href="/ds/refund" className="underline text-[#f5c518]">
+              of purchase. Refunds are handled by the checkout provider. Contact{" "}
+              <a
+                href="mailto:support.fakko.solutions@gmail.com"
+                className="underline text-[#f5c518]"
+              >
+                support.fakko.solutions@gmail.com
+              </a>
+              . Read the{" "}
+              <a href="/refund" className="underline text-[#f5c518]">
                 60-day refund policy
               </a>
               .
@@ -285,10 +291,7 @@ export function OfferPage() {
           </section>
         </main>
 
-        <DsQuietFooter
-          src={DS24_SALES_BADGE}
-          note="Our order process is conducted by our online reseller Digistore24 Inc. Digistore24 Inc. is the merchant of record for all purchases. Digital products only — nothing is shipped."
-        />
+        <DsQuietFooter note="Payments are processed securely by the checkout provider. Digital products only — nothing is shipped." />
       </div>
     </div>
   );

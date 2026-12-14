@@ -26,7 +26,7 @@ describe("quiz balance", () => {
 });
 
 describe("checkout links", () => {
-  it("points the four kits at the Digistore24 product ids", () => {
+  it("points the four kits at their checkout product urls", () => {
     expect(KIT_OFFERS.map((kit) => [kit.price, kit.prayers, kit.checkoutUrl])).toEqual([
       [27, 60, "https://www.checkout-ds24.com/product/789712"],
       [47, 120, "https://www.checkout-ds24.com/product/789713"],
@@ -47,7 +47,7 @@ describe("checkout links", () => {
     expect(DS24_SITE_PATHS).toEqual({
       sales: "/offer",
       thankYou: "/ds/order-confirmed",
-      refund: "/ds/refund",
+      refund: "/refund",
       activationPlan: "/ds/activation-plan",
       activationOffer: "/ds/activation-offer",
       vipPass: "/ds/vip-pass",
@@ -55,7 +55,7 @@ describe("checkout links", () => {
     });
   });
 
-  it("keeps Digistore24 able to recognize a Yes link after UTMs are added", () => {
+  it("keeps a Yes link recognizable after UTMs are added", () => {
     const href = mergeQuery(DS24_YES, "utm_source=ig&utm_medium=cpc&fbclid=fb123");
     const match = href.match(/(.*\/answer\/)(yes|no)(\/*|\/*\?.*)$/i);
     expect(match?.[2]).toBe("yes");

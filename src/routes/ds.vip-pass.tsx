@@ -83,7 +83,7 @@ function DsVipPass() {
     <DsOfferCard
       price="$37"
       yesLabel="Yes! Claim My Sanctuary VIP Pass ($37)"
-      note="One-time payment · No monthly fees · Secure checkout by Digistore24 · 60-day money-back guarantee"
+      note="One-time payment · No monthly fees · Secure checkout · 60-day money-back guarantee"
       noLabel="No thanks, I'll walk my journey alone"
     >
       <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Pass</h2>

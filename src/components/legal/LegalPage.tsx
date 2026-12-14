@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 export function LegalPage({
   title,
   children,
-  refundHref = "/ds/refund",
+  refundHref = "/refund",
   kitsHref,
 }: {
   title: string;
   children: ReactNode;
-  /** Existing funnel pages keep /ds/refund. The kit page links to /refund. */
+  /** /ds/refund redirects here. */
   refundHref?: string;
   kitsHref?: string;
 }) {

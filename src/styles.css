@@ -158,7 +158,7 @@
   }
 }
 
-/* Warm gold theme used by the Digistore24 upsell and thank-you pages. */
+/* Warm gold theme used by the upsell and thank-you pages. */
 .theme-sanctuary {
   --background: oklch(0.985 0.012 95);
   --foreground: oklch(0.25 0.03 65);
@@ -259,7 +259,7 @@ body > [id^="ds24b-"] {
   display: none !important;
 }
 
-/* Digistore24 badge stays in the page footer instead of a sticky bar. */
+/* A checkout badge stays in the page footer instead of a sticky bar. */
 .ds-quiet-footer .ds24b-container {
   position: static !important;
   inset: auto !important;
