@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as OfferRouteImport } from './routes/offer'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as DsIndexRouteImport } from './routes/ds.index'
 import { Route as DsActivationOfferRouteImport } from './routes/ds.activation-offer'
 import { Route as DsActivationPlanRouteImport } from './routes/ds.activation-plan'
 import { Route as DsHolySealsRouteImport } from './routes/ds.holy-seals'
@@ -42,6 +44,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundRoute = RefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -50,6 +57,11 @@ const SupportRoute = SupportRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DsIndexRoute = DsIndexRouteImport.update({
+  id: '/ds/',
+  path: '/ds/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DsActivationOfferRoute = DsActivationOfferRouteImport.update({
@@ -88,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/imprint': typeof ImprintRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/ds/activation-offer': typeof DsActivationOfferRoute
@@ -96,12 +109,14 @@ export interface FileRoutesByFullPath {
   '/ds/order-confirmed': typeof DsOrderConfirmedRoute
   '/ds/refund': typeof DsRefundRoute
   '/ds/vip-pass': typeof DsVipPassRoute
+  '/ds/': typeof DsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/imprint': typeof ImprintRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/ds/activation-offer': typeof DsActivationOfferRoute
@@ -110,6 +125,7 @@ export interface FileRoutesByTo {
   '/ds/order-confirmed': typeof DsOrderConfirmedRoute
   '/ds/refund': typeof DsRefundRoute
   '/ds/vip-pass': typeof DsVipPassRoute
+  '/ds': typeof DsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -117,6 +133,7 @@ export interface FileRoutesById {
   '/imprint': typeof ImprintRoute
   '/offer': typeof OfferRoute
   '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/ds/activation-offer': typeof DsActivationOfferRoute
@@ -125,6 +142,7 @@ export interface FileRoutesById {
   '/ds/order-confirmed': typeof DsOrderConfirmedRoute
   '/ds/refund': typeof DsRefundRoute
   '/ds/vip-pass': typeof DsVipPassRoute
+  '/ds/': typeof DsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -133,6 +151,7 @@ export interface FileRouteTypes {
     | '/imprint'
     | '/offer'
     | '/privacy'
+    | '/refund'
     | '/support'
     | '/terms'
     | '/ds/activation-offer'
@@ -141,12 +160,14 @@ export interface FileRouteTypes {
     | '/ds/order-confirmed'
     | '/ds/refund'
     | '/ds/vip-pass'
+    | '/ds/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/imprint'
     | '/offer'
     | '/privacy'
+    | '/refund'
     | '/support'
     | '/terms'
     | '/ds/activation-offer'
@@ -155,12 +176,14 @@ export interface FileRouteTypes {
     | '/ds/order-confirmed'
     | '/ds/refund'
     | '/ds/vip-pass'
+    | '/ds'
   id:
     | '__root__'
     | '/'
     | '/imprint'
     | '/offer'
     | '/privacy'
+    | '/refund'
     | '/support'
     | '/terms'
     | '/ds/activation-offer'
@@ -169,6 +192,7 @@ export interface FileRouteTypes {
     | '/ds/order-confirmed'
     | '/ds/refund'
     | '/ds/vip-pass'
+    | '/ds/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -176,6 +200,7 @@ export interface RootRouteChildren {
   ImprintRoute: typeof ImprintRoute
   OfferRoute: typeof OfferRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundRoute: typeof RefundRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   DsActivationOfferRoute: typeof DsActivationOfferRoute
@@ -184,6 +209,7 @@ export interface RootRouteChildren {
   DsOrderConfirmedRoute: typeof DsOrderConfirmedRoute
   DsRefundRoute: typeof DsRefundRoute
   DsVipPassRoute: typeof DsVipPassRoute
+  DsIndexRoute: typeof DsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -216,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund': {
+      id: '/refund'
+      path: '/refund'
+      fullPath: '/refund'
+      preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/support': {
       id: '/support'
       path: '/support'
@@ -228,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ds/': {
+      id: '/ds/'
+      path: '/ds'
+      fullPath: '/ds/'
+      preLoaderRoute: typeof DsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ds/activation-offer': {
@@ -280,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImprintRoute: ImprintRoute,
   OfferRoute: OfferRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundRoute: RefundRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   DsActivationOfferRoute: DsActivationOfferRoute,
@@ -288,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   DsOrderConfirmedRoute: DsOrderConfirmedRoute,
   DsRefundRoute: DsRefundRoute,
   DsVipPassRoute: DsVipPassRoute,
+  DsIndexRoute: DsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

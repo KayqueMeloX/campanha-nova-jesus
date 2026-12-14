@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { LegalPage } from "@/components/legal/LegalPage";
+import { ImprintContent } from "@/components/white-sales/legal";
+import { WhiteFrame } from "@/components/white-sales/WhiteFrame";
 
 export const Route = createFileRoute("/imprint")({
   component: ImprintPage,
   head: () => ({
     meta: [
       { title: "Imprint" },
-      { name: "description", content: "Seller and reseller information." },
+      {
+        name: "description",
+        content:
+          "Kayque Melo (sole trader), Rua Dr. Francisco Sá Carneiro 75, 2120-230 Foros de Salvaterra, Portugal.",
+      },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -15,17 +20,8 @@ export const Route = createFileRoute("/imprint")({
 
 function ImprintPage() {
   return (
-    <LegalPage title="Imprint">
-      <p>
-        Digital products on this site are sold through our online reseller Digistore24 Inc., the
-        merchant of record for purchases. The charge on your statement will appear as Digistore24.
-      </p>
-      <p>
-        Support:{" "}
-        <a href="mailto:support.fakko.solutions@gmail.com" className="underline">
-          support.fakko.solutions@gmail.com
-        </a>
-      </p>
-    </LegalPage>
+    <WhiteFrame>
+      <ImprintContent />
+    </WhiteFrame>
   );
 }

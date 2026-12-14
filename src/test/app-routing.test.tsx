@@ -9,6 +9,7 @@ import { routeTree } from "@/routeTree.gen";
 const PAGES = [
   "/",
   "/offer",
+  "/ds",
   "/ds/activation-plan",
   "/ds/activation-offer",
   "/ds/vip-pass",
@@ -17,6 +18,7 @@ const PAGES = [
   "/ds/refund",
   "/terms",
   "/privacy",
+  "/refund",
   "/imprint",
   "/support",
 ] as const;
