@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookCard } from "@/components/store/BookCard";
 import { STORE_BOOKS } from "@/components/store/catalog";
+import { SITE_URL } from "@/lib/site";
 
 const TITLE = "My Faith Sanctuary — Christian Devotional E-books";
 const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 30-day refund guarantee and friendly support.";
@@ -14,10 +15,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://jesuscristoapp.com/" },
+      { property: "og:url", content: `${SITE_URL}/` },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://jesuscristoapp.com/" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
   }),
 });
 

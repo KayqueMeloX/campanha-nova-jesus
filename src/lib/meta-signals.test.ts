@@ -58,6 +58,8 @@ describe("public Meta event body", () => {
     expect(ok({ keys: ["x".repeat(121)] })).toBe(false);
     expect(ok({ keys: ["has space"] })).toBe(false);
     expect(ok({ event_source_url: "https://jesuscristoapp.com/checkout/77?utm_source=FB" })).toBe(true);
+    expect(ok({ event_source_url: "https://jesuscristoapp2.lovable.app/checkout/77" })).toBe(true);
+    expect(ok({ event_source_url: "https://id-preview--55115ad6-c287-4469-9b61-a05dd6ff3ac2.lovable.app/quiz" })).toBe(true);
     expect(ok({ event_source_url: "https://id-preview--2bad1215-3252-4cdb-a8e1-36d7683abee7.lovable.app/quiz" })).toBe(true);
     expect(ok({ event_source_url: "https://jesuscristoapp.com.evil.example/checkout" })).toBe(false);
     expect(ok({ event_source_url: "https://other-project.lovable.app/" })).toBe(false);

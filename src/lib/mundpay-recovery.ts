@@ -2,6 +2,7 @@ import type { MundpaySale } from "./mundpay";
 import { productForOffer } from "./mundpay";
 import { checkoutLink, FALLBACK_CHECKOUT } from "./checkout-links";
 import { OFFER_KITS } from "./offer-kits";
+import { SITE_URL } from "./site";
 
 export type RecoveryReason = "refused" | "abandoned";
 
@@ -50,10 +51,10 @@ export function recoveryEmail(sale: MundpaySale, reason: RecoveryReason, checkou
     ? "Mundpay reported that your payment was not approved or expired. We cannot determine the reason from this notice."
     : "Your checkout was left incomplete. If you still want to complete your order, you can return using the link below.";
   const advice = "If you saw a card-decline message, check your card details and contact your bank using its official app or the number on your card. Only approve a request you recognize. You may also try another payment method offered at checkout.";
-  const textContent = `Hello ${sale.name},\n\n${explanation}\n\n${advice}\n\nReturn to checkout: ${checkout}\n\nIf you already completed your purchase or no longer want it, ignore this email. This message does not charge your card. Never send us your card details or verification codes.\n\nNeed help? https://jesuscristoapp.com/support`;
+  const textContent = `Hello ${sale.name},\n\n${explanation}\n\n${advice}\n\nReturn to checkout: ${checkout}\n\nIf you already completed your purchase or no longer want it, ignore this email. This message does not charge your card. Never send us your card details or verification codes.\n\nNeed help? ${SITE_URL}/support`;
   return {
     sender: { name: "My Faith Sanctuary Support", email: "support.fakko.solutions@gmail.com" },
     to: [{ email: sale.email, name: sale.name }], subject, textContent,
-    htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px"><h2>Hello ${escapeHtml(sale.name)},</h2><p>${explanation}</p><p>${advice}</p><p><a href="${escapeHtml(checkout)}">Return to checkout</a></p><p>If you already completed your purchase or no longer want it, ignore this email. This message does not charge your card.</p><p>Never send us your card details or verification codes.</p><p><a href="https://jesuscristoapp.com/support">Contact support</a></p></div>`,
+    htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px"><h2>Hello ${escapeHtml(sale.name)},</h2><p>${explanation}</p><p>${advice}</p><p><a href="${escapeHtml(checkout)}">Return to checkout</a></p><p>If you already completed your purchase or no longer want it, ignore this email. This message does not charge your card.</p><p>Never send us your card details or verification codes.</p><p><a href="${SITE_URL}/support">Contact support</a></p></div>`,
   };
 }

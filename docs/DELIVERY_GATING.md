@@ -15,7 +15,7 @@ Delivery gating closes the open doors of the digital delivery: guide PDFs stop b
 ## Before turning it on
 
 1. **`MUNDPAY_WEBHOOK_SECRET`** saved in Project Settings → Secrets. Without it anyone could post a fake paid order and receive signed links.
-2. **Mundpay postback URL** set to `https://jesuscristoapp.com/api/public/mundpay-webhook?token=<the same secret>`, with the paid event enabled. With gating on, the webhook email is the only delivery: if the postback does not arrive, the buyer gets nothing.
+2. **Mundpay postback URL** set to `https://jesuscristoapp2.lovable.app/api/public/mundpay-webhook?token=<the same secret>`, with the paid event enabled. With gating on, the webhook email is the only delivery: if the postback does not arrive, the buyer gets nothing.
 3. **`DOWNLOAD_SIGNING_SECRET`** exists in Secrets (already generated; 64 random characters). If it is missing, gating stays off even with the flag on, so no buyer is locked out by a half-configured site.
 4. The private storage bucket **`ebooks`** holds every PDF in `public/media/ebooks/` (uploaded on 2026-12-12). After rebuilding a guide, upload the new file to the bucket as well, or signed downloads keep serving the old one.
 5. Publish, then make one real purchase with gating still off and confirm the webhook email arrives.
@@ -24,7 +24,7 @@ Delivery gating closes the open doors of the digital delivery: guide PDFs stop b
 
 1. Add the secret `DELIVERY_GATING` with the value `true` and publish.
 2. Check, on the published site:
-   - `https://jesuscristoapp.com/api/public/member-access` answers `{"gating":true,"ok":false}`.
+   - `https://jesuscristoapp2.lovable.app/api/public/member-access` answers `{"gating":true,"ok":false}`.
    - A PDF address such as `/media/ebooks/The-60-Sacred-Prayers-Archangel-Michael.pdf` lands on `/support`. **If it still downloads**, the hosting is serving the file before the site's server sees the request; in that case the public copies in `public/media/ebooks/` and `public/2/media/ebooks/` must be deleted (signed downloads read from the private bucket and do not need them). Deleting them makes turning gating off again require restoring those files.
    - A new purchase receives an email whose buttons start with `/api/public/download?` and whose members link carries `mt=`.
 

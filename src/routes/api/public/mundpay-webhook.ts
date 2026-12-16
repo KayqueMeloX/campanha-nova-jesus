@@ -8,8 +8,8 @@ import { resolveAdTracking } from "@/lib/meta-ad-lookup";
 import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
 import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
+import { SITE_URL } from "@/lib/site";
 
-const SITE = "https://jesuscristoapp.com";
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
 const OK = () => new Response("OK", { status: 200 });
 const esc = (s: string) => s.replace(/[<>&"']/g, "");
@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const fbp = signals.fbp ?? saved?.fbp;
         const fbc = signals.fbc ?? saved?.fbc;
         await sendMetaConversionEvent({
-          eventName: metaEventForProducts(products, sale.offers), eventId: sale.orderId, eventSourceUrl: `${SITE}/faith-app`,
+          eventName: metaEventForProducts(products, sale.offers), eventId: sale.orderId, eventSourceUrl: `${SITE_URL}/faith-app`,
           userData: {
             email: sale.email, externalId: sale.email,
             ...(sale.phone ? { phone: sale.phone } : {}),
@@ -119,8 +119,8 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");
         // Gating off: the public files, as always. Gating on: 7-day signed links and a members token for this order.
         const secret = gatingSecret(readGatingEnv());
-        const files = await Promise.all(items.map(async (i) => ({ ...i, url: secret ? `${SITE}${await signedDownloadPath(i.pdf, secret)}` : `${SITE}/media/ebooks/${i.pdf}` })));
-        const appUrl = secret ? `${SITE}/faith-app?mt=${await memberToken(secret)}&delivery=1` : `${SITE}/faith-app?paid=true&delivery=1`;
+        const files = await Promise.all(items.map(async (i) => ({ ...i, url: secret ? `${SITE_URL}${await signedDownloadPath(i.pdf, secret)}` : `${SITE_URL}/media/ebooks/${i.pdf}` })));
+        const appUrl = secret ? `${SITE_URL}/faith-app?mt=${await memberToken(secret)}&delivery=1` : `${SITE_URL}/faith-app?paid=true&delivery=1`;
         if (secret) {
           try {
             const { recordDeliveryOrder } = await import("@/lib/delivery-access.server");
@@ -129,7 +129,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         }
         const buttons = files.map((i) => `<p><a href="${i.url}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
         // Pages rather than files: the Script carries the buyer's first name, the audios play on the site.
-        const pages = deliveryLinksFor(products, sale.name).map((l) => `<p><a href="${SITE}${l.path}" style="background:#2b200b;color:#f5d67a;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Open: ${esc(l.title)}</a></p>`).join("");
+        const pages = deliveryLinksFor(products, sale.name).map((l) => `<p><a href="${SITE_URL}${l.path}" style="background:#2b200b;color:#f5d67a;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Open: ${esc(l.title)}</a></p>`).join("");
         const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
