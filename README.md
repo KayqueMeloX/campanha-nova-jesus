@@ -1,12 +1,12 @@
-# campanha nova jesus
+# Jeus cristo
 
-olá
+ola
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/55115ad6-c287-4469-9b61-a05dd6ff3ac2).
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2bad1215-3252-4cdb-a8e1-36d7683abee7).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.

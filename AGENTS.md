@@ -28,3 +28,63 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Quiz delivery
+- Keep `public/funnel.html` and `public/index.html` identical whenever changing the static quiz so alternate entry paths share the same experience.
+
+## Checkout configuration
+- Use price-specific `/checkout/<tier>` paths for front kits and share CheckoutHandoff with the legacy `/checkout`; path tiers override stale query selectors so analytics separates kits without changing payment logic.
+- Keep payment destinations in `src/lib/checkout-links.ts` and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
+- Keep upsell USD values in `UPSELL_VALUES` for both checkout entry points; repurposed payment links must be removed from their former product to prevent wrong-product purchases.
+- Keep the Sanctuary lifetime offer on `/faith-journey` with its existing VSL and timed reveal; its decline continues to `/faith-protection`, preserving the three-step funnel.
+
+## Mundpay sales webhook
+- Mundpay postbacks: enforce `?token=` only when `MUNDPAY_WEBHOOK_SECRET` is set (Mundpay has no signing field); otherwise rely on strict payload validation. Paid orders are also sent to UTMify from the webhook as a backup to Mundpay's native integration, reusing the Mundpay order id so UTMify merges instead of duplicating.
+- Before a paid order goes to UTMify, `src/lib/meta-ad-lookup.ts` restores a missing Meta ad id by name through the Meta connection gateway, fail-open and never guessing between two matching ads, because UTMify only attributes `<name>|<id>`.
+- Read Meta CAPI credentials from server secrets during dispatch, including the managed Meta connection, so no private token is embedded in the client-reachable module.
+- Mundpay paid orders are never dropped: any success status counts as paid, amounts under 1000 are read as dollars, and an unrecognised product falls back to the order total so tracking still fires.
+- Mundpay products are identified by name before price, because several products share $47; each paid order emails every product it contains (order bumps included).
+- Recovery uses official refused/incomplete/abandoned_cart statuses only after shared-token verification, with a service-only database lease and Brevo idempotency; paid/refunded/chargeback/canceled states permanently suppress reminders, because repeated or delayed postbacks must not chase completed orders. Pending payments are not declines; recovery links preserve attribution and identify the main product before totals.
+
+## Meta Purchase (browser)
+- Browser Purchase lives only in `public/purchase-tracker.js` (root layout and static post-purchase pages): one shared record keeps a front sale to one Purchase, eventID = Mundpay order id as in the webhook.
+- Upsell payments and webhook orders without a front kit send `UpsellPurchase`, so Meta optimises on front sales; site-generated app links carry `delivery=1` so visits are not counted as sales.
+
+## Meta server events
+- The Meta event type for a paid order is decided by product name and offer role before price (`metaEventForProducts(products, offers)`), because upsells share kit prices and the order-total fallback would otherwise report them as Purchase.
+- Browser Lead and InitiateCheckout are also posted to `/api/public/meta-event` with the pixel's event id; lookup-key rules live in `src/lib/meta-signals.ts` and are shared by the browser, that route and the webhook, so saved checkout signals (`meta_checkout_signals`, service-only, 14 days) can be found again from the order's tracking. Signal values are never logged, and payload values win over saved ones.
+- Inside the `/quiz` frame the quiz forwards `fbq` to the parent page and loads no pixel of its own; direct visits keep their own pixels.
+
+## Back navigation recovery
+- Do not intercept browser Back or checkout returns on the offer; retain /payment-help and its attributed checkout links for explicit recovery visits.
+
+## Offer kits
+- Offer-page card headings come from `title` in `OFFER_KITS`; `name` and `mundpayName` stay untouched, because delivery and the webhook identify kits by them.
+- Keep front-offer kit names, contents and the free bonus in `src/lib/offer-kits.ts`, and build delivery emails with `deliveryFilesFor`, so pages never promise an item the order does not deliver.
+- Mundpay names for front kits must keep "<N> Sacred Prayers" and avoid "seal", "protection" and "activation", because the webhook identifies products by name.
+- Prayer counts per kit live in `OFFER_KITS`; the prayers themselves live in `scripts/prayers/*.txt`, and `scripts/build-prayer-guides.py` regenerates the PDFs and `public/media/prayers-data.js` from them, so the page, the app reader and the files never disagree.
+- Mundpay names carrying a pre-enlargement count are mapped to the current guide for that price, so no buyer receives less than the page promises.
+
+- Guides, audios and pages promised per kit live in `KIT_GUIDES`, `DEVOTIONAL_AUDIOS` and `kitLinksFor` in `src/lib/offer-kits.ts`; the email and the confirmation page both read them, so a kit never gets a different bundle in each place.
+- The Blueprint and family guides are built by `scripts/build-offer-deliverables.py` from `scripts/deliverables/*.txt`, and the build fails under 201 pages, because the offer page promises 200+.
+
+## Offer page look
+- The offer page uses the `.theme-faith` tokens and `font-display` utility in `src/styles.css`, with its web fonts linked from the route's own `head()`, so the look stays scoped to that page and other pages load no extra fonts.
+
+## Order bumps
+- Order bumps live in `src/lib/order-bumps.ts` as their own product kind and are matched by name before any other product, because bump copy can contain words that identify upsells; each bump's text lives in `scripts/deliverables/` and its PDF is rebuilt by its own script, which fails when a promised prayer is missing.
+
+## Support email
+- Keep public support contacts, delivery/recovery senders, reply addresses and support notifications aligned when the owner changes the support mailbox, so no entry point exposes a retired personal address.
+
+## Delivery gating
+- Signed downloads and members tokens sit behind `DELIVERY_GATING` (default off, `src/lib/delivery-gating.ts`); gated paths check `gatingSecret()` and otherwise keep public delivery, so no buyer loses access. See `docs/DELIVERY_GATING.md`; keep the private `ebooks` bucket in step with rebuilt guides.
+
+## Funnel look, copy and flow
+- Technical fixes must leave every page's visible text, layout, brand names, titles/meta and step order untouched, because the owner rejected a rebrand and copy rewrite; visible changes need his explicit request.
+
+## Mundpay 1-click upsells
+- 1-click link ids per front kit live in `src/lib/mundpay-upsell-links.ts`; upsell pages use them only when `?k=<kit>` (or the remembered kit) is known and otherwise keep the `/checkout` links, so a visit without a kit never breaks. The wheel renders outside `UpsellShell` so `?d=1` can open it before the video reveal.
+
+## Retired personal legal notice
+- Keep `/imprint` as a permanent redirect to `/support`, with no personal data or public navigation links, to protect privacy while preserving old bookmarks.

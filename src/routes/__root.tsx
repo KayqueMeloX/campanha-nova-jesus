@@ -10,10 +10,10 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { META_PIXEL_ID, UTMIFY_PIXEL_ID } from "../config/pixels";
-import { captureIncomingQuery } from "../lib/funnel-session";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+
+const META_PIXEL_ID = "29015918781408333";
 
 function NotFoundComponent() {
   return (
@@ -77,41 +77,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: "TIME TO THRIVE" },
+      { name: "description", content: "TIME TO THRIVE" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      {
-        rel: "preload",
-        href: "/fonts/f1.woff2",
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "preload",
-        href: "/fonts/f14.woff2",
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
-      { rel: "stylesheet", href: "/fonts/fonts.css" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -126,22 +102,109 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+
+        {/* Lovable badge hidden */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+              #lovable-badge, #lovable-badge-cta {
+                display: none !important;
+                opacity: 0 !important;
+                pointer-events: none !important;
+              }
+            `,
+          }}
+        />
+
+        {/* UTMify Pixel & UTMs */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.pixelId = "6aeba9286e9f16208dd93510";
+              var a = document.createElement("script");
+              a.setAttribute("async", "");
+              a.setAttribute("defer", "");
+              a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+              document.head.appendChild(a);
+            `,
+          }}
+        />
+        <script
+          src="https://cdn.utmify.com.br/scripts/utms/latest.js"
+          data-utmify-prevent-subids
+          async
+          defer
+        />
+
+        {/* Meta Pixel Code */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              !function(f,b,e,v,n,t,s)
+              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+              n.queue=[];t=b.createElement(e);t.async=!0;
+              t.src=v;s=b.getElementsByTagName(e)[0];
+              s.parentNode.insertBefore(t,s)}(window, document,'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init', '${META_PIXEL_ID}');
+              fbq('track', 'PageView');
+              (function(){
+  var _orig = window.fbq;
+  var allowed = '29015918781408333';
+  window.fbq = function(){
+    var args = Array.prototype.slice.call(arguments);
+    for (var i = 0; i < args.length; i++) {
+      if (String(args[i]).indexOf('1328178869180593') !== -1) {
+        return;
+      }
+    }
+    if (args[0] === 'init' && args[1] !== allowed) {
+      return;
+    }
+    if ((args[0] === 'trackSingle' || args[0] === 'trackSingleCustom') && args[1] !== allowed) {
+      return;
+    }
+    return _orig.apply(this, args);
+  };
+  for(var p in _orig){
+    if(Object.prototype.hasOwnProperty.call(_orig, p)){
+      window.fbq[p] = _orig[p];
+    }
+  }
+})();
+            `,
+          }}
+        />
+        {/* One Purchase per order, shared with the static pages. */}
+        <script src="/purchase-tracker.js" defer />
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            alt=""
+          />
+        </noscript>
       </head>
       <body>
         {children}
         <Scripts />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var el = document.getElementById('lovable-badge');
+                if (el) el.remove();
+              })();
+            `,
+          }}
+        />
       </body>
     </html>
   );
-}
-
-function FunnelBoot() {
-  useEffect(() => {
-    captureIncomingQuery();
-    // Pixel ids live in src/config/pixels.ts. Both ship empty, so nothing is loaded.
-    if (!META_PIXEL_ID && !UTMIFY_PIXEL_ID) return;
-  }, []);
-  return null;
 }
 
 function RootComponent() {
@@ -149,8 +212,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <FunnelBoot />
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );

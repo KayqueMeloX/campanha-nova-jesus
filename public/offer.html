@@ -1,0 +1,447 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+<style>
+#lovable-badge, #lovable-badge-cta {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+</style>
+
+<script>var _inIframe = false; try { _inIframe = (window.self !== window.top); } catch(e) { _inIframe = true; }</script>
+
+<!-- UTMify Pixel & UTMs -->
+<script>
+  window.pixelId = "6aeba9286e9f16208dd93510";
+  var a = document.createElement("script");
+  a.setAttribute("async", "");
+  a.setAttribute("defer", "");
+  a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+  document.head.appendChild(a);
+</script>
+<script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids async defer></script>
+<!-- End UTMify -->
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '29015918781408333');
+if (!_inIframe) {
+  fbq('track', 'PageView');
+}
+(function(){
+  var _orig = window.fbq;
+  var allowed = '29015918781408333';
+  window.fbq = function(){
+    var args = Array.prototype.slice.call(arguments);
+    for (var i = 0; i < args.length; i++) {
+      if (String(args[i]).indexOf('1328178869180593') !== -1) {
+        return;
+      }
+    }
+    if (args[0] === 'init' && args[1] !== allowed) {
+      return;
+    }
+    if ((args[0] === 'trackSingle' || args[0] === 'trackSingleCustom') && args[1] !== allowed) {
+      return;
+    }
+    return _orig.apply(this, args);
+  };
+  for(var p in _orig){
+    if(Object.prototype.hasOwnProperty.call(_orig, p)){
+      window.fbq[p] = _orig[p];
+    }
+  }
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29015918781408333&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Divine Manifestation Script — Plan Faith</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { min-height:100%; width:100%; overflow-x:hidden; overflow-y:auto !important; -webkit-overflow-scrolling:touch !important; }
+  body { font-family: Georgia, 'Times New Roman', serif; color:#fff7e6; min-height:100vh; padding-bottom:20px; }
+  body::before { content:""; position:fixed; inset:0; z-index:-2;
+    background:url('/background.jpg') center center / cover no-repeat fixed; }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; background:rgba(22,18,12,0.82); }
+
+  .wrap { max-width:760px; margin:0 auto; padding:26px 18px; text-align:center; }
+  .logo { width:150px; max-width:52%; height:auto; margin:4px auto 18px; display:block;
+          filter:drop-shadow(0 0 22px rgba(243,195,78,.35)); }
+  h1 { font-size:40px; line-height:1.15; color:#f3c34e; margin:6px auto 10px; max-width:690px; }
+  .sub { font-size:22px; line-height:1.4; color:#fff7e6; max-width:640px; margin:0 auto 22px; }
+
+  /* video — spacing only. */
+  .videobox { margin:22px auto 8px; }
+  .videobox video::-webkit-media-controls,
+  .videobox video::-webkit-media-controls-enclosure,
+  .videobox video::-webkit-media-controls-panel,
+  .videobox video::-webkit-media-controls-start-playback-button{
+    display:none !important;
+    -webkit-appearance:none !important;
+  }
+  .cta { font-family:inherit; font-size:28px; font-weight:bold; padding:20px 34px; border:none;
+    border-radius:14px; background:linear-gradient(180deg,#f7d873,#e0a91d); color:#1a1206; cursor:pointer;
+    width:100%; max-width:560px; box-shadow:0 6px 0 #b8911f, 0 0 30px rgba(243,195,78,.25);
+    transition:transform .08s ease; margin-top:14px; }
+  .cta:active { transform:translateY(3px); box-shadow:0 2px 0 #b8911f; }
+
+  h2 { font-size:32px; color:#f3c34e; margin:34px auto 8px; }
+
+  /* winners */
+  .winners { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-width:520px; margin:16px auto 6px; }
+  .winner img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; border:3px solid #f3c34e;
+    display:block; box-shadow:0 0 16px rgba(243,195,78,.3); }
+  .winner .wname { font-size:16px; font-weight:bold; color:#f3c34e; margin-top:8px; }
+  @media (min-width:700px){ .winners { grid-template-columns:repeat(4,1fr); max-width:820px; } }
+
+  /* product info */
+  .info { max-width:640px; margin:26px auto; font-size:20px; line-height:1.55; }
+  .info b { color:#f3c34e; }
+  .badges { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:18px auto; max-width:640px; }
+  .badge { font-size:16px; font-weight:bold; padding:12px 16px; border:2px solid #f3c34e; border-radius:12px;
+    background:rgba(22,18,10,.7); color:#fff7e6; }
+  .guarantee { font-size:18px; color:#ffe9ab; font-style:italic; margin:14px auto; }
+  .guarantee a { color:#f3c34e; }
+
+  /* offer pitch wrapper â€” ALWAYS VISIBLE */
+  #offerPitch, #chooseHead, #winners, #cleanInfo {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  #seeds, .seeds {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex-direction: column;
+    gap: 34px;
+    max-width: 600px;
+    margin: 24px auto 0;
+  }
+  .seed-block { display:flex !important; visibility:visible !important; opacity:1 !important; width:100%; max-width:420px; margin:0 auto; flex-direction:column; gap:12px; }
+  .seed-card { display:block !important; visibility:visible !important; opacity:1 !important; background:none; box-shadow:none; padding:0; border:3px solid #f3c34e; border-radius:16px;
+    overflow:hidden; aspect-ratio:1/1; width:100%; line-height:0; cursor:pointer; }
+  .seed-card img { width:100%; height:100%; object-fit:cover; display:block; }
+  .seed-card:hover { filter:brightness(1.06); box-shadow:0 0 22px rgba(243,195,78,.45); }
+  .seed-cta { display:block !important; visibility:visible !important; opacity:1 !important; font-family:inherit; font-weight:bold; font-size:23px; padding:18px; width:100%; border:none;
+    border-radius:16px; background:linear-gradient(180deg,#f7d873,#e0a91d); color:#1a1206; cursor:pointer;
+    box-shadow:0 6px 0 #b8911f; text-decoration:none; text-align:center; }
+  .seed-cta:active { transform:translateY(2px); box-shadow:0 2px 0 #b8911f; }
+
+  /* footer */
+  .site-footer { max-width:860px; margin:50px auto 0; padding:26px 18px 10px; border-top:1px solid #3a3018;
+    text-align:center; color:#9a8f6f; font-size:14px; line-height:1.7; }
+  .site-footer a { color:#cdb86a; text-decoration:underline; }
+  .foot-links { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; margin-bottom:14px; font-weight:bold; }
+  .foot-legal { margin-bottom:10px; }
+  .foot-disc { font-style:italic; opacity:.85; max-width:640px; margin:0 auto; }
+
+  @media (max-width:600px){
+    h1 { font-size:29px; } .sub { font-size:19px; } h2 { font-size:25px; }
+    .info { font-size:18px; } .seed-cta { font-size:19px; padding:15px; }
+    .site-footer { font-size:13px; } .foot-links { gap:12px 16px; }
+  }
+</style>
+<script>
+(function () {
+  var KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term',
+              'fbclid','gclid','ttclid','xcod','sck'];
+  var STORE = 'pf_tracking';
+  function read(){ try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ return {}; } }
+  try {
+    var searchStr = location.search;
+    try {
+      if (window.top && window.top !== window && window.top.location.search) {
+        searchStr = window.top.location.search;
+      }
+    } catch(e) {}
+    var q = new URLSearchParams(searchStr), saved = read(), dirty = false;
+    KEYS.forEach(function (k) {
+      var v = q.get(k);
+      if (v && saved[k] !== v) { saved[k] = v; dirty = true; }
+    });
+    if (dirty) localStorage.setItem(STORE, JSON.stringify(saved));
+  } catch (e) {}
+  window.pfTrackingParams = function () {
+    var saved = read(), parts = [];
+    for (var k in saved) {
+      if (saved[k]) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(saved[k]));
+    }
+    return parts.join('&');
+  };
+})();
+</script>
+</head>
+<body>
+  <div class="wrap">
+    <img src="logo.png" alt="TIME TO THRIVE" class="logo" onerror="this.style.display='none'">
+    <h1 id="headline">You've made it this far... and that's no accident.</h1>
+    <div class="sub" id="sub">Today is November 11, 2026 — the first day of your new reality.</div>
+
+    <style>
+      @keyframes pulseGlowRed {
+        0% { transform: scale(1); box-shadow: 0 0 20px rgba(184,24,24,0.5); }
+        50% { transform: scale(1.03); box-shadow: 0 0 35px rgba(184,24,24,0.85); }
+        100% { transform: scale(1); box-shadow: 0 0 20px rgba(184,24,24,0.5); }
+      }
+    </style>
+    <div class="videobox" style="max-width:400px;margin:22px auto 8px;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 35px rgba(243,195,78,0.25);background:#000;">
+      <div style="position:relative;width:100%;padding-top:178.22%;">
+        <video
+          id="vslVideo"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          autoplay
+          muted
+          loop
+          preload="auto"
+          poster="/__l5e/assets-v1/614c4114-c3e4-4983-b53b-ab41c834a77d/offer-message-cover.jpg"
+          style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;cursor:pointer;"
+        >
+          <source src="/__l5e/assets-v1/78096129-57f7-4d1f-b383-ffec259b67df/offer-message.mp4" type="video/mp4" />
+        </video>
+
+        <!-- Unmute CTA Button Overlay (Red Box matching original) -->
+        <div id="vslUnmuteOverlay" style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);cursor:pointer;z-index:10;transition:opacity 0.3s ease;">
+          <div style="background:#b31414;border-radius:10px;padding:18px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 0 30px rgba(179,20,20,0.8);animation:pulseGlowRed 2s infinite ease-in-out;width:180px;max-width:85%;">
+            <div style="color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:18px;line-height:1.2;">
+              Click to<br><span style="font-size:26px;font-weight:800;letter-spacing:0.5px;">Listen</span>
+            </div>
+            <div style="margin:8px 0 6px;">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="#ffffff">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+              </svg>
+            </div>
+            <div style="font-size:11px;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;opacity:0.95;line-height:1.25;">
+              and be first to hear his incredible message
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Progress Bar -->
+        <div style="position:absolute;bottom:0;left:0;width:100%;height:6px;background:rgba(255,255,255,0.2);z-index:5;">
+          <div id="vslProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg, #c9a84c, #f3c34e);transition:width 0.2s linear;"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function initVslPlayer() {
+        var video = document.getElementById('vslVideo');
+        var overlay = document.getElementById('vslUnmuteOverlay');
+        var bar = document.getElementById('vslProgressBar');
+
+        function unmuteVideo() {
+          if (!video) return;
+          try { video.muted = false; } catch(e){}
+          try { video.loop = false; } catch(e){}
+          try { var p = video.play(); if (p && p.catch) p.catch(function(){}); } catch(e){}
+          if (overlay) {
+            overlay.style.opacity = '0';
+            overlay.style.pointerEvents = 'none';
+            setTimeout(function() { try { overlay.style.display = 'none'; } catch(e){} }, 250);
+          }
+        }
+
+        if (overlay) {
+          overlay.addEventListener('click', unmuteVideo);
+          overlay.addEventListener('touchend', unmuteVideo, { passive: true });
+        }
+        if (video) {
+          video.addEventListener('click', function() {
+            if (video.muted) { unmuteVideo(); }
+            else { if (video.paused) video.play(); else video.pause(); }
+          });
+          video.addEventListener('touchend', function() {
+            if (video.muted) { unmuteVideo(); }
+          }, { passive: true });
+          video.addEventListener('timeupdate', function() {
+            if (video.duration && bar) {
+              bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+            }
+          });
+        }
+      })();
+    </script>
+
+    <!-- All offer content â€” ALWAYS VISIBLE, never hidden -->
+    <!-- All offer content â€” ALWAYS VISIBLE, never hidden -->
+    <div id="offerPitch" style="display:block !important; visibility:visible !important; opacity:1 !important;">
+      <!-- Recent Winners -->
+      <div id="winners">
+        <h2>🏆 Recent Winners</h2>
+        <div class="winners">
+          <div class="winner"><img src="winner-brian.webp" alt="Brian Sides"><div class="wname">Brian Sides</div></div>
+          <div class="winner"><img src="winner-christine.jpg" alt="Christine &amp; Nick Jane"><div class="wname">Christine &amp; Nick Jane</div></div>
+          <div class="winner"><img src="winner-deivison.jpg" alt="Deivison Alves Martins"><div class="wname">Deivison Alves Martins</div></div>
+          <div class="winner"><img src="winner-robert.jpg" alt="Robert Benaglio"><div class="wname">Robert Benaglio</div></div>
+          <div class="winner"><img src="winner-roberta.jpg" alt="Roberta Trumbo"><div class="wname">Roberta Trumbo</div></div>
+          <div class="winner"><img src="winner-terry-kay.jpg" alt="Terry Kennedy &amp; Kay Yoxall"><div class="wname">Terry Kennedy &amp; Kay Yoxall</div></div>
+          <div class="winner"><img src="winner-terry.jpg" alt="Terry Peace"><div class="wname">Terry Peace</div></div>
+          <div class="winner"><img src="winner-jamie.webp" alt="Jamie Kay, England"><div class="wname">Jamie Kay, England</div></div>
+        </div>
+      </div>
+
+      <!-- What you receive -->
+      <div id="cleanInfo">
+        <div class="info">
+          What you receive: a personalized digital inspirational Script and the complete
+          <b>Faith &amp; Abundance Blueprint</b> — a 200+ page biblical guide of prayers, scriptures,
+          and daily declarations for every area of your life.
+        </div>
+        <div class="badges">
+          <div class="badge">📩 Delivered instantly by email</div>
+          <div class="badge">💻 100% digital — no shipping</div>
+          <div class="badge">🔒 Secure checkout</div>
+        </div>
+        <div class="guarantee">Backed by our 30-day money-back guarantee — see our <a href="/refund">Refund Policy</a>.</div>
+      </div>
+
+      <!-- 4 Checkout Seeds Section -->
+      <h2 id="chooseHead">Make your choice now</h2>
+      <div class="seeds" id="seeds">
+        <!-- Seed 27 -->
+        <div class="seed-block">
+          <a href="/checkout?seed=27" target="_top" class="seed-card checkout-btn" data-amt="27" style="display:block;cursor:pointer;">
+            <img src="sedd-of-fath-27.jpg" onerror="this.onerror=null;this.src='seed-of-faith-27.jpg';" alt="Seed of Faith $27">
+          </a>
+          <a href="/checkout?seed=27" target="_top" class="seed-cta checkout-btn" data-amt="27" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+            This is the life I choose &mdash; $27
+          </a>
+        </div>
+
+        <!-- Seed 47 -->
+        <div class="seed-block">
+          <a href="/checkout?seed=47" target="_top" class="seed-card checkout-btn" data-amt="47" style="display:block;cursor:pointer;">
+            <img src="seed-of-faith47.jpg" alt="Seed of Faith $47">
+          </a>
+          <a href="/checkout?seed=47" target="_top" class="seed-cta checkout-btn" data-amt="47" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+            This is the life I choose &mdash; $47
+          </a>
+        </div>
+
+        <!-- Seed 77 -->
+        <div class="seed-block">
+          <a href="/checkout?seed=77" target="_top" class="seed-card checkout-btn" data-amt="77" style="display:block;cursor:pointer;">
+            <img src="seed-of-fath-77.jpg" alt="Seed of Faith $77">
+          </a>
+          <a href="/checkout?seed=77" target="_top" class="seed-cta checkout-btn" data-amt="77" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+            This is the life I choose &mdash; $77
+          </a>
+        </div>
+
+        <!-- Seed 100 -->
+        <div class="seed-block">
+          <a href="/checkout?seed=100" target="_top" class="seed-card checkout-btn" data-amt="100" style="display:block;cursor:pointer;">
+            <img src="seed-of-faith-100.jpg" alt="Seed of Faith $100">
+          </a>
+          <a href="/checkout?seed=100" target="_top" class="seed-cta checkout-btn" data-amt="100" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+            This is the life I choose &mdash; $100
+          </a>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="foot-links">
+          <a href="/terms">Terms of Use</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/refund">Refund Policy</a>
+          <a href="/support">Support</a>
+        </div>
+        <div class="foot-legal">Digital product delivered by email immediately after purchase. Payments are processed securely by Mundpay. Support: <a href="/support">contact form</a>.</div>
+        <div class="foot-disc">Educational and inspirational content. Results vary from person to person. This is not financial, medical, or professional advice.</div>
+      </footer>
+    </div>
+  </div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  const $ = id => document.getElementById(id);
+
+  function openCheckout(amt, e) {
+    if (e && e.preventDefault) e.preventDefault();
+    try { localStorage.setItem('faith_selected_seed', String(amt)); } catch(e) {}
+    var curSearch = window.location.search || '';
+    try {
+      if (window.top && window.top !== window && window.top.location.search) {
+        curSearch = window.top.location.search;
+      }
+    } catch(e) {}
+    var p = new URLSearchParams(curSearch);
+    p.set('seed', amt);
+    var slugUrl = '/checkout?' + p.toString();
+    // InitiateCheckout fires once, on /checkout (avoids double counting)
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = slugUrl;
+        return false;
+      }
+    } catch(err) {}
+    try {
+      window.location.href = slugUrl;
+    } catch(err) {
+      window.open(slugUrl, '_top');
+    }
+    return false;
+  }
+
+  document.querySelectorAll('[data-amt]').forEach(function(b){
+    b.onclick = function(e){ return openCheckout(this.getAttribute('data-amt'), e); };
+  });
+
+  function todayString(){ return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
+
+  let state = null;
+  try { state = JSON.parse(sessionStorage.getItem('planfaith_offer') || 'null'); } catch(e){}
+
+  const N = (state && state.name ? String(state.name).trim() : "").toUpperCase();
+  if (N) {
+    $('headline').textContent = N + ", you've made it this far… and that's no accident.";
+    $('chooseHead').textContent = N + ", make your choice now";
+  } else {
+    $('headline').textContent = "You've made it this far… and that's no accident.";
+    $('chooseHead').textContent = "Make your choice now";
+  }
+  $('sub').innerHTML = "Today is <b>" + todayString() + "</b> — the first day of your new reality.";
+</script>
+
+<script src="/media/support-widget.js" defer></script>
+<!-- GUARDIAN: Keep checkouts permanently visible and fixed, never hidden -->
+<script>
+(function guardOfferForever() {
+  var TARGET_IDS = ['offerPitch', 'winners', 'cleanInfo', 'chooseHead', 'seeds'];
+  function enforce() {
+    for (var i = 0; i < TARGET_IDS.length; i++) {
+      var el = document.getElementById(TARGET_IDS[i]);
+      if (!el) continue;
+      el.style.setProperty('display', TARGET_IDS[i] === 'seeds' ? 'flex' : 'block', 'important');
+      el.style.setProperty('visibility', 'visible', 'important');
+      el.style.setProperty('opacity', '1', 'important');
+    }
+    var buttons = document.querySelectorAll('.seed-cta, .seed-card, .seed-block, .checkout-btn');
+    for (var j = 0; j < buttons.length; j++) {
+      var b = buttons[j];
+      b.style.setProperty('visibility', 'visible', 'important');
+      b.style.setProperty('opacity', '1', 'important');
+      if (b.classList.contains('seed-block')) {
+        b.style.setProperty('display', 'flex', 'important');
+      } else {
+        b.style.setProperty('display', 'block', 'important');
+      }
+    }
+  }
+  enforce();
+  if (window.MutationObserver) {
+    new MutationObserver(enforce).observe(document.documentElement, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ['style', 'class', 'hidden']
+    });
+  }
+  setInterval(enforce, 250);
+  window.addEventListener('load', enforce);
+  document.addEventListener('DOMContentLoaded', enforce);
+})();
+</script>
+</body></html>

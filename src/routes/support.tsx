@@ -1,39 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-import { LegalPage } from "@/components/legal/LegalPage";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/support")({
-  component: SupportPage,
+  component: Support,
   head: () => ({
     meta: [
-      { title: "Support" },
-      { name: "description", content: "Contact support about an order or a download." },
-      { name: "robots", content: "noindex, nofollow" },
+      { title: "Customer Support — Plan Faith" },
+      { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),
 });
 
-function SupportPage() {
+function Support() {
+  const [iframeSrc, setIframeSrc] = useState("/support.html");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIframeSrc(`/support.html${window.location.search}`);
+    }
+  }, []);
+
   return (
-    <LegalPage title="Support">
-      <p>
-        Questions about an order or a download link? Email{" "}
-        <a href="mailto:support.fakko.solutions@gmail.com" className="underline">
-          support.fakko.solutions@gmail.com
-        </a>{" "}
-        and we reply within 24 hours.
-      </p>
-      <p>
-        Refunds are handled by the checkout provider. Email{" "}
-        <a href="mailto:support.fakko.solutions@gmail.com" className="underline">
-          support.fakko.solutions@gmail.com
-        </a>{" "}
-        or read the{" "}
-        <a href="/refund" className="underline">
-          refund policy
-        </a>{" "}
-        for the 60-day money-back guarantee.
-      </p>
-    </LegalPage>
+    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-black">
+      <iframe
+        src={iframeSrc}
+        title="Customer Support"
+        className="h-full w-full border-none"
+      />
+    </div>
   );
 }

@@ -10,29 +10,82 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DsRouteImport } from './routes/ds'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as EbookRouteImport } from './routes/ebook'
+import { Route as EntregavelRouteImport } from './routes/entregavel'
+import { Route as FaithActivationRouteImport } from './routes/faith-activation'
+import { Route as FaithAppRouteImport } from './routes/faith-app'
+import { Route as FaithJourneyRouteImport } from './routes/faith-journey'
+import { Route as FaithProtectionRouteImport } from './routes/faith-protection'
 import { Route as ImprintRouteImport } from './routes/imprint'
+import { Route as MembrosRouteImport } from './routes/membros'
+import { Route as MyScriptRouteImport } from './routes/my-script'
+import { Route as ObrigadoRouteImport } from './routes/obrigado'
 import { Route as OfferRouteImport } from './routes/offer'
+import { Route as OrderCompleteRouteImport } from './routes/order-complete'
+import { Route as PayRouteImport } from './routes/pay'
+import { Route as PaymentHelpRouteImport } from './routes/payment-help'
+import { Route as PrayerAudiosRouteImport } from './routes/prayer-audios'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as Psalm91AudiosRouteImport } from './routes/psalm-91-audios'
+import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RefundRouteImport } from './routes/refund'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as DsIndexRouteImport } from './routes/ds.index'
-import { Route as DsActivationOfferRouteImport } from './routes/ds.activation-offer'
-import { Route as DsActivationPlanRouteImport } from './routes/ds.activation-plan'
-import { Route as DsHolySealsRouteImport } from './routes/ds.holy-seals'
-import { Route as DsOrderConfirmedRouteImport } from './routes/ds.order-confirmed'
-import { Route as DsRefundRouteImport } from './routes/ds.refund'
-import { Route as DsVipPassRouteImport } from './routes/ds.vip-pass'
+import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
+import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
+import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
+import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/member-access'
+import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
+import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
+import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DsRoute = DsRouteImport.update({
-  id: '/ds',
-  path: '/ds',
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EbookRoute = EbookRouteImport.update({
+  id: '/ebook',
+  path: '/ebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntregavelRoute = EntregavelRouteImport.update({
+  id: '/entregavel',
+  path: '/entregavel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaithActivationRoute = FaithActivationRouteImport.update({
+  id: '/faith-activation',
+  path: '/faith-activation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaithAppRoute = FaithAppRouteImport.update({
+  id: '/faith-app',
+  path: '/faith-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaithJourneyRoute = FaithJourneyRouteImport.update({
+  id: '/faith-journey',
+  path: '/faith-journey',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaithProtectionRoute = FaithProtectionRouteImport.update({
+  id: '/faith-protection',
+  path: '/faith-protection',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImprintRoute = ImprintRouteImport.update({
@@ -40,14 +93,59 @@ const ImprintRoute = ImprintRouteImport.update({
   path: '/imprint',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MembrosRoute = MembrosRouteImport.update({
+  id: '/membros',
+  path: '/membros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyScriptRoute = MyScriptRouteImport.update({
+  id: '/my-script',
+  path: '/my-script',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObrigadoRoute = ObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OfferRoute = OfferRouteImport.update({
   id: '/offer',
   path: '/offer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderCompleteRoute = OrderCompleteRouteImport.update({
+  id: '/order-complete',
+  path: '/order-complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayRoute = PayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentHelpRoute = PaymentHelpRouteImport.update({
+  id: '/payment-help',
+  path: '/payment-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrayerAudiosRoute = PrayerAudiosRouteImport.update({
+  id: '/prayer-audios',
+  path: '/prayer-audios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Psalm91AudiosRoute = Psalm91AudiosRouteImport.update({
+  id: '/psalm-91-audios',
+  path: '/psalm-91-audios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RefundRoute = RefundRouteImport.update({
@@ -60,160 +158,305 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportemailRoute = SupportemailRouteImport.update({
+  id: '/supportemail',
+  path: '/supportemail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DsIndexRoute = DsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DsRoute,
+const ThankYouRoute = ThankYouRouteImport.update({
+  id: '/thank-you',
+  path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DsActivationOfferRoute = DsActivationOfferRouteImport.update({
-  id: '/activation-offer',
-  path: '/activation-offer',
-  getParentRoute: () => DsRoute,
+const CheckoutTierRoute = CheckoutTierRouteImport.update({
+  id: '/checkout_/$tier',
+  path: '/checkout/$tier',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DsActivationPlanRoute = DsActivationPlanRouteImport.update({
-  id: '/activation-plan',
-  path: '/activation-plan',
-  getParentRoute: () => DsRoute,
+const ApiPublicDeliveryRoute = ApiPublicDeliveryRouteImport.update({
+  id: '/api/public/delivery',
+  path: '/api/public/delivery',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DsHolySealsRoute = DsHolySealsRouteImport.update({
-  id: '/holy-seals',
-  path: '/holy-seals',
-  getParentRoute: () => DsRoute,
+const ApiPublicDownloadRoute = ApiPublicDownloadRouteImport.update({
+  id: '/api/public/download',
+  path: '/api/public/download',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DsOrderConfirmedRoute = DsOrderConfirmedRouteImport.update({
-  id: '/order-confirmed',
-  path: '/order-confirmed',
-  getParentRoute: () => DsRoute,
+const ApiPublicMemberAccessRoute = ApiPublicMemberAccessRouteImport.update({
+  id: '/api/public/member-access',
+  path: '/api/public/member-access',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DsRefundRoute = DsRefundRouteImport.update({
-  id: '/refund',
-  path: '/refund',
-  getParentRoute: () => DsRoute,
+const ApiPublicMetaEventRoute = ApiPublicMetaEventRouteImport.update({
+  id: '/api/public/meta-event',
+  path: '/api/public/meta-event',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DsVipPassRoute = DsVipPassRouteImport.update({
-  id: '/vip-pass',
-  path: '/vip-pass',
-  getParentRoute: () => DsRoute,
+const ApiPublicMundpayWebhookRoute = ApiPublicMundpayWebhookRouteImport.update({
+  id: '/api/public/mundpay-webhook',
+  path: '/api/public/mundpay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
+  id: '/api/public/support',
+  path: '/api/public/support',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ds': typeof DsRouteWithChildren
+  '/app': typeof AppRoute
+  '/checkout': typeof CheckoutRoute
+  '/ebook': typeof EbookRoute
+  '/entregavel': typeof EntregavelRoute
+  '/faith-activation': typeof FaithActivationRoute
+  '/faith-app': typeof FaithAppRoute
+  '/faith-journey': typeof FaithJourneyRoute
+  '/faith-protection': typeof FaithProtectionRoute
   '/imprint': typeof ImprintRoute
+  '/membros': typeof MembrosRoute
+  '/my-script': typeof MyScriptRoute
+  '/obrigado': typeof ObrigadoRoute
   '/offer': typeof OfferRoute
+  '/order-complete': typeof OrderCompleteRoute
+  '/pay': typeof PayRoute
+  '/payment-help': typeof PaymentHelpRoute
+  '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
+  '/psalm-91-audios': typeof Psalm91AudiosRoute
+  '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
+  '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
-  '/ds/activation-offer': typeof DsActivationOfferRoute
-  '/ds/activation-plan': typeof DsActivationPlanRoute
-  '/ds/holy-seals': typeof DsHolySealsRoute
-  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
-  '/ds/refund': typeof DsRefundRoute
-  '/ds/vip-pass': typeof DsVipPassRoute
-  '/ds/': typeof DsIndexRoute
+  '/thank-you': typeof ThankYouRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/delivery': typeof ApiPublicDeliveryRoute
+  '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/member-access': typeof ApiPublicMemberAccessRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
+  '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
+  '/api/public/support': typeof ApiPublicSupportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
+  '/checkout': typeof CheckoutRoute
+  '/ebook': typeof EbookRoute
+  '/entregavel': typeof EntregavelRoute
+  '/faith-activation': typeof FaithActivationRoute
+  '/faith-app': typeof FaithAppRoute
+  '/faith-journey': typeof FaithJourneyRoute
+  '/faith-protection': typeof FaithProtectionRoute
   '/imprint': typeof ImprintRoute
+  '/membros': typeof MembrosRoute
+  '/my-script': typeof MyScriptRoute
+  '/obrigado': typeof ObrigadoRoute
   '/offer': typeof OfferRoute
+  '/order-complete': typeof OrderCompleteRoute
+  '/pay': typeof PayRoute
+  '/payment-help': typeof PaymentHelpRoute
+  '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
+  '/psalm-91-audios': typeof Psalm91AudiosRoute
+  '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
+  '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
-  '/ds/activation-offer': typeof DsActivationOfferRoute
-  '/ds/activation-plan': typeof DsActivationPlanRoute
-  '/ds/holy-seals': typeof DsHolySealsRoute
-  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
-  '/ds/refund': typeof DsRefundRoute
-  '/ds/vip-pass': typeof DsVipPassRoute
-  '/ds': typeof DsIndexRoute
+  '/thank-you': typeof ThankYouRoute
+  '/checkout/$tier': typeof CheckoutTierRoute
+  '/api/public/delivery': typeof ApiPublicDeliveryRoute
+  '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/member-access': typeof ApiPublicMemberAccessRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
+  '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
+  '/api/public/support': typeof ApiPublicSupportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/ds': typeof DsRouteWithChildren
+  '/app': typeof AppRoute
+  '/checkout': typeof CheckoutRoute
+  '/ebook': typeof EbookRoute
+  '/entregavel': typeof EntregavelRoute
+  '/faith-activation': typeof FaithActivationRoute
+  '/faith-app': typeof FaithAppRoute
+  '/faith-journey': typeof FaithJourneyRoute
+  '/faith-protection': typeof FaithProtectionRoute
   '/imprint': typeof ImprintRoute
+  '/membros': typeof MembrosRoute
+  '/my-script': typeof MyScriptRoute
+  '/obrigado': typeof ObrigadoRoute
   '/offer': typeof OfferRoute
+  '/order-complete': typeof OrderCompleteRoute
+  '/pay': typeof PayRoute
+  '/payment-help': typeof PaymentHelpRoute
+  '/prayer-audios': typeof PrayerAudiosRoute
   '/privacy': typeof PrivacyRoute
+  '/psalm-91-audios': typeof Psalm91AudiosRoute
+  '/quiz': typeof QuizRoute
   '/refund': typeof RefundRoute
   '/support': typeof SupportRoute
+  '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
-  '/ds/activation-offer': typeof DsActivationOfferRoute
-  '/ds/activation-plan': typeof DsActivationPlanRoute
-  '/ds/holy-seals': typeof DsHolySealsRoute
-  '/ds/order-confirmed': typeof DsOrderConfirmedRoute
-  '/ds/refund': typeof DsRefundRoute
-  '/ds/vip-pass': typeof DsVipPassRoute
-  '/ds/': typeof DsIndexRoute
+  '/thank-you': typeof ThankYouRoute
+  '/checkout_/$tier': typeof CheckoutTierRoute
+  '/api/public/delivery': typeof ApiPublicDeliveryRoute
+  '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/member-access': typeof ApiPublicMemberAccessRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
+  '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
+  '/api/public/support': typeof ApiPublicSupportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ds'
+    | '/app'
+    | '/checkout'
+    | '/ebook'
+    | '/entregavel'
+    | '/faith-activation'
+    | '/faith-app'
+    | '/faith-journey'
+    | '/faith-protection'
     | '/imprint'
+    | '/membros'
+    | '/my-script'
+    | '/obrigado'
     | '/offer'
+    | '/order-complete'
+    | '/pay'
+    | '/payment-help'
+    | '/prayer-audios'
     | '/privacy'
+    | '/psalm-91-audios'
+    | '/quiz'
     | '/refund'
     | '/support'
+    | '/supportemail'
     | '/terms'
-    | '/ds/activation-offer'
-    | '/ds/activation-plan'
-    | '/ds/holy-seals'
-    | '/ds/order-confirmed'
-    | '/ds/refund'
-    | '/ds/vip-pass'
-    | '/ds/'
+    | '/thank-you'
+    | '/checkout/$tier'
+    | '/api/public/delivery'
+    | '/api/public/download'
+    | '/api/public/member-access'
+    | '/api/public/meta-event'
+    | '/api/public/mundpay-webhook'
+    | '/api/public/support'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/app'
+    | '/checkout'
+    | '/ebook'
+    | '/entregavel'
+    | '/faith-activation'
+    | '/faith-app'
+    | '/faith-journey'
+    | '/faith-protection'
     | '/imprint'
+    | '/membros'
+    | '/my-script'
+    | '/obrigado'
     | '/offer'
+    | '/order-complete'
+    | '/pay'
+    | '/payment-help'
+    | '/prayer-audios'
     | '/privacy'
+    | '/psalm-91-audios'
+    | '/quiz'
     | '/refund'
     | '/support'
+    | '/supportemail'
     | '/terms'
-    | '/ds/activation-offer'
-    | '/ds/activation-plan'
-    | '/ds/holy-seals'
-    | '/ds/order-confirmed'
-    | '/ds/refund'
-    | '/ds/vip-pass'
-    | '/ds'
+    | '/thank-you'
+    | '/checkout/$tier'
+    | '/api/public/delivery'
+    | '/api/public/download'
+    | '/api/public/member-access'
+    | '/api/public/meta-event'
+    | '/api/public/mundpay-webhook'
+    | '/api/public/support'
   id:
     | '__root__'
     | '/'
-    | '/ds'
+    | '/app'
+    | '/checkout'
+    | '/ebook'
+    | '/entregavel'
+    | '/faith-activation'
+    | '/faith-app'
+    | '/faith-journey'
+    | '/faith-protection'
     | '/imprint'
+    | '/membros'
+    | '/my-script'
+    | '/obrigado'
     | '/offer'
+    | '/order-complete'
+    | '/pay'
+    | '/payment-help'
+    | '/prayer-audios'
     | '/privacy'
+    | '/psalm-91-audios'
+    | '/quiz'
     | '/refund'
     | '/support'
+    | '/supportemail'
     | '/terms'
-    | '/ds/activation-offer'
-    | '/ds/activation-plan'
-    | '/ds/holy-seals'
-    | '/ds/order-confirmed'
-    | '/ds/refund'
-    | '/ds/vip-pass'
-    | '/ds/'
+    | '/thank-you'
+    | '/checkout_/$tier'
+    | '/api/public/delivery'
+    | '/api/public/download'
+    | '/api/public/member-access'
+    | '/api/public/meta-event'
+    | '/api/public/mundpay-webhook'
+    | '/api/public/support'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DsRoute: typeof DsRouteWithChildren
+  AppRoute: typeof AppRoute
+  CheckoutRoute: typeof CheckoutRoute
+  EbookRoute: typeof EbookRoute
+  EntregavelRoute: typeof EntregavelRoute
+  FaithActivationRoute: typeof FaithActivationRoute
+  FaithAppRoute: typeof FaithAppRoute
+  FaithJourneyRoute: typeof FaithJourneyRoute
+  FaithProtectionRoute: typeof FaithProtectionRoute
   ImprintRoute: typeof ImprintRoute
+  MembrosRoute: typeof MembrosRoute
+  MyScriptRoute: typeof MyScriptRoute
+  ObrigadoRoute: typeof ObrigadoRoute
   OfferRoute: typeof OfferRoute
+  OrderCompleteRoute: typeof OrderCompleteRoute
+  PayRoute: typeof PayRoute
+  PaymentHelpRoute: typeof PaymentHelpRoute
+  PrayerAudiosRoute: typeof PrayerAudiosRoute
   PrivacyRoute: typeof PrivacyRoute
+  Psalm91AudiosRoute: typeof Psalm91AudiosRoute
+  QuizRoute: typeof QuizRoute
   RefundRoute: typeof RefundRoute
   SupportRoute: typeof SupportRoute
+  SupportemailRoute: typeof SupportemailRoute
   TermsRoute: typeof TermsRoute
+  ThankYouRoute: typeof ThankYouRoute
+  CheckoutTierRoute: typeof CheckoutTierRoute
+  ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
+  ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
+  ApiPublicMemberAccessRoute: typeof ApiPublicMemberAccessRoute
+  ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
+  ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
+  ApiPublicSupportRoute: typeof ApiPublicSupportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -225,11 +468,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ds': {
-      id: '/ds'
-      path: '/ds'
-      fullPath: '/ds'
-      preLoaderRoute: typeof DsRouteImport
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ebook': {
+      id: '/ebook'
+      path: '/ebook'
+      fullPath: '/ebook'
+      preLoaderRoute: typeof EbookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entregavel': {
+      id: '/entregavel'
+      path: '/entregavel'
+      fullPath: '/entregavel'
+      preLoaderRoute: typeof EntregavelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faith-activation': {
+      id: '/faith-activation'
+      path: '/faith-activation'
+      fullPath: '/faith-activation'
+      preLoaderRoute: typeof FaithActivationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faith-app': {
+      id: '/faith-app'
+      path: '/faith-app'
+      fullPath: '/faith-app'
+      preLoaderRoute: typeof FaithAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faith-journey': {
+      id: '/faith-journey'
+      path: '/faith-journey'
+      fullPath: '/faith-journey'
+      preLoaderRoute: typeof FaithJourneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faith-protection': {
+      id: '/faith-protection'
+      path: '/faith-protection'
+      fullPath: '/faith-protection'
+      preLoaderRoute: typeof FaithProtectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/imprint': {
@@ -239,6 +531,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImprintRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/membros': {
+      id: '/membros'
+      path: '/membros'
+      fullPath: '/membros'
+      preLoaderRoute: typeof MembrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-script': {
+      id: '/my-script'
+      path: '/my-script'
+      fullPath: '/my-script'
+      preLoaderRoute: typeof MyScriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obrigado': {
+      id: '/obrigado'
+      path: '/obrigado'
+      fullPath: '/obrigado'
+      preLoaderRoute: typeof ObrigadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/offer': {
       id: '/offer'
       path: '/offer'
@@ -246,11 +559,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OfferRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order-complete': {
+      id: '/order-complete'
+      path: '/order-complete'
+      fullPath: '/order-complete'
+      preLoaderRoute: typeof OrderCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay': {
+      id: '/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof PayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment-help': {
+      id: '/payment-help'
+      path: '/payment-help'
+      fullPath: '/payment-help'
+      preLoaderRoute: typeof PaymentHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prayer-audios': {
+      id: '/prayer-audios'
+      path: '/prayer-audios'
+      fullPath: '/prayer-audios'
+      preLoaderRoute: typeof PrayerAudiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/psalm-91-audios': {
+      id: '/psalm-91-audios'
+      path: '/psalm-91-audios'
+      fullPath: '/psalm-91-audios'
+      preLoaderRoute: typeof Psalm91AudiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refund': {
@@ -267,6 +622,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/supportemail': {
+      id: '/supportemail'
+      path: '/supportemail'
+      fullPath: '/supportemail'
+      preLoaderRoute: typeof SupportemailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -274,89 +636,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ds/': {
-      id: '/ds/'
-      path: '/'
-      fullPath: '/ds/'
-      preLoaderRoute: typeof DsIndexRouteImport
-      parentRoute: typeof DsRoute
+    '/thank-you': {
+      id: '/thank-you'
+      path: '/thank-you'
+      fullPath: '/thank-you'
+      preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/ds/activation-offer': {
-      id: '/ds/activation-offer'
-      path: '/activation-offer'
-      fullPath: '/ds/activation-offer'
-      preLoaderRoute: typeof DsActivationOfferRouteImport
-      parentRoute: typeof DsRoute
+    '/checkout_/$tier': {
+      id: '/checkout_/$tier'
+      path: '/checkout/$tier'
+      fullPath: '/checkout/$tier'
+      preLoaderRoute: typeof CheckoutTierRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/ds/activation-plan': {
-      id: '/ds/activation-plan'
-      path: '/activation-plan'
-      fullPath: '/ds/activation-plan'
-      preLoaderRoute: typeof DsActivationPlanRouteImport
-      parentRoute: typeof DsRoute
+    '/api/public/delivery': {
+      id: '/api/public/delivery'
+      path: '/api/public/delivery'
+      fullPath: '/api/public/delivery'
+      preLoaderRoute: typeof ApiPublicDeliveryRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/ds/holy-seals': {
-      id: '/ds/holy-seals'
-      path: '/holy-seals'
-      fullPath: '/ds/holy-seals'
-      preLoaderRoute: typeof DsHolySealsRouteImport
-      parentRoute: typeof DsRoute
+    '/api/public/download': {
+      id: '/api/public/download'
+      path: '/api/public/download'
+      fullPath: '/api/public/download'
+      preLoaderRoute: typeof ApiPublicDownloadRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/ds/order-confirmed': {
-      id: '/ds/order-confirmed'
-      path: '/order-confirmed'
-      fullPath: '/ds/order-confirmed'
-      preLoaderRoute: typeof DsOrderConfirmedRouteImport
-      parentRoute: typeof DsRoute
+    '/api/public/member-access': {
+      id: '/api/public/member-access'
+      path: '/api/public/member-access'
+      fullPath: '/api/public/member-access'
+      preLoaderRoute: typeof ApiPublicMemberAccessRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/ds/refund': {
-      id: '/ds/refund'
-      path: '/refund'
-      fullPath: '/ds/refund'
-      preLoaderRoute: typeof DsRefundRouteImport
-      parentRoute: typeof DsRoute
+    '/api/public/meta-event': {
+      id: '/api/public/meta-event'
+      path: '/api/public/meta-event'
+      fullPath: '/api/public/meta-event'
+      preLoaderRoute: typeof ApiPublicMetaEventRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/ds/vip-pass': {
-      id: '/ds/vip-pass'
-      path: '/vip-pass'
-      fullPath: '/ds/vip-pass'
-      preLoaderRoute: typeof DsVipPassRouteImport
-      parentRoute: typeof DsRoute
+    '/api/public/mundpay-webhook': {
+      id: '/api/public/mundpay-webhook'
+      path: '/api/public/mundpay-webhook'
+      fullPath: '/api/public/mundpay-webhook'
+      preLoaderRoute: typeof ApiPublicMundpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/support': {
+      id: '/api/public/support'
+      path: '/api/public/support'
+      fullPath: '/api/public/support'
+      preLoaderRoute: typeof ApiPublicSupportRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface DsRouteChildren {
-  DsActivationOfferRoute: typeof DsActivationOfferRoute
-  DsActivationPlanRoute: typeof DsActivationPlanRoute
-  DsHolySealsRoute: typeof DsHolySealsRoute
-  DsOrderConfirmedRoute: typeof DsOrderConfirmedRoute
-  DsRefundRoute: typeof DsRefundRoute
-  DsVipPassRoute: typeof DsVipPassRoute
-  DsIndexRoute: typeof DsIndexRoute
-}
-
-const DsRouteChildren: DsRouteChildren = {
-  DsActivationOfferRoute: DsActivationOfferRoute,
-  DsActivationPlanRoute: DsActivationPlanRoute,
-  DsHolySealsRoute: DsHolySealsRoute,
-  DsOrderConfirmedRoute: DsOrderConfirmedRoute,
-  DsRefundRoute: DsRefundRoute,
-  DsVipPassRoute: DsVipPassRoute,
-  DsIndexRoute: DsIndexRoute,
-}
-
-const DsRouteWithChildren = DsRoute._addFileChildren(DsRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DsRoute: DsRouteWithChildren,
+  AppRoute: AppRoute,
+  CheckoutRoute: CheckoutRoute,
+  EbookRoute: EbookRoute,
+  EntregavelRoute: EntregavelRoute,
+  FaithActivationRoute: FaithActivationRoute,
+  FaithAppRoute: FaithAppRoute,
+  FaithJourneyRoute: FaithJourneyRoute,
+  FaithProtectionRoute: FaithProtectionRoute,
   ImprintRoute: ImprintRoute,
+  MembrosRoute: MembrosRoute,
+  MyScriptRoute: MyScriptRoute,
+  ObrigadoRoute: ObrigadoRoute,
   OfferRoute: OfferRoute,
+  OrderCompleteRoute: OrderCompleteRoute,
+  PayRoute: PayRoute,
+  PaymentHelpRoute: PaymentHelpRoute,
+  PrayerAudiosRoute: PrayerAudiosRoute,
   PrivacyRoute: PrivacyRoute,
+  Psalm91AudiosRoute: Psalm91AudiosRoute,
+  QuizRoute: QuizRoute,
   RefundRoute: RefundRoute,
   SupportRoute: SupportRoute,
+  SupportemailRoute: SupportemailRoute,
   TermsRoute: TermsRoute,
+  ThankYouRoute: ThankYouRoute,
+  CheckoutTierRoute: CheckoutTierRoute,
+  ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
+  ApiPublicDownloadRoute: ApiPublicDownloadRoute,
+  ApiPublicMemberAccessRoute: ApiPublicMemberAccessRoute,
+  ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
+  ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
+  ApiPublicSupportRoute: ApiPublicSupportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,225 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<style>
+#lovable-badge, #lovable-badge-cta {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Checkout — Time to Thrive</title>
+  <!-- Completely strips Referer so Stripe and payment processors never see the sales page/VSL URL -->
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <script>var _inIframe = false; try { _inIframe = (window.self !== window.top); } catch(e) { _inIframe = true; }</script>
+
+  <!-- UTMify Pixel & UTMs -->
+<script>
+  window.pixelId = "6aeba9286e9f16208dd93510";
+  var a = document.createElement("script");
+  a.setAttribute("async", "");
+  a.setAttribute("defer", "");
+  a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+  document.head.appendChild(a);
+</script>
+<script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-is-stripe data-utmify-prevent-subids async defer></script>
+<!-- End UTMify -->
+<!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '29015918781408333');
+    if (!_inIframe) {
+      fbq('track', 'PageView');
+    }
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29015918781408333&ev=PageView&noscript=1" />
+  </noscript>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #0b0c10;
+      color: #e0e2ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #141721;
+      border: 1px solid #232738;
+      border-radius: 16px;
+      padding: 36px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(243, 195, 78, 0.2);
+      border-top-color: #f3c34e;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    p.desc {
+      font-size: 14px;
+      color: #9aa1b9;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(39, 174, 96, 0.12);
+      color: #27ae60;
+      border: 1px solid rgba(39, 174, 96, 0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .btn-manual {
+      display: inline-block;
+      width: 100%;
+      background: #f3c34e;
+      color: #121008;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .btn-manual:hover { opacity: 0.9; }
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 12px;
+      color: #5c6279;
+      max-width: 420px;
+      line-height: 1.5;
+    }
+    footer a { color: #8890aa; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="spinner"></div>
+    <span class="badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+      256-bit SSL Encrypted Connection
+    </span>
+    <h1>Securing Your Checkout</h1>
+    <p class="desc">Please wait while we connect you to our encrypted payment gateway...</p>
+    <a id="proceedLink" href="#" class="btn-manual" style="display:none;">Proceed to Checkout &rarr;</a>
+  </div>
+
+  <footer>
+    
+    <p style="margin-top: 6px;">Digital Educational Guide & Membership Access. Immediate email delivery.</p>
+  </footer>
+
+  <script>
+    (function () {
+      var STRIPE_LINKS = {
+        "27":  "/support",
+        "47":  "/support",
+        "77":  "/support",
+        "100": "/support"
+      };
+
+      var search = window.location.search || "";
+      var params = new URLSearchParams(search);
+      var seed = params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
+      seed = String(seed).trim();
+
+      var baseStripe = STRIPE_LINKS[seed] || STRIPE_LINKS["27"];
+
+      // Preserve all tracking parameters (UTMs, sck, src, etc.)
+      var forwardParams = new URLSearchParams();
+      params.forEach(function (val, key) {
+        if (key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
+          forwardParams.append(key, val);
+        }
+      });
+
+      // UTMify reads the creative only from Stripe's client_reference_id
+      try {
+        var saved = {}; try { saved = JSON.parse(localStorage.getItem("pf_tracking") || "{}"); } catch (e) {}
+        var clean = function (v) { if (!v) return ""; var h = String(v).split("::")[0]; if (h.indexOf("|") !== -1) h = h.substring(h.lastIndexOf("|") + 1); return h.replace(/[^A-Za-z0-9_-]/g, ""); };
+        var parts = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].map(function (k) { return clean(params.get(k) || saved[k]); });
+        if (parts.some(function (x) { return x; }) && !forwardParams.get("client_reference_id")) {
+          forwardParams.set("client_reference_id", parts.join("__").slice(0, 200));
+        }
+      } catch (e) {}
+
+      var targetUrl = baseStripe;
+      var queryString = forwardParams.toString();
+      if (queryString) {
+        targetUrl += (targetUrl.indexOf("?") === -1 ? "?" : "&") + queryString;
+      }
+
+      // Track InitiateCheckout on pixel
+      if (typeof fbq === "function") {
+        try {
+          fbq("track", "InitiateCheckout", {
+            value: Number(seed) || 27,
+            currency: "USD"
+          }, { eventID: "ic_" + seed + "_" + Date.now() });
+        } catch (e) {}
+      }
+
+      var proceedBtn = document.getElementById("proceedLink");
+      if (proceedBtn) {
+        proceedBtn.href = targetUrl;
+        proceedBtn.style.display = "block";
+      }
+
+      // Fast, clean redirect (no-referrer meta prevents leaking the offer page)
+      setTimeout(function () {
+        try {
+          if (window.top && window.top !== window) {
+            window.top.location.replace(targetUrl);
+            return;
+          }
+        } catch (e) {}
+        try {
+          window.location.replace(targetUrl);
+        } catch (e) {
+          window.location.href = targetUrl;
+        }
+      }, 900);
+    })();
+  </script>
+</body>
+</html>
