@@ -2,8 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { BlessingWheel } from "@/components/upsell/BlessingWheel";
-import vslCover from "@/assets/faith_activation_cover.jpg.asset.json";
-import vslVideo from "@/assets/faith_activation_message.mp4.asset.json";
+import vslCover from "@/assets/funnel/faith_activation_cover.jpg";
+import vslVideo from "@/assets/funnel/faith_activation_message.mp4";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 
@@ -48,8 +48,8 @@ function FaithActivation() {
     <UpsellShell
       eyebrow="A private message for you"
       title={<>Watch this short message from the Archangel <span className="text-primary">before you continue.</span></>}
-      videoSrc={vslVideo.url}
-      videoPoster={vslCover.url}
+      videoSrc={vslVideo}
+      videoPoster={vslCover}
       revealAfter={120}
     >
       <OfferCard
