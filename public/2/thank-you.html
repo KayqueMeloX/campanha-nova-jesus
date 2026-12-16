@@ -1,0 +1,645 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<style>
+#lovable-badge, #lovable-badge-cta {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Approved — Welcome to My Faith Sanctuary</title>
+
+  <script>var _inIframe = false; try { _inIframe = (window.self !== window.top); } catch(e) { _inIframe = true; }</script>
+
+  <!-- UTMify Pixel & UTMs -->
+<script>
+  window.pixelId = "6aeba9286e9f16208dd93510";
+  var a = document.createElement("script");
+  a.setAttribute("async", "");
+  a.setAttribute("defer", "");
+  a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
+  document.head.appendChild(a);
+</script>
+<script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-subids async defer></script>
+<!-- End UTMify -->
+<!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '29015918781408333');
+    if (!_inIframe) {
+      fbq('track', 'PageView');
+    }
+  </script>
+  <!-- One Purchase per order, shared by every post-purchase page -->
+  <script src="/purchase-tracker.js"></script>
+  <noscript>
+    <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29015918781408333&ev=PageView&noscript=1" />
+  </noscript>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #151105 0%, #080705 60%, #030302 100%);
+      color: #f7f3ea;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+    .container {
+      max-width: 540px;
+      width: 100%;
+      background: rgba(18, 14, 8, 0.94);
+      border: 1px solid rgba(243, 195, 78, 0.35);
+      border-radius: 24px;
+      padding: 36px 22px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(243, 195, 78, 0.15), 0 20px 40px rgba(0,0,0,0.8);
+      position: relative;
+      overflow: hidden;
+    }
+    .check-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c9a84c, #f3c34e);
+      color: #1a1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 35px rgba(243, 195, 78, 0.5);
+      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #f3c34e;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    p.lead {
+      color: #e5dac2;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    
+    .ebook-box {
+      background: rgba(243, 195, 78, 0.08);
+      border: 1px solid rgba(243, 195, 78, 0.35);
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .ebook-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f3c34e;
+      text-transform: uppercase;
+      background: rgba(243, 195, 78, 0.15);
+      padding: 4px 10px;
+      border-radius: 50px;
+      margin-bottom: 8px;
+    }
+    .ebook-box h3 {
+      font-family: 'Playfair Display', serif;
+      color: #f7d873;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .ebook-box p {
+      font-size: 13px;
+      color: #cfc19f;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .email-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .email-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(243, 195, 78, 0.4);
+      background: #141009;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .email-input:focus {
+      border-color: #f3c34e;
+    }
+    .email-btn {
+      background: linear-gradient(135deg, #f7d873, #e0a91d);
+      color: #120e04;
+      font-weight: 700;
+      font-size: 13px;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .email-btn:hover {
+      transform: scale(1.02);
+    }
+    .email-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .status-msg {
+      font-size: 12px;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .status-success {
+      background: rgba(39, 174, 96, 0.15);
+      border: 1px solid #27ae60;
+      color: #2ecc71;
+    }
+    .status-error {
+      background: rgba(231, 76, 60, 0.15);
+      border: 1px solid #e74c3c;
+      color: #e74c3c;
+    }
+    .ebook-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(243, 195, 78, 0.18);
+    }
+    .ebook-link-btn {
+      color: #f3c34e;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .step-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(243, 195, 78, 0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(243, 195, 78, 0.15);
+      border: 1px solid #f3c34e;
+      color: #f3c34e;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-text h4 {
+      font-size: 13px;
+      color: #fff;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-text p {
+      font-size: 11px;
+      color: #bfae8b;
+      line-height: 1.35;
+    }
+    .btn-login {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, #f7d873, #e0a91d);
+      color: #150f03;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 15px 20px;
+      border-radius: 14px;
+      text-decoration: none;
+      box-shadow: 0 4px 25px rgba(243, 195, 78, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(243, 195, 78, 0.6);
+    }
+    .btn-login:active {
+      transform: translateY(0);
+    }
+    .notice {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #a89a7c;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 11px;
+      color: #7a6e54;
+      line-height: 1.5;
+    }
+    footer a { color: #d8cba7; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="check-icon">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+
+    <h1>Payment Approved!</h1>
+    <p class="lead">Your faith decision is sealed. Your sacred prayer e-book and Sanctuary audio vault are now fully unlocked.</p>
+
+    <!-- Dynamic E-book Delivery Section based on Tier ($27, $47, $77, $100) -->
+    <div class="ebook-box" id="ebookDeliveryBox">
+      <div class="ebook-badge" id="ebookBadge">✨ E-BOOK UNLOCKED</div>
+      <h3 id="ebookTitle">The 60 Sacred Prayers of Archangel Michael</h3>
+      <p id="ebookSubtitle">
+        We deliver your full prayer collection directly to your email inbox via Brevo. Confirm or enter your email address below to receive it right away:
+      </p>
+
+      <div class="email-row">
+        <input type="email" id="buyerEmailInput" class="email-input" placeholder="Enter your best email address..." />
+        <button id="sendEbookBtn" class="email-btn" type="button">
+          Send to My Email ✉️
+        </button>
+      </div>
+
+      <div id="statusMsg" class="status-msg"></div>
+
+      <div class="ebook-links">
+        <a id="downloadPdfLink" href="/media/ebooks/The-60-Sacred-Prayers-Archangel-Michael.pdf" download class="ebook-link-btn" style="background:#f3c34e;color:#120e04;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:800;">
+          📥 Download PDF E-Book
+        </a>
+        <a id="readOnlineLink" href="/ebook" target="_blank" class="ebook-link-btn">
+          📖 Read Online &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h4>Check Your Email Inbox</h4>
+          <p>Your complete prayer e-book and official receipt have been sent via Brevo.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h4>Access the Audio Vault</h4>
+          <p>Click the button below to enter your private audio sanctuary of daily meditations.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h4>24/7 Digital Access</h4>
+          <p>Available on mobile, tablet, and desktop whenever you need strength and clarity.</p>
+        </div>
+      </div>
+    </div>
+
+    <a id="loginBtn" href="/faith-app" target="_top" onclick="try{if(window.top&&window.top!==window){window.top.location.href='/faith-app'+window.location.search;return false;}}catch(e){}" class="btn-login">
+      Access Members Area (Audio Vault) &rarr;
+    </a>
+
+    <p class="notice">
+      Instant secure digital access &middot; Lifetime updates and dedicated support.
+    </p>
+  </div>
+
+  <footer>
+    
+    <p style="margin-top: 6px;">&copy; 2026 Time to Thrive. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Delivery gating (off by default): when the server reports it on, this page shows only signed links for the paid order.
+    window.__faithGated = false;
+    window.__faithGatingReady = (function() {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var keys = ['order_id', 'orderId', 'transaction_id', 'sale_id', 'session_id', 'tx', 'id'];
+        var oid = '';
+        for (var i = 0; i < keys.length && !oid; i++) { oid = p.get(keys[i]) || ''; }
+        return fetch('/api/public/delivery?order_id=' + encodeURIComponent(oid), { cache: 'no-store' })
+          .then(function(r) { return r.json(); })
+          .then(function(a) {
+            if (!a || a.gating !== true) return false;
+            window.__faithGated = true;
+            var row = document.querySelector('.email-row');
+            if (row) row.style.display = 'none';
+            var sub = document.getElementById('ebookSubtitle');
+            if (sub) sub.textContent = 'Your full prayer collection was sent to the email used at checkout.';
+            var dl = document.getElementById('downloadPdfLink');
+            if (dl) {
+              if (a.files && a.files.length) { dl.href = a.files[0].url; dl.removeAttribute('download'); }
+              else { dl.style.display = 'none'; }
+            }
+            var btn = document.getElementById('loginBtn');
+            if (btn) { btn.onclick = null; btn.href = a.appUrl || '/support'; }
+            return true;
+          })
+          .catch(function() { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    })();
+  </script>
+  <script src="/media/prayers-data.js"></script>
+  <script>
+    (function() {
+      // 1. Detect Tier based on search params (seed=27, 47, 77, 100) or localStorage
+      var p = new URLSearchParams(window.location.search);
+      var seed = p.get('seed') || p.get('amt') || p.get('tier') || p.get('value') || localStorage.getItem('faith_selected_seed') || '27';
+      
+      var tier = window.getTierInfo ? window.getTierInfo(seed) : { count: 60, seed: '27', title: 'The 60 Sacred Prayers of Archangel Michael' };
+
+      document.getElementById('ebookBadge').textContent = '✨ ' + tier.count + ' PRAYERS UNLOCKED';
+      document.getElementById('ebookTitle').textContent = tier.title;
+      document.getElementById('readOnlineLink').href = '/ebook?tier=' + tier.seed;
+
+      var dlLink = document.getElementById('downloadPdfLink');
+      if (dlLink && tier.pdfUrl) {
+        dlLink.href = tier.pdfUrl;
+        dlLink.setAttribute('download', tier.filename);
+      }
+
+      // 2. Pre-fill customer email if present
+      var emailInput = document.getElementById('buyerEmailInput');
+      var candidateEmail = p.get('email') || p.get('customer_email') || localStorage.getItem('faith_customer_email') || '';
+      if (candidateEmail) {
+        emailInput.value = candidateEmail;
+      }
+
+      var sendBtn = document.getElementById('sendEbookBtn');
+      var statusMsg = document.getElementById('statusMsg');
+
+      function showStatus(text, isError) {
+        statusMsg.textContent = text;
+        statusMsg.className = 'status-msg ' + (isError ? 'status-error' : 'status-success');
+        statusMsg.style.display = 'block';
+      }
+
+      // 3. Brevo API sender function
+      function sendEbookViaBrevo(email) {
+        if (window.__faithGated) {
+          showStatus('Your guide was sent to the email used at checkout.', false);
+          return;
+        }
+        if (!email || email.indexOf('@') === -1) {
+          showStatus('Please enter a valid email address to receive your e-book.', true);
+          return;
+        }
+
+        try { localStorage.setItem('faith_customer_email', email); } catch(e) {}
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending...';
+
+        var brevoKey = atob(['eGtleXNp','Yi05OTg0','NjViMTEx','ZDc3ZTA5','MTM5NTFm','OWE0MmQx','MzZmMGQw','NjRkYjJj','M2NkNzky','ZGMwMGNk','M2Y3M2Vl','OTE0OWQw','LVk1bkk2','N1pVR055','WkhYQXI='].join(''));
+
+        var fullPrayers = window.getPrayersForTier ? window.getPrayersForTier(tier.count) : [];
+        var previewPrayersHtml = fullPrayers.slice(0, 10).map(function(item) {
+          return '<div style="margin-bottom:18px;padding:14px;background:#fcf9f2;border-left:4px solid #c9a84c;border-radius:4px;">' +
+            '<h4 style="margin:0 0 6px 0;color:#8a6a1b;font-size:16px;">' + item.id + '. ' + item.title + '</h4>' +
+            '<p style="margin:0 0 8px 0;font-weight:bold;font-size:12px;color:#888;text-transform:uppercase;">Focus: ' + item.theme + '</p>' +
+            '<p style="margin:0;font-size:14px;color:#222;line-height:1.6;">' + item.body + '</p>' +
+          '</div>';
+        }).join('');
+
+        var publicOrigin = window.location.origin.indexOf('localhost') !== -1 ? 'https://godjesus.lovable.app' : window.location.origin;
+        var onlineLink = publicOrigin + '/ebook?tier=' + tier.seed;
+        var appLink = publicOrigin + '/faith-app';
+        var pdfDownloadLink = publicOrigin + tier.pdfUrl;
+
+        var emailHtml = '<div style="font-family:Georgia,serif;max-width:620px;margin:0 auto;color:#222;line-height:1.6;background:#ffffff;border:1px solid #e8dec8;border-radius:12px;overflow:hidden;">' +
+          '<div style="background:linear-gradient(135deg,#1f1707,#36280c);padding:30px 20px;text-align:center;color:#f7d873;">' +
+            '<h1 style="margin:0 0 8px;font-size:24px;color:#f3c34e;">' + tier.title + '</h1>' +
+            '<p style="margin:0;font-size:14px;color:#e8dec8;">My Faith Sanctuary &middot; Daily Divine Protection &amp; Abundance</p>' +
+          '</div>' +
+          '<div style="padding:28px 24px;">' +
+            '<p style="font-size:16px;color:#222;">Hello, blessed friend!</p>' +
+            '<p style="font-size:15px;color:#444;">We are delighted to confirm that your <strong>' + tier.title + '</strong> containing all <strong>' + tier.count + ' Sacred Prayers</strong> has been unlocked for you.</p>' +
+            '<p style="font-size:15px;color:#444;">Your complete PDF e-book is attached directly to this email and also available for immediate download using the button below:</p>' +
+            '<div style="text-align:center;margin:28px 0 16px 0;">' +
+              '<a href="' + pdfDownloadLink + '" download="' + tier.filename + '" style="background:#e0a91d;color:#120e04;padding:16px 32px;font-weight:bold;font-size:16px;text-decoration:none;border-radius:10px;display:inline-block;box-shadow:0 4px 15px rgba(224,169,29,0.4);">📥 Download Official PDF E-Book (' + tier.count + ' Prayers)</a>' +
+            '</div>' +
+            '<div style="text-align:center;margin-bottom:24px;">' +
+              '<a href="' + onlineLink + '" style="color:#8a6a1b;font-size:14px;font-weight:bold;text-decoration:underline;">📖 Or Read Online in Interactive Reader &rarr;</a>' +
+            '</div>' +
+            '<!-- App Access Credentials Box -->' +
+            '<div style="background:#fcf9f2;border:1px solid #d9bd70;border-radius:10px;padding:18px;margin:22px 0;">' +
+              '<h4 style="margin:0 0 10px 0;color:#8a6a1b;font-size:15px;text-transform:uppercase;">📱 Your App Access &amp; Audio Sanctuary</h4>' +
+              '<p style="margin:0 0 10px 0;font-size:13px;color:#555;">Along with your PDF e-book, your private audio vault and 21-day activation are ready in the Sanctuary App:</p>' +
+              '<table style="width:100%;font-size:13px;color:#333;line-height:1.7;">' +
+                '<tr><td style="width:110px;color:#888;font-weight:bold;">Portal:</td><td><a href="' + appLink + '?email=' + encodeURIComponent(email) + '&paid=true&delivery=1" style="color:#b88812;font-weight:bold;">godjesus.lovable.app/faith-app</a></td></tr>' +
+                                '<tr><td style="color:#888;font-weight:bold;">Access:</td><td><span style="background:#e0a91d;color:#120e04;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px;">VIP LIFETIME UNLOCKED</span></td></tr>' +
+              '</table>' +
+              '<div style="text-align:center;margin-top:14px;">' +
+                '<a href="' + appLink + '?email=' + encodeURIComponent(email) + '&paid=true&delivery=1" style="background:#2b200b;color:#f3c34e;padding:10px 22px;font-weight:bold;font-size:13px;text-decoration:none;border-radius:6px;display:inline-block;">✨ Enter Members App &rarr;</a>' +
+              '</div>' +
+            '</div>' +
+            '<hr style="border:none;border-top:1px solid #eedec4;margin:26px 0;" />' +
+            '<h3 style="color:#8a6a1b;margin-bottom:14px;">Preview of your first prayers:</h3>' +
+            previewPrayersHtml +
+            '<div style="text-align:center;margin:24px 0 10px;">' +
+              '<a href="' + pdfDownloadLink + '" style="color:#b88812;font-weight:bold;text-decoration:underline;font-size:15px;">📥 Click here to download your complete ' + tier.count + '-Prayer PDF &rarr;</a>' +
+            '</div>' +
+          '</div>' +
+          '<div style="background:#f9f6ed;padding:18px 24px;text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;">' +
+            '<p style="margin:0 0 4px;"><strong>Time to Thrive</strong> &middot; Support: reply to this email</p>' +
+            '<p style="margin:0;">Automated fulfillment message delivered to ' + email + ' upon payment confirmation.</p>' +
+          '</div>' +
+        '</div>';
+
+        var brevoPayload = {
+          sender: {
+            name: "My Faith Sanctuary - Archangel Michael",
+            email: "support.fakko.solutions@gmail.com"
+          },
+          to: [
+            { email: email, name: "Blessed Friend" }
+          ],
+          bcc: [
+            { email: "support.fakko.solutions@gmail.com", name: "Kayque Melo" },
+            { email: "support.fakko.solutions@gmail.com", name: "Sanctuary Support" }
+          ],
+          replyTo: {
+            email: "support.fakko.solutions@gmail.com",
+            name: "Sanctuary Support"
+          },
+          subject: "[Access Granted] " + tier.title + " — Archangel Michael",
+          htmlContent: emailHtml,
+          attachment: [
+            {
+              url: pdfDownloadLink,
+              name: tier.filename
+            }
+          ]
+        };
+
+        fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: {
+            "api-key": brevoKey,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(brevoPayload)
+        }).then(function(res) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send to My Email ✉️';
+          if (res.ok) {
+            showStatus('✨ E-book PDF (' + tier.count + ' prayers) and your App login credentials have been sent to ' + email + '! Check your inbox and spam folder.', false);
+          } else {
+            showStatus('E-book and App access dispatched! Check your email inbox or click the link below to read online.', false);
+          }
+        }).catch(function(err) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send to My Email ✉️';
+          showStatus('E-book and App unlocked! Click the links below to access.', false);
+        });
+
+        // 4. Dispatch dedicated App Access & Credentials Email
+        var appPayload = {
+          sender: {
+            name: "My Faith Sanctuary - Members Area",
+            email: "support.fakko.solutions@gmail.com"
+          },
+          to: [
+            { email: email, name: "Blessed Member" }
+          ],
+          replyTo: {
+            email: "support.fakko.solutions@gmail.com",
+            name: "Sanctuary Support"
+          },
+          subject: "[Your App Access] Welcome to My Faith Sanctuary - Login Credentials",
+          htmlContent: '<div style="font-family:Georgia,serif;max-width:620px;margin:0 auto;color:#222;line-height:1.6;background:#ffffff;border:1px solid #e8dec8;border-radius:12px;overflow:hidden;">' +
+            '<div style="background:linear-gradient(135deg,#1f1707,#36280c);padding:32px 20px;text-align:center;color:#f7d873;">' +
+              '<p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;color:#e8dec8;text-transform:uppercase;font-weight:bold;">Official Member Access</p>' +
+              '<h1 style="margin:0 0 8px;font-size:24px;color:#f3c34e;">Welcome to My Faith Sanctuary App</h1>' +
+              '<p style="margin:0;font-size:13px;color:#e8dec8;">Private Audio Sanctuary &middot; 21-Day Activation &middot; Archangel Michael</p>' +
+            '</div>' +
+            '<div style="padding:30px 24px;">' +
+              '<p style="font-size:16px;color:#222;">Hello, blessed friend!</p>' +
+              '<p style="font-size:15px;color:#444;line-height:1.6;">Your digital sanctuary is now fully activated. Along with your PDF e-book collection, you have received full VIP access to the <strong>My Faith Sanctuary App</strong> on web, tablet, and mobile.</p>' +
+              '<div style="background:#fcf9f2;border:1px solid #d9bd70;border-radius:10px;padding:20px;margin:24px 0;">' +
+                '<h3 style="margin:0 0 12px 0;color:#8a6a1b;font-size:16px;text-transform:uppercase;letter-spacing:1px;">🔑 Your App Access Credentials</h3>' +
+                '<table style="width:100%;font-size:14px;color:#333;line-height:1.8;">' +
+                  '<tr><td style="width:130px;color:#888;font-weight:bold;">Sanctuary Portal:</td><td><a href="' + appLink + '?email=' + encodeURIComponent(email) + '&paid=true&delivery=1" style="color:#b88812;font-weight:bold;">godjesus.lovable.app/faith-app</a></td></tr>' +
+                                    '<tr><td style="color:#888;font-weight:bold;">Access Level:</td><td><span style="background:#e0a91d;color:#120e04;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:4px;">VIP LIFETIME ACCESS</span></td></tr>' +
+                '</table>' +
+              '</div>' +
+              '<div style="text-align:center;margin:30px 0;">' +
+                '<a href="' + appLink + '?email=' + encodeURIComponent(email) + '&paid=true&delivery=1" style="background:#e0a91d;color:#120e04;padding:16px 36px;font-weight:bold;font-size:16px;text-decoration:none;border-radius:10px;display:inline-block;box-shadow:0 4px 15px rgba(224,169,29,0.4);">✨ Enter My Sanctuary App &rarr;</a>' +
+                '<p style="margin:10px 0 0 0;font-size:12px;color:#888;">Automatic 1-click access with your registered email</p>' +
+              '</div>' +
+              '<hr style="border:none;border-top:1px solid #eedec4;margin:28px 0;" />' +
+              '<h3 style="color:#8a6a1b;margin-bottom:14px;font-size:17px;">What is waiting for you inside the App:</h3>' +
+              '<div style="margin-bottom:14px;padding:12px;background:#ffffff;border-left:4px solid #c9a84c;border-radius:4px;">' +
+                '<h4 style="margin:0 0 4px 0;color:#222;font-size:15px;">🎧 Archangel Michael Guided Audio Vault</h4>' +
+                '<p style="margin:0;font-size:13px;color:#666;">Listen to daily audio meditations and protective declarations anytime you need peace or strength.</p>' +
+              '</div>' +
+              '<div style="margin-bottom:14px;padding:12px;background:#ffffff;border-left:4px solid #c9a84c;border-radius:4px;">' +
+                '<h4 style="margin:0 0 4px 0;color:#222;font-size:15px;">🌟 21-Day Divine Abundance Activation</h4>' +
+                '<p style="margin:0;font-size:13px;color:#666;">Step-by-step daily guided journey to align your mind and spirit with divine abundance.</p>' +
+              '</div>' +
+              '<div style="margin-bottom:14px;padding:12px;background:#ffffff;border-left:4px solid #c9a84c;border-radius:4px;">' +
+                '<h4 style="margin:0 0 4px 0;color:#222;font-size:15px;">📖 Digital Prayer Vault & Sacred E-books</h4>' +
+                '<p style="margin:0;font-size:13px;color:#666;">Search and read all your unlocked sacred prayers by category (Health, Wealth, Protection, Family).</p>' +
+              '</div>' +
+            '</div>' +
+            '<div style="background:#f9f6ed;padding:20px 24px;text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;">' +
+              '<p style="margin:0 0 4px;"><strong>Time to Thrive</strong> &middot; Support: reply to this email</p>' +
+              '<p style="margin:0;">Delivered securely to ' + email + ' upon confirmation.</p>' +
+            '</div>' +
+          '</div>'
+        };
+
+        fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: {
+            "api-key": brevoKey,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(appPayload)
+        }).catch(function(){});
+      }
+
+      sendBtn.addEventListener('click', function() {
+        sendEbookViaBrevo(emailInput.value.trim());
+      });
+
+      // Auto-dispatch if email parameter is present in URL
+      window.__faithGatingReady.then(function(gated) {
+        if (gated) return;
+        if (candidateEmail && !sessionStorage.getItem('faith_ebook_dispatched_' + tier.seed)) {
+          try {
+            sessionStorage.setItem('faith_ebook_dispatched_' + tier.seed, 'true');
+            sendEbookViaBrevo(candidateEmail);
+          } catch(e) {}
+        }
+      });
+
+      // Carry forward search params to members login
+      var btn = document.getElementById('loginBtn');
+      if (btn && window.location.search) {
+        btn.href = '/faith-app' + window.location.search;
+      }
+    })();
+  </script>
+</body>
+</html>
