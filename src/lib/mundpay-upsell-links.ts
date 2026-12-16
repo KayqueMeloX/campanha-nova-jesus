@@ -10,10 +10,10 @@ export type FunnelStep = "u1" | "d1" | "u2" | "u3";
 export const MUNDPAY_UPSELL_SCRIPT = "https://upsell.mundpay.com/link.js";
 
 export const MUNDPAY_UPSELL_LINKS: Record<FunnelKit, Record<FunnelStep, string>> = {
-  seed: { u1: "01a26fbe-530a-7376-9589-09c1c5be1953", d1: "01a26fbf-3d9c-734c-b26e-072b467055d1", u2: "01a26fbf-ad71-725c-96d2-75f93e0cb53d", u3: "01a26fc0-4c8e-7132-acc9-d47fdc7c0612" },
-  roots: { u1: "01a26fc0-d7ed-739f-80be-d3a9a26714bd", d1: "01a26fc1-2959-7277-a1e7-2a462b6d8b82", u2: "01a26fc1-429e-71db-8297-ff9ad208b813", u3: "01a26fc1-5edb-72de-8cbd-a0361f16ba5f" },
-  harvest: { u1: "01a26fc1-ca90-7032-a1f4-f5210e3cb5ea", d1: "01a26fc1-e88f-7103-a715-962182642d9e", u2: "01a26fc2-37c4-7114-b5d3-6f1091e22951", u3: "01a26fc2-588e-7256-9129-96f18cf0bb4e" },
-  legacy: { u1: "01a26fc3-65ee-72c1-b38b-0e0f20ed03ae", d1: "01a26fc4-03d3-715e-8648-eaeb184aae48", u2: "01a26fc4-1f89-705b-ace7-2e8536271ed7", u3: "01a26fc4-67f3-73d7-88f6-bc84046c1bcd" },
+  seed: { u1: "01a28071-d4f2-704b-accb-e49dec53ccd2", d1: "01a28072-6864-72da-8d01-a7ae833e9311", u2: "01a28072-8748-7260-be35-259e40ff8b10", u3: "01a28072-a1ee-715d-b523-778e0329f615" },
+  roots: { u1: "01a28073-5580-73f2-ab87-7dcd6bccaa05", d1: "01a28073-73f1-707b-b116-e0df0f6b93ea", u2: "01a28073-8cc4-73ff-9e31-3b158fa9ab7d", u3: "01a28073-e2ea-703a-8293-165bda9aed88" },
+  harvest: { u1: "01a28074-42cd-7212-8737-694692581bb9", d1: "01a28074-5e8a-713e-8ef2-1c433c98a469", u2: "01a28074-a751-713d-b6d0-4453ba31628a", u3: "01a28074-c60a-721f-bfeb-78287fc0197a" },
+  legacy: { u1: "01a28075-2344-71b4-9a3a-793e881eb49d", d1: "01a28075-3c83-7021-8de3-7c1fe6901871", u2: "01a28075-8493-711c-a4bb-b9f7d070c9ef", u3: "01a28075-a121-725e-a806-8b6a2d708d5c" },
 };
 
 const KIT_STORAGE_KEY = "jc_upsell_k";
