@@ -41,6 +41,7 @@ import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/downl
 import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/member-access'
 import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
+import { Route as ApiPublicSendAccessEmailRouteImport } from './routes/api/public/send-access-email'
 import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
 
 const IndexRoute = IndexRouteImport.update({
@@ -203,6 +204,11 @@ const ApiPublicMundpayWebhookRoute = ApiPublicMundpayWebhookRouteImport.update({
   path: '/api/public/mundpay-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSendAccessEmailRoute = ApiPublicSendAccessEmailRouteImport.update({
+  id: '/api/public/send-access-email',
+  path: '/api/public/send-access-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
   id: '/api/public/support',
   path: '/api/public/support',
@@ -242,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
+  '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
 export interface FileRoutesByTo {
@@ -277,6 +284,7 @@ export interface FileRoutesByTo {
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
+  '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
 export interface FileRoutesById {
@@ -313,6 +321,7 @@ export interface FileRoutesById {
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
+  '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
 }
 export interface FileRouteTypes {
@@ -350,6 +359,7 @@ export interface FileRouteTypes {
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
+    | '/api/public/send-access-email'
     | '/api/public/support'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -385,6 +395,7 @@ export interface FileRouteTypes {
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
+    | '/api/public/send-access-email'
     | '/api/public/support'
   id:
     | '__root__'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
+    | '/api/public/send-access-email'
     | '/api/public/support'
   fileRoutesById: FileRoutesById
 }
@@ -456,6 +468,7 @@ export interface RootRouteChildren {
   ApiPublicMemberAccessRoute: typeof ApiPublicMemberAccessRoute
   ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
+  ApiPublicSendAccessEmailRoute: typeof ApiPublicSendAccessEmailRoute
   ApiPublicSupportRoute: typeof ApiPublicSupportRoute
 }
 
@@ -685,6 +698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMundpayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/send-access-email': {
+      id: '/api/public/send-access-email'
+      path: '/api/public/send-access-email'
+      fullPath: '/api/public/send-access-email'
+      preLoaderRoute: typeof ApiPublicSendAccessEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/support': {
       id: '/api/public/support'
       path: '/api/public/support'
@@ -728,6 +748,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMemberAccessRoute: ApiPublicMemberAccessRoute,
   ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
+  ApiPublicSendAccessEmailRoute: ApiPublicSendAccessEmailRoute,
   ApiPublicSupportRoute: ApiPublicSupportRoute,
 }
 export const routeTree = rootRouteImport

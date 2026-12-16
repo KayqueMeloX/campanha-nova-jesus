@@ -9,8 +9,8 @@ import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-web
 import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
 import { SITE_URL } from "@/lib/site";
+import { brevoGatewayConfigured, sendBrevoGatewayEmail } from "@/lib/brevo.server";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/brevo";
 const OK = () => new Response("OK", { status: 200 });
 const esc = (s: string) => s.replace(/[<>&"']/g, "");
 
@@ -111,9 +111,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           } catch (e) { console.error("[mundpay] UTMify error", e instanceof Error ? e.message : e); }
         }
 
-        const lovableKey = process.env["LOVABLE_API_KEY"];
-        const brevoKey = process.env["BREVO_API_KEY"];
-        if (!lovableKey || !brevoKey || products.length === 0) return OK();
+        if (!brevoGatewayConfigured() || products.length === 0) return OK();
         const items = deliveryFilesFor(products);
         // The subject names what was bought; free bonuses appear as download buttons only.
         const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");
@@ -130,16 +128,12 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         const buttons = files.map((i) => `<p><a href="${i.url}" style="background:#e0a91d;color:#120e04;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download: ${esc(i.title)}</a></p>`).join("");
         // Pages rather than files: the Script carries the buyer's first name, the audios play on the site.
         const pages = deliveryLinksFor(products, sale.name).map((l) => `<p><a href="${SITE_URL}${l.path}" style="background:#2b200b;color:#f5d67a;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Open: ${esc(l.title)}</a></p>`).join("");
-        const res = await fetch(`${GATEWAY_URL}/smtp/email`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
-          body: JSON.stringify({
-            sender: { name: "My Faith Sanctuary", email: "support.fakko.solutions@gmail.com" },
-            to: [{ email: sale.email, name: sale.name }],
-            subject: `[Access Granted] ${title} — My Faith Sanctuary`,
-            htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
-            attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
-          }),
+        const res = await sendBrevoGatewayEmail({
+          sender: { name: "My Faith Sanctuary", email: "support.fakko.solutions@gmail.com" },
+          to: [{ email: sale.email, name: sale.name }],
+          subject: `[Access Granted] ${title} — My Faith Sanctuary`,
+          htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
+          attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
         });
         if (!res.ok) console.error(`[mundpay] Brevo failed [${res.status}]`);
         return OK();
