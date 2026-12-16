@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
-import vslVideo from "@/assets/faith_journey_message.mp4.asset.json";
-import vslCover from "@/assets/faith_journey_cover.jpg.asset.json";
-import phoneImg from "@/assets/faith_sanctuary_phone.jpg.asset.json";
+import vslVideo from "@/assets/funnel/faith_journey_message.mp4";
+import vslCover from "@/assets/funnel/faith_journey_cover.jpg";
+import phoneImg from "@/assets/funnel/faith_sanctuary_phone.jpg";
 
 export const Route = createFileRoute("/faith-journey")({
   component: FaithJourney,
@@ -69,13 +69,13 @@ function FaithJourney() {
     <UpsellShell
       eyebrow="Your one-time lifetime invitation"
       title={<>Your daily Sanctuary. <span className="text-primary">Yours for life.</span></>}
-      videoSrc={vslVideo.url}
-      videoPoster={vslCover.url}
+      videoSrc={vslVideo}
+      videoPoster={vslCover}
       revealAfter={REVEAL_AFTER}
     >
       <div className="space-y-10">
         <p className="rounded-xl border border-primary bg-card p-4 text-sm font-semibold text-primary">If the video mentions a subscription, this special member offer replaces it: one payment of <span translate="no">$37</span> for lifetime access. No trial and no recurring charges.</p>
-        <img src={phoneImg.url} alt="Faith Daily Sanctuary app on a phone" width={420} height={420} className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary" />
+        <img src={phoneImg} alt="Faith Daily Sanctuary app on a phone" width={420} height={420} className="mx-auto w-full max-w-sm rounded-2xl border-2 border-primary" />
         {offer}
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">
           {FEATURES.map((f) => (

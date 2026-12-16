@@ -7,8 +7,8 @@ import { KitCard } from "@/components/offer/KitCard";
 import { OfferInfo } from "@/components/offer/OfferInfo";
 import { ReflectionThemes } from "@/components/offer/ReflectionThemes";
 import { OFFER_KITS } from "@/lib/offer-kits";
-import vslVideo from "@/assets/offer-message.mp4.asset.json";
-import vslCover from "@/assets/offer-message-cover.jpg.asset.json";
+import vslVideo from "@/assets/funnel/offer-message.mp4";
+import vslCover from "@/assets/funnel/offer-message-cover.jpg";
 
 export const Route = createFileRoute("/offer")({
   component: OfferPage,
@@ -167,7 +167,7 @@ export function OfferPage() {
               muted
               loop
               preload="auto"
-              poster={vslCover.url}
+              poster={vslCover}
               onClick={handleVideoClick}
               onTimeUpdate={() => {
                 const v = videoRef.current;
@@ -177,7 +177,7 @@ export function OfferPage() {
               }}
               className="absolute inset-0 h-full w-full cursor-pointer object-cover"
             >
-              <source src={vslVideo.url} type="video/mp4" />
+              <source src={vslVideo} type="video/mp4" />
             </video>
 
             {/* Red "Click to Listen" Overlay */}

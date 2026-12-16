@@ -4,8 +4,8 @@ import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_LINKS } from "@/lib/checkout-links";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
-import vslVideo from "@/assets/faith_protection_message.mp4.asset.json";
-import vslCover from "@/assets/faith_protection_cover.jpg.asset.json";
+import vslVideo from "@/assets/funnel/faith_protection_message.mp4";
+import vslCover from "@/assets/funnel/faith_protection_cover.jpg";
 
 /** Seconds of VSL before the offer appears. */
 const REVEAL_AFTER = 120;
@@ -35,8 +35,8 @@ function FaithProtection() {
   }, []);
   return (
     <UpsellShell eyebrow="One final message for you" title={<>Watch this before you <span className="text-primary">enter your Sanctuary.</span></>}
-      videoSrc={vslVideo.url}
-      videoPoster={vslCover.url}
+      videoSrc={vslVideo}
+      videoPoster={vslCover}
       revealAfter={REVEAL_AFTER}
     >
       <OfferCard
