@@ -34,20 +34,21 @@ describe("send access email", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearAccessEmailSends();
-    vi.stubEnv("LOVABLE_API_KEY", "test-only-gateway");
     vi.stubEnv("BREVO_API_KEY", "test-only-brevo");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); clearAccessEmailSends(); });
 
-  it("sends only the two fixed messages through the Brevo gateway", async () => {
+  it("sends only the two fixed messages directly to Brevo", async () => {
     expect((await post({ email: "Buyer@Example.test", tier: "27" })).status).toBe(200);
     expect(fetch).toHaveBeenCalledTimes(2);
     const calls = vi.mocked(fetch).mock.calls;
-    expect(calls[0]?.[0]).toBe("https://connector-gateway.lovable.dev/brevo/smtp/email");
+    expect(calls[0]?.[0]).toBe("https://api.brevo.com/v3/smtp/email");
     const headers = calls[0]?.[1]?.headers as Record<string, string>;
-    expect(headers["Authorization"]).toBe("Bearer test-only-gateway");
-    expect(headers["X-Connection-Api-Key"]).toBe("test-only-brevo");
+    expect(headers["api-key"]).toBe("test-only-brevo");
+    expect(headers["Content-Type"]).toBe("application/json");
+    expect(headers["accept"]).toBe("application/json");
+    expect(headers["Authorization"]).toBeUndefined();
     const first = JSON.parse(String(calls[0]?.[1]?.body)) as { subject: string; to: { email: string }[]; htmlContent: string };
     const second = JSON.parse(String(calls[1]?.[1]?.body)) as { subject: string };
     expect(first.to[0]?.email).toBe("buyer@example.test");
@@ -55,7 +56,7 @@ describe("send access email", () => {
     expect(first.subject).toContain("Archangel Michael");
     expect(first.htmlContent).toContain("60 Sacred Prayers");
     expect(second.subject).toBe("[Your App Access] Welcome to My Faith Sanctuary - Login Credentials");
-    expect(JSON.stringify(calls)).not.toContain(["api", "brevo.com"].join("."));
+    expect(String(calls[0]?.[1]?.body)).not.toContain("test-only-brevo");
   });
 
   it("ignores a repeat for the same address without sending again", async () => {

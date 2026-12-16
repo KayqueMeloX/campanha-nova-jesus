@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { brevoGatewayConfigured, sendBrevoGatewayEmail } from "@/lib/brevo.server";
 import { supportMessageSchema } from "@/lib/support-schema";
 
 const OWNER_EMAIL = "support.fakko.solutions@gmail.com";
@@ -40,21 +41,15 @@ export const Route = createFileRoute("/api/public/support")({
         }
 
         // Notify the owner's inbox (best effort; the message is already saved).
-        const lovableKey = process.env["LOVABLE_API_KEY"];
-        const brevoKey = process.env["BREVO_API_KEY"];
-        if (lovableKey && brevoKey) {
-          const r = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": brevoKey },
-            body: JSON.stringify({
-              sender: { name: "Sanctuary Support", email: OWNER_EMAIL },
-              to: [{ email: OWNER_EMAIL }],
-              replyTo: { email: d.email, name: d.name || d.email },
-              subject: `Nova mensagem de suporte: ${d.email}`,
-              htmlContent: `<p><b>Email:</b> ${esc(d.email)}<br><b>Nome:</b> ${esc(d.name || "-")}</p><blockquote style="border-left:4px solid #f3c34e;padding:10px">${esc(d.message).replace(/\n/g, "<br>")}</blockquote><p>Página: ${esc(d.page || "-")}</p><p>Responda este e-mail ou abra /supportemail.</p>`,
-            }),
-          }).catch((e) => { console.error("notify failed", e); return null; });
-          if (r && !r.ok) console.error(`notify failed [${r.status}]: ${await r.text()}`);
+        if (brevoGatewayConfigured()) {
+          const r = await sendBrevoGatewayEmail({
+            sender: { name: "Sanctuary Support", email: OWNER_EMAIL },
+            to: [{ email: OWNER_EMAIL }],
+            replyTo: { email: d.email, name: d.name || d.email },
+            subject: `Nova mensagem de suporte: ${d.email}`,
+            htmlContent: `<p><b>Email:</b> ${esc(d.email)}<br><b>Nome:</b> ${esc(d.name || "-")}</p><blockquote style="border-left:4px solid #f3c34e;padding:10px">${esc(d.message).replace(/\n/g, "<br>")}</blockquote><p>Página: ${esc(d.page || "-")}</p><p>Responda este e-mail ou abra /supportemail.</p>`,
+          }).catch((e) => { console.error("notify failed", e instanceof Error ? e.message : "Unknown failure"); return null; });
+          if (r && !r.ok) console.error(`notify failed [${r.status}]`);
         }
         return Response.json({ ok: true }, { headers: CORS });
       },

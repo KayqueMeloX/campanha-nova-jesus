@@ -83,7 +83,6 @@ describe("Durable recovery sending", () => {
   beforeEach(() => {
     db.row = { paid: false, sent_at: null, claim_id: null };
     db.fail = false; db.claimed = false;
-    vi.stubEnv("LOVABLE_API_KEY", "test-key");
     vi.stubEnv("BREVO_API_KEY", "test-brevo");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 201 })));
   });
@@ -91,6 +90,10 @@ describe("Durable recovery sending", () => {
   it("sends a refused order once and records successful dispatch", async () => {
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledWith("https://api.brevo.com/v3/smtp/email", expect.objectContaining({
+      method: "POST",
+      headers: expect.objectContaining({ "api-key": "test-brevo", accept: "application/json" }),
+    }));
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
     const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
     expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
