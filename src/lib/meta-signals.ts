@@ -10,7 +10,13 @@ export const META_EVENT_MAX_BYTES = 4096;
 export const MAX_LOOKUP_KEYS = 6;
 const KEY_MAX = 120;
 const KEY_PATTERN = /^[A-Za-z0-9_.:-]+$/;
-const SITE_HOSTS = new Set(["jesuscristoapp.com", "www.jesuscristoapp.com", "godjesus.lovable.app"]);
+const SITE_HOSTS = new Set([
+  "jesuscristoapp.com",
+  "www.jesuscristoapp.com",
+  "godjesus.lovable.app",
+  "jesuscristoapp2.lovable.app",
+  "id-preview--55115ad6-c287-4469-9b61-a05dd6ff3ac2.lovable.app",
+]);
 const PROJECT_ID = "2bad1215-3252-4cdb-a8e1-36d7683abee7";
 
 /** True for the live domain and this project's own Lovable preview hosts. */

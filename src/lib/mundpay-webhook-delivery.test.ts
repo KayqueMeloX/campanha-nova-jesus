@@ -165,7 +165,7 @@ describe("Mundpay postback delivery", () => {
   it("keeps public links and the open members link while delivery gating is off", async () => {
     await deliver(sale);
     const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { htmlContent: string; attachment: { url: string }[] };
-    expect(email.attachment[0]?.url).toBe("https://jesuscristoapp.com/media/ebooks/The-60-Sacred-Prayers-Archangel-Michael.pdf");
+    expect(email.attachment[0]?.url).toBe("https://jesuscristoapp2.lovable.app/media/ebooks/The-60-Sacred-Prayers-Archangel-Michael.pdf");
     expect(email.htmlContent).toContain("/faith-app?paid=true");
     expect(email.htmlContent).not.toContain("/api/public/download");
     expect(state.recordOrder).not.toHaveBeenCalled();
@@ -176,7 +176,7 @@ describe("Mundpay postback delivery", () => {
     await deliver(sale);
     const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { htmlContent: string; attachment: { url: string }[] };
     expect(email.attachment.length).toBeGreaterThan(0);
-    for (const a of email.attachment) expect(a.url).toMatch(/^https:\/\/jesuscristoapp\.com\/api\/public\/download\?f=[\w-]+\.pdf&exp=\d+&sig=[0-9a-f]{64}$/);
+    for (const a of email.attachment) expect(a.url).toMatch(/^https:\/\/jesuscristoapp2\.lovable\.app\/api\/public\/download\?f=[\w-]+\.pdf&exp=\d+&sig=[0-9a-f]{64}$/);
     expect(email.htmlContent).not.toContain("/media/ebooks/");
     expect(email.htmlContent).not.toContain("paid=true");
     expect(email.htmlContent).toMatch(/\/faith-app\?mt=\d+\.[0-9a-f]{64}/);
