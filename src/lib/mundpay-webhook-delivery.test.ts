@@ -59,6 +59,7 @@ describe("Mundpay postback delivery", () => {
     state.findSignals.mockResolvedValue(null);
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.stubEnv("UTMIFY_API_TOKEN", "test-only-utmify");
+    vi.stubEnv("UTMIFYAPIBMGRINGA", "");
     vi.stubEnv("LOVABLE_API_KEY", "test-only-gateway");
     vi.stubEnv("BREVO_API_KEY", "test-only-brevo");
     state.meta.mockResolvedValue({ events_received: 1 });
@@ -90,6 +91,24 @@ describe("Mundpay postback delivery", () => {
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
     const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
     expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
+  });
+  it("uses the saved BM token when the standard UTMify token is absent", async () => {
+    vi.stubEnv("UTMIFY_API_TOKEN", "");
+    vi.stubEnv("UTMIFYAPIBMGRINGA", "test-only-bm-token");
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.utmify).toHaveBeenCalledWith("test-only-bm-token", expect.objectContaining({ orderId: sale.id }));
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("prefers the standard token when both UTMify tokens exist", async () => {
+    vi.stubEnv("UTMIFYAPIBMGRINGA", "test-only-bm-token");
+    await deliver(sale);
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({ orderId: sale.id }));
+  });
+  it("still emails the products when UTMify is unavailable", async () => {
+    state.utmify.mockRejectedValue(new Error("UTMify unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await deliver(sale)).status).toBe(200);
+    expect(fetch).toHaveBeenCalledWith("https://api.brevo.com/v3/smtp/email", expect.objectContaining({ method: "POST" }));
   });
   it("sends UTMify the ad id recovered for a sale that arrived with only the ad name", async () => {
     state.adLookup.mockResolvedValue({ utm_campaign: "test-campaign|111222333444", utm_content: "test-creative|555666777888" });

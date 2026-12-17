@@ -118,7 +118,8 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         });
 
         // Backup delivery to UTMify: same orderId as Mundpay's native integration, so UTMify merges rather than duplicates.
-        const utmifyToken = process.env["UTMIFY_API_TOKEN"];
+        // Support the owner's existing BM credential without copying or exposing its value.
+        const utmifyToken = process.env["UTMIFY_API_TOKEN"] || process.env["UTMIFYAPIBMGRINGA"];
         if (utmifyToken) {
           try {
             // The kit, wherever Mundpay lists it: an order bump can come first in the offers.
@@ -134,9 +135,10 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
               platform: "Mundpay", approvedAt: new Date(), tracking: trackingForAds,
             });
             const r = await sendUtmifyOrder(utmifyToken, order);
-            if (!r.ok) console.error(`[mundpay] UTMify failed [${r.status}] ${r.body.slice(0, 300)}`);
+            if (!r.ok) console.error(`[mundpay] UTMify failed [${r.status}]`);
+            else console.log("[mundpay] UTMify order accepted", sale.orderId);
           } catch (e) { console.error("[mundpay] UTMify error", e instanceof Error ? e.message : e); }
-        }
+        } else console.error("[mundpay] UTMify backup skipped; token is not configured");
 
         if (!brevoGatewayConfigured() || products.length === 0 || !canEmail) return OK();
         const items = deliveryFilesFor(products);

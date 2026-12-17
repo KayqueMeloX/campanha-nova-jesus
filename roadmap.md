@@ -4,6 +4,12 @@
 - [x] Enlarge the kits to 60 / 120 / 180 / 240 prayers, with the new prayers written and delivered in the files and the app reader.
 - [ ] Rename the four products in Mundpay with the new kit names (60 / 120 / 180 / 240 Sacred Prayers) — waiting on the user (no Mundpay access from here).
 
+# UTMify and delivery verification
+- [x] Use the already-saved BM token for UTMify backup dispatch; 305 regression tests pass, including token fallback, precedence and email delivery on UTMify failure. Bound dispatch to five seconds.
+- [x] Check actual Brevo delivery events: recent 06:40 and 06:50 access emails were delivered; the 05:13 access email bounced (mailbox unavailable).
+- [ ] Resolve the 05:13 bounced delivery — waiting for the buyer's corrected email; do not resend to the blocked mailbox.
+- [ ] Publish this correction — waiting for explicit publication approval.
+
 # Back navigation
 - [x] Remove automatic offer-exit and checkout-return interception; preserve explicit /payment-help visits.
 - [x] Verify normal Back on desktop and mobile and run recovery regressions (24 tests passed).

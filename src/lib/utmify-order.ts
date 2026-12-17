@@ -103,6 +103,8 @@ export async function fetchWhopUtms(paymentId: string | undefined, apiKey: strin
 export async function sendUtmifyOrder(token: string, order: ReturnType<typeof buildUtmifyOrder>) {
   const res = await fetch("https://api.utmify.com.br/api-credentials/orders", {
     method: "POST",
+    // Tracking must not hold up product delivery indefinitely during an outage.
+    signal: AbortSignal.timeout(5000),
     headers: { "Content-Type": "application/json", "x-api-token": token, "User-Agent": "Mozilla/5.0 (compatible; FaithSanctuary/1.0)" },
     body: JSON.stringify(order),
   });
