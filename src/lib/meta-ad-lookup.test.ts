@@ -54,6 +54,19 @@ describe("ad id recovery for UTMify", () => {
     expect(url.startsWith("https://connector-gateway.lovable.dev/meta_ads/v26.0/act_1/ads?")).toBe(true);
     expect(init.headers).toEqual({ Authorization: "Bearer test-only-gateway", "X-Connection-Api-Key": "test-only-meta" });
   });
+  it("asks the other business manager's ad account unless META_AD_ACCOUNT_ID is set", async () => {
+    vi.stubEnv("LOVABLE_API_KEY", "test-only-gateway");
+    vi.stubEnv("META_ADS_API_KEY", "test-only-meta");
+    vi.stubEnv("META_AD_ACCOUNT_ID", "");
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+    const tracking = { utm_content: "Anuncio Lost Next Step" };
+    await resolveAdTracking(tracking, fetchImpl);
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain("/act_3717700385060527/ads?");
+    vi.stubEnv("META_AD_ACCOUNT_ID", "act_custom");
+    await resolveAdTracking(tracking, fetchImpl);
+    expect(String(fetchImpl.mock.calls[1]?.[0])).toContain("/act_custom/ads?");
+    vi.unstubAllEnvs();
+  });
   it("keeps the sale's tracking when the lookup fails, so the sale is still sent", async () => {
     vi.stubEnv("LOVABLE_API_KEY", "test-only-gateway");
     vi.stubEnv("META_ADS_API_KEY", "test-only-meta");

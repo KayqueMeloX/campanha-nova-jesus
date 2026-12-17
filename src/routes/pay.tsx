@@ -1,4 +1,5 @@
 import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
+import { fillStoredTracking } from "@/lib/stripe-attribution";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -29,6 +30,7 @@ function PaySlug() {
           forwardParams.append(key, val);
         }
       });
+      fillStoredTracking(forwardParams);
 
       const queryString = forwardParams.toString();
       const finalUrl = queryString ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}` : baseStripe;

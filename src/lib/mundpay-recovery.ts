@@ -38,7 +38,7 @@ export function recoveryCheckout(sale: MundpaySale): string | null {
   if (destination === FALLBACK_CHECKOUT) return null;
   const url = new URL(destination);
   for (const [name, value] of Object.entries(sale.tracking)) {
-    if (/^utm_(source|campaign|medium|content|term)$/.test(name) || ["fbclid", "src", "sck"].includes(name)) {
+    if (/^utm_(source|campaign|medium|content|term)$/.test(name) || ["fbclid", "src", "sck", "xcod", "client_reference_id"].includes(name)) {
       url.searchParams.set(name, value);
     }
   }

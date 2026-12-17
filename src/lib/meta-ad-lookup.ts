@@ -8,7 +8,7 @@
  */
 import { cleanUtm } from "./utmify-order";
 
-const DEFAULT_AD_ACCOUNT = "act_1014177811383552";
+const DEFAULT_AD_ACCOUNT = "act_3717700385060527";
 const GATEWAY = "https://connector-gateway.lovable.dev/meta_ads/v26.0";
 const LOOKUP_TIMEOUT_MS = 4000;
 /** A Meta object id at the end of a UTM value: "name|120253027267710551". */

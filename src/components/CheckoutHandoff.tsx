@@ -1,7 +1,7 @@
 import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { checkoutTier } from "@/lib/checkout-path";
 import { useEffect, useState } from "react";
-import { buildClientReferenceId, readTrackingGetter } from "@/lib/stripe-attribution";
+import { buildClientReferenceId, fillStoredTracking, readTrackingGetter } from "@/lib/stripe-attribution";
 import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
 
 export interface CheckoutHandoffProps { readonly tier?: string }
@@ -22,6 +22,7 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
           forwardParams.append(key, val);
         }
       });
+      fillStoredTracking(forwardParams);
 
       // UTMify reads the creative only from Stripe's client_reference_id
       const ref = buildClientReferenceId(readTrackingGetter(params));

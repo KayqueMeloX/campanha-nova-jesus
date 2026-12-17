@@ -31,7 +31,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 function sale(price = 4700, name = "120 Sacred Prayers", type = "principal") {
   return parseMundpaySale({ id: "test-recovery-order", status: "refused", amount: price, currency: "USD",
     customer: { email: "buyer@example.test", name: "Buyer" }, offers: [{ price, name, type }],
-    tracking: { utm_source: "FB", utm_campaign: "Campaign|111", utm_content: "Ad|222", fbclid: "click-123" },
+    tracking: { utm_source: "FB", utm_campaign: "Campaign|111", utm_content: "Ad|222", fbclid: "click-123", xcod: "x-1", client_reference_id: "ref-1" },
   });
 }
 
@@ -63,6 +63,8 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
     expect(url.searchParams.get("utm_content")).toBe("Ad|222");
     expect(url.searchParams.get("utm_campaign")).toBe("Campaign|111");
     expect(url.searchParams.get("fbclid")).toBe("click-123");
+    expect(url.searchParams.get("xcod")).toBe("x-1");
+    expect(url.searchParams.get("client_reference_id")).toBe("ref-1");
   });
   it("uses the $27 main product rather than the $74 total with a $47 bump", () => {
     const order = sale(2700, "60 Sacred Prayers");

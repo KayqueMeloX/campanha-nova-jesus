@@ -67,6 +67,28 @@ export type Database = {
         }
         Relationships: []
       }
+      mundpay_pending_tracking: {
+        Row: {
+          created_at: string
+          email: string
+          order_id: string
+          tracking: Json
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          order_id: string
+          tracking: Json
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          order_id?: string
+          tracking?: Json
+        }
+        Relationships: []
+      }
       mundpay_recovery_states: {
         Row: {
           claim_id: string | null

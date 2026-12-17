@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   closeRecovery: vi.fn(),
   recordOrder: vi.fn(),
   findSignals: vi.fn(),
+  savePending: vi.fn(),
+  loadPending: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (config: WebhookConfig) => { state.config = config; return config; },
@@ -25,6 +27,10 @@ vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
 vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.recovery, closeMundpayRecovery: state.closeRecovery }));
 vi.mock("@/lib/meta-signals.server", () => ({ findCheckoutSignals: state.findSignals }));
 vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: state.recordOrder }));
+vi.mock("@/lib/mundpay-pending-tracking.server", () => ({
+  savePendingTracking: state.savePending,
+  loadPendingTracking: state.loadPending,
+}));
 import "@/routes/api/public/mundpay-webhook";
 
 const sharedToken = "test-only-mundpay-shared-token-00000001";
@@ -60,6 +66,8 @@ describe("Mundpay postback delivery", () => {
     state.adLookup.mockImplementation(async (tracking: Record<string, string>) => tracking);
     state.recovery.mockResolvedValue(undefined);
     state.closeRecovery.mockResolvedValue(undefined);
+    state.savePending.mockResolvedValue(undefined);
+    state.loadPending.mockResolvedValue(null);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("OK", { status: 201 })));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -227,6 +235,26 @@ describe("Mundpay postback delivery", () => {
   it("returns a retryable error when recovery fails", async () => {
     state.recovery.mockRejectedValue(new Error("Brevo recovery failed [503]"));
     expect((await deliver({ ...sale, status: "refused" })).status).toBe(503);
+  });
+  it("keeps the ad click from a pending order when the paid browser has no UTMs", async () => {
+    state.loadPending.mockResolvedValue({ utm_source: "FB", utm_campaign: "camp|111", utm_content: "creative|222", fbclid: "click-9", fbp: "fb.1.1.saved" });
+    expect((await deliver({ ...sale, id: "01a28269-paid", tracking: {} })).status).toBe(200);
+    expect(state.loadPending).toHaveBeenCalledWith("buyer@example.test");
+    expect(state.adLookup).toHaveBeenCalledWith(expect.objectContaining({ utm_campaign: "camp|111", utm_content: "creative|222", fbclid: "click-9" }));
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ userData: expect.objectContaining({ fbp: "fb.1.1.saved" }) }));
+    const logged = vi.mocked(console.log).mock.calls.map((call) => call.join(" ")).join("\n");
+    expect(logged).toContain("[mundpay] tracking restored from pending order");
+  });
+  it("lets the paid order's own tracking win over the stored click", async () => {
+    state.loadPending.mockResolvedValue({ utm_source: "FB", utm_campaign: "old", utm_content: "old-ad" });
+    await deliver({ ...sale, tracking: { utm_source: "ig" } });
+    expect(state.adLookup).toHaveBeenCalledWith(expect.objectContaining({ utm_source: "ig", utm_campaign: "old", utm_content: "old-ad" }));
+  });
+  it("stores tracking from a non-paid order and does not record a purchase", async () => {
+    expect((await deliver({ ...sale, id: "01a2824b-pending", status: "awaiting_payment", tracking: { utm_campaign: "camp", utm_content: "creative", utm_source: "FB", fbclid: "click" } })).status).toBe(200);
+    expect(state.savePending).toHaveBeenCalledWith("buyer@example.test", "01a2824b-pending", expect.objectContaining({ utm_campaign: "camp", utm_content: "creative", fbclid: "click" }));
+    expect(state.meta).not.toHaveBeenCalled();
+    expect(state.utmify).not.toHaveBeenCalled();
   });
   it("still delivers paid purchases when recovery state is unavailable", async () => {
     state.closeRecovery.mockRejectedValue(new Error("Recovery state unavailable"));

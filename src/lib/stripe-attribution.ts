@@ -19,6 +19,21 @@ export function buildClientReferenceId(get: (key: string) => string | null | und
   return parts.join("__").slice(0, 200);
 }
 
+const STORED_FORWARD_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "src", "sck", "xcod"] as const;
+
+/** Fills tracking params the URL left out from the landing page's `pf_tracking` store. */
+export function fillStoredTracking(params: URLSearchParams): void {
+  try {
+    const saved = JSON.parse(localStorage.getItem("pf_tracking") || "{}") as Record<string, unknown>;
+    for (const key of STORED_FORWARD_KEYS) {
+      const value = saved[key];
+      if (!params.get(key) && typeof value === "string" && value) params.set(key, value);
+    }
+  } catch {
+    // Storage can be blocked; the URL params still go through.
+  }
+}
+
 /** Reads UTMs from the current URL first, then from the saved landing params. */
 export function readTrackingGetter(params: URLSearchParams): (key: string) => string | null {
   let saved: Record<string, string> = {};

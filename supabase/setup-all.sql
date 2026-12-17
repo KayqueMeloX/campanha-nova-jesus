@@ -76,6 +76,16 @@ GRANT ALL ON public.meta_checkout_signals TO service_role;
 ALTER TABLE public.meta_checkout_signals ENABLE ROW LEVEL SECURITY;
 COMMENT ON TABLE public.meta_checkout_signals IS 'Browser signals saved at checkout start so the payment webhook can match the sale in Meta. Server only: no public policies.';
 
+CREATE TABLE IF NOT EXISTS public.mundpay_pending_tracking (
+  email text PRIMARY KEY,
+  order_id text NOT NULL,
+  tracking jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT ALL ON public.mundpay_pending_tracking TO service_role;
+ALTER TABLE public.mundpay_pending_tracking ENABLE ROW LEVEL SECURITY;
+COMMENT ON TABLE public.mundpay_pending_tracking IS 'Ad tracking from a non-paid Mundpay order, reused when the same buyer pays from another browser. Server only: no public policies.';
+
 -- Private bucket used by signed downloads when DELIVERY_GATING is on.
 -- PDF objects are not inserted here; upload the files in public/media/ebooks/ separately.
 DO $$
