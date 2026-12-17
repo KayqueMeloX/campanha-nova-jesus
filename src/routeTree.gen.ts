@@ -204,11 +204,12 @@ const ApiPublicMundpayWebhookRoute = ApiPublicMundpayWebhookRouteImport.update({
   path: '/api/public/mundpay-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicSendAccessEmailRoute = ApiPublicSendAccessEmailRouteImport.update({
-  id: '/api/public/send-access-email',
-  path: '/api/public/send-access-email',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const ApiPublicSendAccessEmailRoute =
+  ApiPublicSendAccessEmailRouteImport.update({
+    id: '/api/public/send-access-email',
+    path: '/api/public/send-access-email',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
   id: '/api/public/support',
   path: '/api/public/support',
