@@ -5,7 +5,7 @@ import { isPaidStatus, metaEventForProducts, parseMundpaySale, productsForPaidSa
 import { gatingSecret, memberToken, readGatingEnv, signedDownloadPath } from "@/lib/delivery-gating";
 import { buildUtmifyOrder, sendUtmifyOrder } from "@/lib/utmify-order";
 import { resolveAdTracking } from "@/lib/meta-ad-lookup";
-import { authorizeMundpayWebhook, mundpayWebhookSchema } from "@/lib/mundpay-webhook-security";
+import { authorizeMundpayWebhook, describeZodIssues, isDeliverableEmail, mundpayWebhookSchema, payloadHasOrderIdentity } from "@/lib/mundpay-webhook-security";
 import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
 import { hasPendingUtms, mergeTracking } from "@/lib/mundpay-pending-tracking";
@@ -26,11 +26,11 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         try { body = await request.json(); } catch { return new Response("Bad JSON", { status: 400 }); }
         const validated = mundpayWebhookSchema.safeParse(body);
         if (!validated.success) {
-          // Log only field paths and messages, never customer data.
-          console.error("[mundpay] invalid payload", JSON.stringify(validated.error.issues.map((i) => ({ path: i.path.join("."), message: i.message }))));
-          return new Response("Invalid sale payload", { status: 400 });
+          // Paths and messages only, including every union branch. Never the field values.
+          console.error("[mundpay] invalid payload", JSON.stringify(describeZodIssues(validated.error)));
+          if (!payloadHasOrderIdentity(body)) return new Response("Invalid sale payload", { status: 400 });
         }
-        const sale = parseMundpaySale(validated.data);
+        const sale = parseMundpaySale(validated.success ? validated.data : body);
 
         // A click in one browser and a payment in another arrive as two orders. Keep the click.
         if (!isPaidStatus(sale.status) && sale.email && hasPendingUtms(sale.tracking)) {
@@ -63,7 +63,9 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           return new Response("Recovery requires webhook authentication", { status: 503 });
         }
 
-        if (!isPaidStatus(sale.status) || !sale.email) return OK();
+        if (!isPaidStatus(sale.status)) return OK();
+        const canEmail = isDeliverableEmail(sale.email);
+        if (!canEmail) console.error("[mundpay] delivery email skipped; customer email failed validation");
         // The paid browser may have no ad click. The pending order for this email still does.
         let tracking = sale.tracking;
         if (!hasPendingUtms(tracking)) {
@@ -136,7 +138,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           } catch (e) { console.error("[mundpay] UTMify error", e instanceof Error ? e.message : e); }
         }
 
-        if (!brevoGatewayConfigured() || products.length === 0) return OK();
+        if (!brevoGatewayConfigured() || products.length === 0 || !canEmail) return OK();
         const items = deliveryFilesFor(products);
         // The subject names what was bought; free bonuses appear as download buttons only.
         const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");

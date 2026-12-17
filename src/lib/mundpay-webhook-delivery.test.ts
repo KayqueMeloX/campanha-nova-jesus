@@ -201,10 +201,41 @@ describe("Mundpay postback delivery", () => {
     expect((await deliver(sale, "")).status).toBe(200);
     expect(state.meta).toHaveBeenCalledOnce();
   });
-  it("rejects malformed paid data before external delivery", async () => {
-    expect((await deliver({ ...sale, customer: { email: "invalid" } })).status).toBe(400);
-    expect(state.meta).not.toHaveBeenCalled();
+  it("still records a paid order whose email cannot receive delivery", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await deliver({ ...sale, customer: { email: "not-an-email" } })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.utmify).toHaveBeenCalledOnce();
     expect(fetch).not.toHaveBeenCalled();
+    const logged = errors.mock.calls.map((call) => call.join(" ")).join("\n");
+    expect(logged).toContain("[mundpay] delivery email skipped; customer email failed validation");
+    expect(logged).not.toContain("not-an-email");
+  });
+  it("processes a bumped $117 order with numeric utm_id, sku and phone", async () => {
+    const body = {
+      id: "01a28269-bump", status: "paid", amount: 11700, currency: "USD",
+      customer: { email: "buyer@example.test", name: "Buyer", phone: 5511999999999 },
+      offers: [
+        { name: "Seed of Faith — 60 Sacred Prayers", price: 2700, type: "principal", sku: 1001 },
+        { id: 55, name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "order_bump", sku: 2002 },
+      ],
+      tracking: { utm_source: "FB", utm_campaign: "camp", utm_medium: "adset", utm_content: "creative", utm_term: "term", utm_id: 123456789 },
+    };
+    expect((await deliver(body)).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: "01a28269-bump", customData: { value: 117, currency: "USD" } }));
+    expect(state.adLookup).toHaveBeenCalledWith(expect.objectContaining({ utm_id: "123456789", utm_content: "creative" }));
+    expect(state.utmify).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalled();
+  });
+  it("logs every union branch and still processes a paid order that has an id and a status", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await deliver({ id: "order-kept", status: "paid", amount: 2700, currency: "USD", customer: "not-an-object", offers: sale.offers })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledOnce();
+    const logged = errors.mock.calls.map((call) => call.join(" ")).join("\n");
+    expect(logged).toContain("[mundpay] invalid payload");
+    expect(logged).toContain("unionErrors");
+    expect(logged).toContain("customer");
+    expect(logged).not.toContain("not-an-object");
   });
   it("sends nothing for a refund or chargeback (UTMify gets them from Mundpay)", async () => {
     for (const status of ["refunded", "chargeback"]) {

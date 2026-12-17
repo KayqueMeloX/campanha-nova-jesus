@@ -3,10 +3,10 @@ import { parseMundpaySale, productForOffer, type MundpayOffer } from "./mundpay"
 
 describe("mundpay", () => {
   it("converts cents and reads customer", () => {
-    const s = parseMundpaySale({ id: "a", amount: "2700", currency: "usd", status: "paid", customer: { email: "X@Y.com", name: "Ann" }, offers: [], tracking: { utm_source: "FB", src: null } });
+    const s = parseMundpaySale({ id: "a", amount: "2700", currency: "usd", status: "paid", customer: { email: "X@Y.com", name: "Ann" }, offers: [], tracking: { utm_source: "FB", src: null, utm_id: 99 } });
     expect(s.amount).toBe(27);
     expect(s.email).toBe("x@y.com");
-    expect(s.tracking).toEqual({ utm_source: "FB" });
+    expect(s.tracking).toEqual({ utm_source: "FB", utm_id: "99" });
   });
   it("maps $27/$47/$77/$100 to 20/40/60/80 prayers", () => {
     expect(productForOffer({ price: 2700, type: "principal" })).toEqual({ kind: "tier", count: 60 });

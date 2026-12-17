@@ -66,7 +66,10 @@ export function parseMundpaySale(body: unknown): MundpaySale {
   const customer = (data["customer"] || {}) as Record<string, unknown>;
   const trackingRaw = (data["tracking"] || {}) as Record<string, unknown>;
   const tracking: Record<string, string> = {};
-  for (const [k, v] of Object.entries(trackingRaw)) if (typeof v === "string" && v) tracking[k] = v;
+  for (const [k, v] of Object.entries(trackingRaw)) {
+    if (typeof v === "number" || typeof v === "boolean") tracking[k] = String(v);
+    else if (typeof v === "string" && v) tracking[k] = v;
+  }
   return {
     orderId: String(data["id"] ?? ""),
     status: String(data["status"] || data["event_type"] || b["event"] || "").replace(/^order\./, "").trim().toLowerCase(),
