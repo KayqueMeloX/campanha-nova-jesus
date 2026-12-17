@@ -78,3 +78,7 @@
 - [x] Reduce offer reveal to 120 / 180 / 120 seconds without changing videos, prices, payment links or layout.
 - [x] Verify threshold boundaries in all three running pages and run 277 passing regression tests.
 - [ ] Publish the shorter waits — waiting for the owner’s explicit request.
+
+# Meta image campaigns (1-1-1)
+- [x] Send the 43 image creatives and 1 video to the new ad account (WebP converted to JPG first).
+- [ ] Create one campaign per creative (1 ad set, 1 ad) mirroring the active campaigns: Sales, Purchase, bid cap, US/NZ/CA/GB/AU, 18-65, quiz link — waiting on the owner's daily budget, ad text and start state.
