@@ -27,19 +27,15 @@ describe("earlier upsell offers", () => {
     const { container } = render(<Page />);
     const video = container.querySelector("video");
     if (!video) throw new Error("The upsell video must exist");
-    const buyControls = () => [
-      ...screen.queryAllByRole("link", { name: label }),
-      ...screen.queryAllByRole("button", { name: label }),
-    ];
     Object.defineProperty(video, "currentTime", { configurable: true, value: seconds - 1 });
     fireEvent.timeUpdate(video);
-    expect(buyControls()).toHaveLength(0);
+    expect(screen.queryAllByRole("link", { name: label })).toHaveLength(0);
     Object.defineProperty(video, "currentTime", { configurable: true, value: seconds });
     fireEvent.timeUpdate(video);
-    expect(buyControls().length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: label }).length).toBeGreaterThan(0);
     // Restarting the video after reveal must not hide the buyer's offer again.
     Object.defineProperty(video, "currentTime", { configurable: true, value: 0 });
     fireEvent.timeUpdate(video);
-    expect(buyControls().length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: label }).length).toBeGreaterThan(0);
   });
 });

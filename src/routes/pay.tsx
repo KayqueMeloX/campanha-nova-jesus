@@ -1,6 +1,4 @@
-import { checkoutLink, gatewayCopy, UPSELL_VALUES } from "@/lib/checkout-links";
-import { checkoutPath, checkoutTier } from "@/lib/checkout-path";
-import { whopEmbedPlanId } from "@/lib/whop-embed";
+import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
 import { fillStoredTracking } from "@/lib/stripe-attribution";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -23,21 +21,8 @@ function PaySlug() {
     if (typeof window !== "undefined") {
       const search = window.location.search || "";
       const params = new URLSearchParams(search);
-      const seed = checkoutTier(params);
-      if (whopEmbedPlanId(seed)) {
-        const next = checkoutPath(seed, search);
-        try {
-          if (window.top && window.top !== window) {
-            window.top.location.replace(next);
-            return undefined;
-          }
-        } catch {
-          // A cross-origin frame still navigates this document below.
-        }
-        window.location.replace(next);
-        return undefined;
-      }
-      const baseStripe = checkoutLink(seed);
+      const seed = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
+      const baseStripe = checkoutLink(seed.trim());
 
       const forwardParams = new URLSearchParams();
       params.forEach((val, key) => {
@@ -48,22 +33,17 @@ function PaySlug() {
       fillStoredTracking(forwardParams);
 
       const queryString = forwardParams.toString();
-      const finalUrl = queryString
-        ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}`
-        : baseStripe;
+      const finalUrl = queryString ? `${baseStripe}${baseStripe.includes("?") ? "&" : "?"}${queryString}` : baseStripe;
       setTargetUrl(finalUrl);
 
       try {
-        const fbq = (window as Window & { fbq?: (...args: unknown[]) => void }).fbq;
-        if (typeof fbq === "function") {
-          fbq("track", "InitiateCheckout", {
+        if (typeof (window as any).fbq === "function") {
+          (window as any).fbq("track", "InitiateCheckout", {
             value: UPSELL_VALUES[seed] ?? (Number(seed) || 27),
             currency: "USD",
           });
         }
-      } catch {
-        // Tracking must never block the hosted upsell redirect.
-      }
+      } catch (e) {}
 
       const doRedirect = () => {
         try {
@@ -71,12 +51,10 @@ function PaySlug() {
             window.top.location.href = finalUrl;
             return;
           }
-        } catch {
-          // A cross-origin parent frame cannot be read; this document still navigates.
-        }
+        } catch (e) {}
         try {
           window.location.replace(finalUrl);
-        } catch {
+        } catch (e) {
           window.location.href = finalUrl;
         }
       };
@@ -95,9 +73,7 @@ function PaySlug() {
           256-bit SSL Encrypted Connection
         </span>
         <h1 className="text-xl font-bold text-white mb-2">Securing Your Checkout</h1>
-        <p className="text-sm text-gray-400 mb-6">
-          Please wait while we connect you to our encrypted payment gateway...
-        </p>
+        <p className="text-sm text-gray-400 mb-6">Please wait while we connect you to our encrypted payment gateway...</p>
         <a
           href={targetUrl}
           target="_top"
@@ -107,7 +83,6 @@ function PaySlug() {
         </a>
       </div>
       <footer className="mt-8 text-center text-xs text-gray-500 max-w-sm leading-relaxed">
-        <p>{gatewayCopy().payments}</p>
         <p>&copy; 2026 Time to Thrive. All rights reserved.</p>
       </footer>
     </div>
