@@ -35,6 +35,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport } from './routes/[.]well-known/apple-developer-merchantid-domain-association'
 import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
@@ -176,6 +177,12 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute =
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport.update({
+    id: '/.well-known/apple-developer-merchantid-domain-association',
+    path: '/.well-known/apple-developer-merchantid-domain-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CheckoutTierRoute = CheckoutTierRouteImport.update({
   id: '/checkout_/$tier',
   path: '/checkout/$tier',
@@ -255,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -293,6 +301,7 @@ export interface FileRoutesByTo {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -332,6 +341,7 @@ export interface FileRoutesById {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/checkout_/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -410,6 +421,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -448,6 +460,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/checkout_/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -487,6 +500,7 @@ export interface RootRouteChildren {
   SupportemailRoute: typeof SupportemailRoute
   TermsRoute: typeof TermsRoute
   ThankYouRoute: typeof ThankYouRoute
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute: typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
@@ -683,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/apple-developer-merchantid-domain-association': {
+      id: '/.well-known/apple-developer-merchantid-domain-association'
+      path: '/.well-known/apple-developer-merchantid-domain-association'
+      fullPath: '/.well-known/apple-developer-merchantid-domain-association'
+      preLoaderRoute: typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout_/$tier': {
       id: '/checkout_/$tier'
       path: '/checkout/$tier'
@@ -783,6 +804,8 @@ const rootRouteChildren: RootRouteChildren = {
   SupportemailRoute: SupportemailRoute,
   TermsRoute: TermsRoute,
   ThankYouRoute: ThankYouRoute,
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute:
+    DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
