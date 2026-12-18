@@ -2,8 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
-import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
-import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/funnel/faith_journey_message.mp4";
 import vslCover from "@/assets/funnel/faith_journey_cover.jpg";
@@ -48,32 +46,20 @@ function FaithJourney() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [kit, setKit] = useState<FunnelKit | null>(null);
-  const [whop, setWhop] = useState(false);
   useEffect(() => {
-    const next = window.location.search;
-    const useWhop = prefersWhopUpsell(next);
-    setSearch(next);
-    setWhop(useWhop);
-    setKit(useWhop ? null : funnelKit(next));
+    setSearch(window.location.search);
+    setKit(funnelKit(window.location.search));
   }, []);
   const offer = (
     <OfferCard
       price="$37"
-      buyHref={whop ? whopCheckoutUrl("journey") || upsellCheckoutUrl("journey", search) : kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
-      onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "journey")}
-      oneClick={whop ? <WhopBuyButton step="journey" label="Yes! Claim My Lifetime Sanctuary Pass ($37)" /> : undefined}
-      declineHref={whop || !kit ? undefined : oneClickUrl(kit, "u2", true)}
+      buyHref={kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
+      onBuyClick={kit ? (e) => followUpsellLink(e, "journey") : undefined}
+      declineHref={kit ? oneClickUrl(kit, "u2", true) : undefined}
       buyLabel="Yes! Claim My Lifetime Sanctuary Pass ($37)"
       note="One-time payment · No monthly fees · Lifetime access · 30-day money-back guarantee"
       declineLabel="No thanks, I'll walk my journey alone"
-      onDecline={() => {
-        const current = window.location.search;
-        if (prefersWhopUpsell(current)) {
-          window.location.assign(`/faith-protection${current}`);
-          return;
-        }
-        navigate({ to: "/faith-protection" });
-      }}
+      onDecline={() => navigate({ to: "/faith-protection" })}
     >
       <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Lifetime Pass</h2>
       <p className="text-sm text-muted-foreground">No subscription required. Unlock your daily Sanctuary with a single payment.</p>

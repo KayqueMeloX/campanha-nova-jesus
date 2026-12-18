@@ -87,7 +87,7 @@ export function hasAdAttribution(t: Partial<Record<UtmKey, string>>): boolean {
 export async function fetchWhopUtms(paymentId: string | undefined, apiKey: string | undefined,
   fetchImpl: typeof fetch = fetch): Promise<Partial<Record<UtmKey, string>>> {
   if (!paymentId || !apiKey) return {};
-  for (const v of ["v1/payments", "v2/payments", "v5/company/payments"]) {
+  for (const v of ["v2/payments", "v5/company/payments"]) {
     try {
       const r = await fetchImpl(`https://api.whop.com/api/${v}/${encodeURIComponent(paymentId)}`, {
         headers: { Authorization: `Bearer ${apiKey}` },
