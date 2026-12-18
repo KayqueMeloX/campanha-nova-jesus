@@ -51,40 +51,32 @@ describe("Whop 1-click upsell", () => {
     const charge = fetchImpl.mock.calls[1] as [string, RequestInit];
     expect(charge?.[0]).toBe("https://api.whop.com/api/v1/payments");
     const body = JSON.parse(String(charge?.[1]?.body));
-    expect(body.account_id).toBe("biz_9GOcgfajMtmfdi");
-    expect(body.variant).toEqual({
-      product_id: "prod_DsBYcsCPaLcP0",
-      currency: "usd",
-      billing_type: "one_time",
-      initial_price: 97,
-    });
-    expect(JSON.stringify(body)).not.toContain("plan_");
+    expect(body.account_id).toBe("biz_5GhGV74BsevTjX");
+    expect(body.company_id).toBeUndefined();
+    expect(body.plan_id).toBe("plan_l68t61pIAioFQ");
+    expect(body.variant).toBeUndefined();
     expect(save).toHaveBeenCalled();
   });
 
-  it("builds a charge from the product id, not a plan id", () => {
+  it("charges each upsell by its Prism plan on the v1 account id", () => {
+    const protection = chargeBody(
+      "protection",
+      saved,
+      "https://jesuscristoapp2.lovable.app/faith-app?gateway=whop",
+    );
+    expect(protection["account_id"]).toBe("biz_5GhGV74BsevTjX");
+    expect(protection["plan_id"]).toBe("plan_1RohMsPcKugxg");
+    expect(protection["company_id"]).toBeUndefined();
     expect(
-      chargeBody("protection", saved, "https://jesuscristoapp2.lovable.app/faith-app?gateway=whop")
-        ["variant"],
-    ).toEqual({
-      product_id: "prod_l05UDirq6MerD",
-      currency: "usd",
-      billing_type: "one_time",
-      initial_price: 47,
-    });
+      chargeBody("journey", saved, "https://jesuscristoapp2.lovable.app/faith-protection")[
+        "plan_id"
+      ],
+    ).toBe("plan_PGicyV2nWFksm");
     expect(
-      chargeBody("journey", saved, "https://jesuscristoapp2.lovable.app/faith-protection")["variant"],
-    ).toMatchObject({
-      product_id: "prod_pHnyRT3H66r7L",
-      initial_price: 37,
-    });
-    expect(
-      chargeBody("activationDiscount", saved, "https://jesuscristoapp2.lovable.app/faith-journey")
-        ["variant"],
-    ).toMatchObject({
-      product_id: "prod_BH1hKnX4SHBjo",
-      initial_price: 47,
-    });
+      chargeBody("activationDiscount", saved, "https://jesuscristoapp2.lovable.app/faith-journey")[
+        "plan_id"
+      ],
+    ).toBe("plan_SwL8e0ihJkiOf");
   });
 
   it("falls back to the Whop checkout when the saved card cannot be charged", async () => {
@@ -98,7 +90,7 @@ describe("Whop 1-click upsell", () => {
     );
     expect(missing).toEqual({
       ok: false,
-      fallbackUrl: "https://whop.com/growth-compass-1e53/sanctuary-vip-lifetime-pass/",
+      fallbackUrl: "https://whop.com/checkout/plan_PGicyV2nWFksm",
     });
 
     const declined = await chargeWhopUpsell(
@@ -113,7 +105,7 @@ describe("Whop 1-click upsell", () => {
       },
     );
     expect(declined.ok).toBe(false);
-    if (!declined.ok) expect(declined.fallbackUrl).toContain("the-7-holy-seals");
+    if (!declined.ok) expect(declined.fallbackUrl).toBe("https://whop.com/checkout/plan_1RohMsPcKugxg");
   });
 
   it("does not send the buyer to a second checkout while Whop is still charging", async () => {
@@ -142,7 +134,7 @@ describe("Whop 1-click upsell", () => {
     expect(result).toEqual({
       ok: false,
       pending: true,
-      fallbackUrl: "https://whop.com/growth-compass-1e53/sanctuary-vip-lifetime-pass/",
+      fallbackUrl: "https://whop.com/checkout/plan_PGicyV2nWFksm",
     });
   });
 

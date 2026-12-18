@@ -177,7 +177,7 @@ const METHOD_ID = /^payt_[A-Za-z0-9]+$/;
 const MEMBERSHIP_ID = /^mem_[A-Za-z0-9]+$/;
 const COMPANY_ID = /^biz_[A-Za-z0-9]+$/;
 
-/** Recognised Growth Compass products in payload order. Price is never used, because several offers cost $47. */
+/** Recognised Prism products in payload order. Price is never used, because several offers cost $47. */
 export function productsForWhopPayload(payload: unknown): MundpayProduct[] {
   const seen = new Set<string>();
   const products: MundpayProduct[] = [];
@@ -197,7 +197,6 @@ export function productsForWhopPayload(payload: unknown): MundpayProduct[] {
 function toMundpayProduct(product: WhopProduct): MundpayProduct | undefined {
   if (product.role === "tier" && product.prayers) return { kind: "tier", count: product.prayers };
   if (product.role === "upsell" && product.upsell) return { kind: "upsell", key: product.upsell };
-  if (product.role === "bump") return { kind: "bump", key: "psalm91" };
   return undefined;
 }
 
@@ -211,8 +210,8 @@ export function tierForWhopPayment(data: unknown): PrayerCount | undefined {
   return tier?.kind === "tier" ? tier.count : undefined;
 }
 
-/** True when the payload names our company, or names no company at all. */
-export function isGrowthCompassPayment(companyIds: readonly string[]): boolean {
+/** True when the payload names this Whop account, or names no account at all. */
+export function isWhopAccountPayment(companyIds: readonly string[]): boolean {
   return companyIds.length === 0 || companyIds.includes(WHOP_COMPANY_ID);
 }
 

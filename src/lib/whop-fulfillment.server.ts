@@ -21,7 +21,7 @@ import { SITE_URL } from "@/lib/site";
 import { brevoGatewayConfigured, sendBrevoGatewayEmail } from "@/lib/brevo.server";
 import {
   isFulfillableWhopEvent,
-  isGrowthCompassPayment,
+  isWhopAccountPayment,
   parseWhopPayment,
   verifyWhopSignature,
 } from "@/lib/whop-webhook";
@@ -43,7 +43,7 @@ function header(request: Request, name: string): string | null {
   return request.headers.get(name);
 }
 
-/** Verifies a Whop webhook and delivers every recognised Growth Compass product on it. */
+/** Verifies a Whop webhook and delivers every recognised Prism product on it. */
 export async function handleWhopWebhook(request: Request): Promise<Response> {
   if (request.method === "GET") return OK();
   const secret = process.env["WHOP_WEBHOOK_SECRET"];
@@ -68,7 +68,7 @@ export async function handleWhopWebhook(request: Request): Promise<Response> {
   }
   const { event, payment } = parseWhopPayment(body);
   if (!isFulfillableWhopEvent(event, payment.status)) return OK();
-  if (!isGrowthCompassPayment(payment.companyIds)) {
+  if (!isWhopAccountPayment(payment.companyIds)) {
     console.error("[whop] ignored payment for a different company");
     return OK();
   }

@@ -66,7 +66,14 @@ function FaithJourney() {
       buyLabel="Yes! Claim My Lifetime Sanctuary Pass ($37)"
       note="One-time payment · No monthly fees · Lifetime access · 30-day money-back guarantee"
       declineLabel="No thanks, I'll walk my journey alone"
-      onDecline={() => navigate({ to: "/faith-protection" })}
+      onDecline={() => {
+        const current = window.location.search;
+        if (prefersWhopUpsell(current)) {
+          window.location.assign(`/faith-protection${current}`);
+          return;
+        }
+        navigate({ to: "/faith-protection" });
+      }}
     >
       <h2 className="text-xl font-semibold text-primary">Sanctuary VIP Lifetime Pass</h2>
       <p className="text-sm text-muted-foreground">No subscription required. Unlock your daily Sanctuary with a single payment.</p>

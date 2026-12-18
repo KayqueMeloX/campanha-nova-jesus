@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isFulfillableWhopEvent,
-  isGrowthCompassPayment,
+  isWhopAccountPayment,
   parseWhopPayment,
   productsForWhopPayload,
   tierForWhopPayment,
@@ -58,24 +58,22 @@ describe("Whop webhook parsing", () => {
   });
 
   it("maps each new product id onto the existing delivery tier", () => {
-    expect(tierForWhopPayment({ product_id: "prod_96k49Zwtiijm6" })).toBe(60);
-    expect(tierForWhopPayment({ product: { id: "prod_YGJXYUObnUkHd" } })).toBe(120);
-    expect(tierForWhopPayment({ line_items: [{ product_id: "prod_JG1sdMkJErmBq" }] })).toBe(180);
-    expect(tierForWhopPayment({ product_id: "prod_TNOyNh3oVwhjj" })).toBe(240);
-    expect(upsellForWhopPayment({ product_id: "prod_DsBYcsCPaLcP0" })).toBe("activation");
-    expect(upsellForWhopPayment({ product_id: "prod_BH1hKnX4SHBjo", total: 47 })).toBe(
+    expect(tierForWhopPayment({ product_id: "prod_gB4p8bUKTVf46" })).toBe(60);
+    expect(tierForWhopPayment({ product: { id: "prod_CWa3hU4ZyZzV6" } })).toBe(120);
+    expect(tierForWhopPayment({ line_items: [{ product_id: "prod_NzoFu3XeZdRRP" }] })).toBe(180);
+    expect(tierForWhopPayment({ product_id: "prod_wLLE1Vgdcwtug" })).toBe(240);
+    expect(upsellForWhopPayment({ product_id: "prod_5q4HJt3iVXAzY" })).toBe("activation");
+    expect(upsellForWhopPayment({ product_id: "prod_LIfK8jjGAuTVU", total: 47 })).toBe(
       "activationDiscount",
     );
-    expect(upsellForWhopPayment({ product_id: "prod_pHnyRT3H66r7L" })).toBe("journey");
+    expect(upsellForWhopPayment({ product_id: "prod_dseEQUa4JJTJj" })).toBe("journey");
     expect(
       upsellForWhopPayment({
-        product_id: "prod_l05UDirq6MerD",
+        product_id: "prod_bVX9OYkaHJvH3",
         total: { amount: "47.00", currency: "usd" },
       }),
     ).toBe("protection");
-    expect(productsForWhopPayload({ product_id: "prod_n7H9vuIMOcgZd" })).toEqual([
-      { kind: "bump", key: "psalm91" },
-    ]);
+    expect(productsForWhopPayload({ product_id: "prod_notabump00000" })).toEqual([]);
   });
 
   it("does not guess a $47 payment that has no recognised product", () => {
@@ -85,24 +83,24 @@ describe("Whop webhook parsing", () => {
     expect(tierForWhopPayment({ variant_id: "variant_example", subtotal: 27 })).toBeUndefined();
   });
 
-  it("keeps a kit and its order bump in one payment", () => {
+  it("keeps a kit and an upsell in one payment", () => {
     const products = productsForWhopPayload({
-      line_items: [{ product_id: "prod_96k49Zwtiijm6" }, { product_id: "prod_n7H9vuIMOcgZd" }],
+      line_items: [{ product_id: "prod_gB4p8bUKTVf46" }, { product_id: "prod_5q4HJt3iVXAzY" }],
     });
     expect(products).toEqual([
       { kind: "tier", count: 60 },
-      { kind: "bump", key: "psalm91" },
+      { kind: "upsell", key: "activation" },
     ]);
   });
 
   it("reads the buyer, the saved card and the charged dollars", () => {
     const { event, payment } = parseWhopPayment({
       type: "payment.succeeded",
-      account_id: "biz_9GOcgfajMtmfdi",
+      account_id: "biz_5GhGV74BsevTjX",
       data: {
         id: "pay_front27",
         status: "succeeded",
-        product_id: "prod_96k49Zwtiijm6",
+        product_id: "prod_gB4p8bUKTVf46",
         member_id: "mber_buyer",
         payment_method_id: "payt_card",
         membership_id: "mem_order",
@@ -113,7 +111,7 @@ describe("Whop webhook parsing", () => {
     });
     expect(event).toBe("payment.succeeded");
     expect(isFulfillableWhopEvent(event, payment.status)).toBe(true);
-    expect(isGrowthCompassPayment(payment.companyIds)).toBe(true);
+    expect(isWhopAccountPayment(payment.companyIds)).toBe(true);
     expect(payment).toMatchObject({
       id: "pay_front27",
       email: "buyer@example.test",
@@ -129,7 +127,7 @@ describe("Whop webhook parsing", () => {
   it("ignores a failed payment and a different company", () => {
     expect(isFulfillableWhopEvent("payment.succeeded", "failed")).toBe(false);
     expect(isFulfillableWhopEvent("payment.failed", "succeeded")).toBe(false);
-    expect(isGrowthCompassPayment(["biz_someoneelse"])).toBe(false);
-    expect(isGrowthCompassPayment([])).toBe(true);
+    expect(isWhopAccountPayment(["biz_someoneelse"])).toBe(false);
+    expect(isWhopAccountPayment([])).toBe(true);
   });
 });

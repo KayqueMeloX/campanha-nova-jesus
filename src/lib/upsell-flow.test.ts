@@ -4,12 +4,12 @@ import { upsellCheckoutUrl } from "./upsell-flow";
 
 describe("upsells", () => {
   it("a $47 Holy Seals payment is not treated as the 120-prayer kit", () => {
-    const d = { product_id: "prod_l05UDirq6MerD", subtotal: 47 };
+    const d = { product_id: "prod_bVX9OYkaHJvH3", subtotal: 47 };
     expect(upsellForWhopPayment(d)).toBe("protection");
     expect(tierForWhopPayment(d)).toBeUndefined();
   });
   it("a front $47 product still gets 120 prayers", () => {
-    expect(tierForWhopPayment({ product_id: "prod_YGJXYUObnUkHd" })).toBe(120);
+    expect(tierForWhopPayment({ product_id: "prod_CWa3hU4ZyZzV6" })).toBe(120);
   });
   it("upsell checkout keeps UTMs and drops purchase params", () => {
     expect(upsellCheckoutUrl("journey", "?paid=true&amt=27&utm_source=FB")).toBe("/checkout?plan=journey&utm_source=FB");

@@ -185,7 +185,11 @@ export async function chargeWhopUpsell(
   };
 }
 
-/** Inline variant keyed by product id, so the charge reuses that product's one-time price and never an old plan id. */
+/**
+ * Charges the saved card for that upsell's current plan.
+ * Whop API v1 takes `account_id` (the `biz_` id) on `POST /api/v1/payments`.
+ * Older SDKs called the same field `company_id`; sending that name is refused.
+ */
 export function chargeBody(
   step: WhopUpsellStep,
   saved: SavedWhopPayment,
@@ -195,23 +199,23 @@ export function chargeBody(
   const product = whopProduct(step);
   return {
     account_id: WHOP_COMPANY_ID,
+    plan_id: product?.planId,
     member_id: saved.memberId,
     payment_method_id: saved.paymentMethodId,
     off_session: false,
     return_url: returnUrl,
     ...(ip ? { ip_address: ip } : {}),
     metadata: { source: "faith-upsell", step },
-    variant: {
-      product_id: product?.productId,
-      currency: "usd",
-      billing_type: "one_time",
-      initial_price: product?.usd,
-    },
   };
 }
 
 async function resolveSavedMethod(
-  input: { paymentId?: string | undefined; memberId?: string | undefined; membershipId?: string | undefined; email?: string | undefined },
+  input: {
+    paymentId?: string | undefined;
+    memberId?: string | undefined;
+    membershipId?: string | undefined;
+    email?: string | undefined;
+  },
   apiKey: string,
   fetchImpl: typeof fetch,
   find: typeof findWhopPayment,

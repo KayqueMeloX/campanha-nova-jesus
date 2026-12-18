@@ -73,8 +73,8 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
     const order = sale(2700, "60 Sacred Prayers");
     order.amount = 74;
     order.offers.push({ price: 4700, name: "7 Holy Seals", type: "offer_bump" });
-    expect(recoveryCheckout(order)).toContain("/seed-of-faith-d6/?");
-    expect(recoveryCheckout(order)).not.toContain("holy-seals");
+    expect(recoveryCheckout(order)).toContain("plan_DEt9VeGJo2lnE");
+    expect(recoveryCheckout(order)).not.toContain("plan_1RohMsPcKugxg");
   });
   it("skips unknown products and non-USD purchases", () => {
     expect(recoveryCheckout(sale(8800, "Unknown product"))).toBeNull();
@@ -82,8 +82,8 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
   });
   it("does not recover Holy Seals to the Sanctuary checkout", () => {
     const checkout = recoveryCheckout(sale(4700, "7 Holy Seals"));
-    expect(checkout).toContain("the-7-holy-seals-family-prayer-study-2e");
-    expect(checkout).not.toContain("sanctuary-vip-lifetime-pass");
+    expect(checkout).toContain("plan_1RohMsPcKugxg");
+    expect(checkout).not.toContain("plan_PGicyV2nWFksm");
   });
 });
 
