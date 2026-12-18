@@ -91,11 +91,11 @@ describe("Whop webhook delivery", () => {
     expect((await post({ type: "payment.succeeded" }, "v1,not-a-signature")).status).toBe(401);
     const paid = {
       type: "payment.succeeded",
-      account_id: "biz_9GOcgfajMtmfdi",
+      account_id: "biz_5GhGV74BsevTjX",
       data: {
         id: "pay_kit27",
         status: "succeeded",
-        product_id: "prod_96k49Zwtiijm6",
+        product_id: "prod_gB4p8bUKTVf46",
         member_id: "mber_buyer",
         payment_method_id: "payt_card",
         customer_email: "buyer@example.test",
@@ -136,7 +136,7 @@ describe("Whop webhook delivery", () => {
       type: "payment.succeeded",
       data: {
         id: "pay_seals",
-        product_id: "prod_l05UDirq6MerD",
+        product_id: "prod_bVX9OYkaHJvH3",
         customer_email: "buyer@example.test",
         total: 47,
       },

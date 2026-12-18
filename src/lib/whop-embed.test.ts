@@ -34,7 +34,7 @@ describe("embedded Whop plans", () => {
 
   it("resolves the static offer seed onto the same plan", () => {
     expect(whopEmbedPlanId(checkoutTier(new URLSearchParams("seed=77")))).toBe(
-      "plan_6YhMHE49GXoXK",
+      "plan_MjjpxpUVJ6h2b",
     );
     expect(whopEmbedPlanId(checkoutTier(new URLSearchParams("plan=activation")))).toBeUndefined();
   });

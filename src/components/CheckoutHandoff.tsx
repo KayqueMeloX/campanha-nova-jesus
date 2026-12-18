@@ -11,7 +11,7 @@ import {
 } from "@/lib/stripe-attribution";
 
 export interface CheckoutHandoffProps {
-  readonly tier?: string;
+  readonly tier?: string | undefined;
 }
 
 /** Front kits stay on the embedded Whop page. Upsells keep the hosted checkout redirect. */
@@ -20,7 +20,7 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
   return <QueryCheckout tier={tier} />;
 }
 
-function QueryCheckout({ tier }: { readonly tier?: string }) {
+function QueryCheckout({ tier }: { readonly tier?: string | undefined }) {
   const [seed, setSeed] = useState<string | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -35,7 +35,7 @@ function HostedCheckoutRedirect({
   tier,
   active,
 }: {
-  readonly tier?: string;
+  readonly tier?: string | undefined;
   readonly active: boolean;
 }) {
   const [targetUrl, setTargetUrl] = useState(checkoutLink("27"));

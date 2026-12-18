@@ -17,15 +17,14 @@ import {
 } from "./whop-links";
 
 const IDS = [
-  "prod_96k49Zwtiijm6",
-  "prod_YGJXYUObnUkHd",
-  "prod_JG1sdMkJErmBq",
-  "prod_TNOyNh3oVwhjj",
-  "prod_DsBYcsCPaLcP0",
-  "prod_BH1hKnX4SHBjo",
-  "prod_pHnyRT3H66r7L",
-  "prod_l05UDirq6MerD",
-  "prod_n7H9vuIMOcgZd",
+  "prod_gB4p8bUKTVf46",
+  "prod_CWa3hU4ZyZzV6",
+  "prod_NzoFu3XeZdRRP",
+  "prod_wLLE1Vgdcwtug",
+  "prod_5q4HJt3iVXAzY",
+  "prod_LIfK8jjGAuTVU",
+  "prod_dseEQUa4JJTJj",
+  "prod_bVX9OYkaHJvH3",
 ];
 
 describe("Whop catalog", () => {
@@ -40,13 +39,12 @@ describe("Whop catalog", () => {
       "activationDiscount",
       "journey",
       "protection",
-      "psalm91",
     ];
     for (const key of live) {
       expect(checkoutLink(key)).toBe(checkoutLinkForGateway("whop", key));
-      expect(checkoutLink(key)).toMatch(/^https:\/\/whop\.com\/growth-compass-1e53\//);
+      expect(checkoutLink(key)).toMatch(/^https:\/\/whop\.com\/checkout\/plan_/);
     }
-    expect(new Set(live.map((key) => checkoutLink(key))).size).toBe(9);
+    expect(new Set(live.map((key) => checkoutLink(key))).size).toBe(8);
     expect(gatewayCopy().payments).toBe("Payments are processed securely by Whop.");
     expect(gatewayCopy().billing).toBe("Payments are processed securely by Whop.");
     expect(gatewayCopy().chargedBy).toBe("Your payment was processed securely by Whop.");
@@ -58,29 +56,37 @@ describe("Whop catalog", () => {
 
   it("flips checkout links and processor lines together", () => {
     expect(checkoutLinkForGateway("whop", "27")).toBe(
-      "https://whop.com/growth-compass-1e53/seed-of-faith-d6/",
+      "https://whop.com/checkout/plan_DEt9VeGJo2lnE",
     );
     expect(checkoutLinkForGateway("whop", "47")).toBe(
-      "https://whop.com/growth-compass-1e53/roots-of-faith/",
+      "https://whop.com/checkout/plan_QSznw7Pz2QRAa",
     );
-    expect(checkoutLinkForGateway("whop", "77")).toContain("180-sacred-prayers");
-    expect(checkoutLinkForGateway("whop", "100")).toContain("240-sacred-prayers");
+    expect(checkoutLinkForGateway("whop", "77")).toBe(
+      "https://whop.com/checkout/plan_MjjpxpUVJ6h2b",
+    );
+    expect(checkoutLinkForGateway("whop", "100")).toBe(
+      "https://whop.com/checkout/plan_FUMCE8scKDHCb",
+    );
     expect(checkoutLinkForGateway("whop", "activation")).not.toBe(
       checkoutLinkForGateway("whop", "activationDiscount"),
     );
     expect(checkoutLinkForGateway("whop", "protection")).not.toBe(
       checkoutLinkForGateway("whop", "journey"),
     );
-    expect(checkoutLinkForGateway("whop", "psalm91")).toContain("psalm-91");
+    expect(checkoutLink("psalm91")).toBe("/support");
     expect(gatewayCopyFor("whop").payments).toBe("Payments are processed securely by Whop.");
     expect(gatewayCopyFor("whop").billing).toBe("Payments are processed securely by Whop.");
   });
 
-  it("lists only the nine Growth Compass products", () => {
-    expect(WHOP_COMPANY_ID).toBe("biz_9GOcgfajMtmfdi");
+  it("lists only the eight Prism products", () => {
+    expect(WHOP_COMPANY_ID).toBe("biz_5GhGV74BsevTjX");
     expect(WHOP_PRODUCTS.map((product) => product.productId)).toEqual(IDS);
     expect(Object.keys(WHOP_PRODUCT_BY_ID)).toEqual(IDS);
-    expect(new Set(WHOP_PRODUCTS.map((product) => product.checkoutUrl)).size).toBe(9);
+    expect(new Set(WHOP_PRODUCTS.map((product) => product.checkoutUrl)).size).toBe(8);
+    expect(WHOP_PRODUCTS.every((product) => product.usd !== 17)).toBe(true);
+    expect(new Set(WHOP_PRODUCTS.map((product) => product.role))).toEqual(
+      new Set(["tier", "upsell"]),
+    );
     const prayers = Object.fromEntries(
       WHOP_PRODUCTS.filter((product) => product.role === "tier").map((product) => [
         product.key,
@@ -91,32 +97,23 @@ describe("Whop catalog", () => {
   });
 
   it("keeps company, plan, product and checkout urls in this catalog only", () => {
-    const plans = Object.fromEntries(
-      WHOP_PRODUCTS.filter((product) => product.role === "tier").map((product) => [
-        product.key,
-        product.planId,
-      ]),
-    );
+    const plans = Object.fromEntries(WHOP_PRODUCTS.map((product) => [product.key, product.planId]));
     expect(plans).toEqual({
-      "27": "plan_h6kzZx4M4hlfm",
-      "47": "plan_WgR9HqeLeGyCj",
-      "77": "plan_6YhMHE49GXoXK",
-      "100": "plan_V8rEhPtalVvVs",
+      "27": "plan_DEt9VeGJo2lnE",
+      "47": "plan_QSznw7Pz2QRAa",
+      "77": "plan_MjjpxpUVJ6h2b",
+      "100": "plan_FUMCE8scKDHCb",
+      activation: "plan_l68t61pIAioFQ",
+      activationDiscount: "plan_SwL8e0ihJkiOf",
+      journey: "plan_PGicyV2nWFksm",
+      protection: "plan_1RohMsPcKugxg",
     });
-    expect(
-      WHOP_PRODUCTS.filter((product) => product.role !== "tier").every(
-        (product) => !product.planId,
-      ),
-    ).toBe(true);
     const catalog = readFileSync("src/lib/whop-links.ts", "utf8");
-    expect(catalog.match(/\bplan_[A-Za-z0-9]+/g)?.sort()).toEqual(
-      [
-        "plan_6YhMHE49GXoXK",
-        "plan_V8rEhPtalVvVs",
-        "plan_WgR9HqeLeGyCj",
-        "plan_h6kzZx4M4hlfm",
-      ].sort(),
-    );
+    expect(
+      [...(catalog.match(/\bplan_(?!id\b)[A-Za-z0-9]+/g) ?? [])]
+        .filter((id, index, all) => all.indexOf(id) === index)
+        .sort(),
+    ).toEqual(Object.values(plans).sort());
     expect(catalog).toContain(WHOP_COMPANY_ID);
     expect(catalog).not.toMatch(/\bch_[A-Za-z0-9]/);
     for (const file of [
@@ -125,7 +122,7 @@ describe("Whop catalog", () => {
       "src/lib/whop-upsell.server.ts",
     ]) {
       const source = readFileSync(file, "utf8");
-      expect(source).not.toMatch(/\bplan_[A-Za-z0-9]/);
+      expect(source).not.toMatch(/\bplan_(?!id\b)[A-Za-z0-9]/);
       expect(source).not.toMatch(/\bbiz_[A-Za-z0-9]/);
       expect(source).not.toMatch(/\bch_[A-Za-z0-9]/);
     }
@@ -184,7 +181,7 @@ describe("Whop catalog", () => {
     }
   });
 
-  it("points static checkout copies at the nine Whop products", () => {
+  it("points static checkout copies at the eight Whop products", () => {
     const files = [
       "public/checkout.html",
       "public/checkout/index.html",

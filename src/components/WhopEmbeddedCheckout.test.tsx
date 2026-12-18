@@ -78,7 +78,7 @@ describe("branded embedded checkout", () => {
     expect(screen.queryByText(/one-time add-on/i)).not.toBeInTheDocument();
 
     const embed = await screen.findByTestId("whop-embed");
-    expect(embed).toHaveAttribute("data-plan-id", "plan_WgR9HqeLeGyCj");
+    expect(embed).toHaveAttribute("data-plan-id", "plan_QSznw7Pz2QRAa");
     expect(embed).toHaveAttribute("data-theme", "light");
     expect(embed).toHaveAttribute("data-environment", "production");
     const returnUrl = new URL(embed.getAttribute("data-return-url") ?? "");
@@ -115,7 +115,7 @@ describe("branded embedded checkout", () => {
     const { unmount } = render(<CheckoutHandoff tier="27" />);
     expect(await screen.findByTestId("whop-embed")).toHaveAttribute(
       "data-plan-id",
-      "plan_h6kzZx4M4hlfm",
+      "plan_DEt9VeGJo2lnE",
     );
     expect(screen.queryByText("Securing Your Checkout")).not.toBeInTheDocument();
     unmount();
