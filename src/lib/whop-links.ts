@@ -7,6 +7,9 @@ import type { UpsellKey } from "@/lib/upsell-flow";
  * `ACTIVE_GATEWAY` is `"whop"`: front kits, upsell checkout links and the
  * processor lines use these nine products. Mundpay URLs stay in checkout-links.ts
  * for an explicit mundpay lookup, and the Mundpay webhook stays registered.
+ *
+ * This catalog is the only place for the Whop company id, product ids, embedded
+ * plan ids and checkout URLs. Swap them together when the business changes.
  */
 export type GatewayName = "mundpay" | "whop";
 
@@ -30,6 +33,8 @@ export type WhopUpsellStep = "activation" | "activationDiscount" | "journey" | "
 export interface WhopProduct {
   key: WhopProductKey;
   productId: string;
+  /** Embedded checkout plan. Set for the four front kits. */
+  planId?: string;
   checkoutUrl: string;
   usd: number;
   role: "tier" | "upsell" | "bump";
@@ -37,11 +42,12 @@ export interface WhopProduct {
   upsell?: UpsellKey;
 }
 
-/** The only Whop product ids this app accepts. Older plan and checkout ids are not used. */
+/** Company, product, plan and checkout URL for every Growth Compass product. */
 export const WHOP_PRODUCTS: readonly WhopProduct[] = [
   {
     key: "27",
     productId: "prod_96k49Zwtiijm6",
+    planId: "plan_h6kzZx4M4hlfm",
     checkoutUrl: "https://whop.com/growth-compass-1e53/seed-of-faith-d6/",
     usd: 27,
     role: "tier",
@@ -50,6 +56,7 @@ export const WHOP_PRODUCTS: readonly WhopProduct[] = [
   {
     key: "47",
     productId: "prod_YGJXYUObnUkHd",
+    planId: "plan_WgR9HqeLeGyCj",
     checkoutUrl: "https://whop.com/growth-compass-1e53/roots-of-faith/",
     usd: 47,
     role: "tier",
@@ -58,6 +65,7 @@ export const WHOP_PRODUCTS: readonly WhopProduct[] = [
   {
     key: "77",
     productId: "prod_JG1sdMkJErmBq",
+    planId: "plan_6YhMHE49GXoXK",
     checkoutUrl:
       "https://whop.com/growth-compass-1e53/seed-of-faith-restoration-kit-180-sacred-prayers-bonus/",
     usd: 77,
@@ -67,6 +75,7 @@ export const WHOP_PRODUCTS: readonly WhopProduct[] = [
   {
     key: "100",
     productId: "prod_TNOyNh3oVwhjj",
+    planId: "plan_V8rEhPtalVvVs",
     checkoutUrl:
       "https://whop.com/growth-compass-1e53/seed-of-faith-complete-kingdom-kit-240-sacred-prayers-bonus/",
     usd: 100,
@@ -134,10 +143,22 @@ const FORWARDED_PARAMS = [
   "utm_content",
   "utm_term",
   "fbclid",
+  "gclid",
+  "ttclid",
+  "xcod",
+  "sck",
+  "src",
 ] as const;
+
+const WHOP_PAYMENT_PARAM = /^pay_[A-Za-z0-9]+$/;
 
 export function whopProduct(key: string): WhopProduct | undefined {
   return WHOP_PRODUCTS.find((product) => product.key === key);
+}
+
+/** Embedded checkout plan for a catalog product, when one is configured. */
+export function whopPlanId(key: string): string | undefined {
+  return whopProduct(key)?.planId;
 }
 
 export function whopCheckoutUrl(key: string): string | undefined {
@@ -158,6 +179,7 @@ export function prefersWhopUpsell(search: string): boolean {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   if (params.get("gateway") === "whop") return true;
   if (ARRIVAL_KEYS.some((key) => params.get(key))) return true;
+  if (whopPaymentQuery(params.get("payment"))) return true;
   if (params.get("k")) return false;
   return ACTIVE_GATEWAY === "whop";
 }
@@ -172,7 +194,10 @@ export interface WhopArrival {
 /** Ids Whop appends to its redirect, plus an email when the page already has one. */
 export function whopArrivalFromSearch(search: string): WhopArrival {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const paymentId = cleanId(params.get("payment_id")) ?? cleanId(params.get("receipt_id"));
+  const paymentId =
+    cleanId(params.get("payment_id")) ??
+    cleanId(params.get("receipt_id")) ??
+    whopPaymentQuery(params.get("payment"));
   const memberId = cleanId(params.get("member_id"));
   const membershipId = cleanId(params.get("membership_id"));
   const email = cleanEmail(params.get("email"));
@@ -182,6 +207,11 @@ export function whopArrivalFromSearch(search: string): WhopArrival {
     ...(membershipId ? { membershipId } : {}),
     ...(email ? { email } : {}),
   };
+}
+
+function whopPaymentQuery(value: string | null): string | undefined {
+  const id = (value ?? "").trim();
+  return WHOP_PAYMENT_PARAM.test(id) && id.length <= 80 ? id : undefined;
 }
 
 function cleanId(value: string | null): string | undefined {

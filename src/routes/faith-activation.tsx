@@ -82,7 +82,14 @@ function FaithActivation() {
         onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "activationDiscount")}
         declineHref={whop || !kit ? undefined : oneClickUrl(kit, "d1", true)}
         buyButton={whop ? <WhopBuyButton step="activationDiscount" variant="wheel" label="Claim my plan for $47" /> : undefined}
-        onDecline={() => navigate({ to: "/faith-journey" })}
+        onDecline={() => {
+          const current = window.location.search;
+          if (prefersWhopUpsell(current)) {
+            window.location.assign(`/faith-journey${current}`);
+            return;
+          }
+          navigate({ to: "/faith-journey" });
+        }}
       />
     </div>
     </>

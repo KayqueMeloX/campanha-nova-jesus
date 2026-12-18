@@ -12,6 +12,7 @@ import {
   WHOP_PRODUCTS,
   WHOP_PRODUCT_BY_ID,
   prefersWhopUpsell,
+  whopArrivalFromSearch,
   whopUpsellNextUrl,
 } from "./whop-links";
 
@@ -30,7 +31,17 @@ const IDS = [
 describe("Whop catalog", () => {
   it("keeps Whop as the live gateway", () => {
     expect(ACTIVE_GATEWAY).toBe("whop");
-    const live = ["27", "47", "77", "100", "activation", "activationDiscount", "journey", "protection", "psalm91"];
+    const live = [
+      "27",
+      "47",
+      "77",
+      "100",
+      "activation",
+      "activationDiscount",
+      "journey",
+      "protection",
+      "psalm91",
+    ];
     for (const key of live) {
       expect(checkoutLink(key)).toBe(checkoutLinkForGateway("whop", key));
       expect(checkoutLink(key)).toMatch(/^https:\/\/whop\.com\/growth-compass-1e53\//);
@@ -79,16 +90,45 @@ describe("Whop catalog", () => {
     expect(prayers).toEqual({ "27": 60, "47": 120, "77": 180, "100": 240 });
   });
 
-  it("does not keep any previous Whop plan or checkout id", () => {
-    const source = [
-      "src/lib/whop-links.ts",
+  it("keeps company, plan, product and checkout urls in this catalog only", () => {
+    const plans = Object.fromEntries(
+      WHOP_PRODUCTS.filter((product) => product.role === "tier").map((product) => [
+        product.key,
+        product.planId,
+      ]),
+    );
+    expect(plans).toEqual({
+      "27": "plan_h6kzZx4M4hlfm",
+      "47": "plan_WgR9HqeLeGyCj",
+      "77": "plan_6YhMHE49GXoXK",
+      "100": "plan_V8rEhPtalVvVs",
+    });
+    expect(
+      WHOP_PRODUCTS.filter((product) => product.role !== "tier").every(
+        (product) => !product.planId,
+      ),
+    ).toBe(true);
+    const catalog = readFileSync("src/lib/whop-links.ts", "utf8");
+    expect(catalog.match(/\bplan_[A-Za-z0-9]+/g)?.sort()).toEqual(
+      [
+        "plan_6YhMHE49GXoXK",
+        "plan_V8rEhPtalVvVs",
+        "plan_WgR9HqeLeGyCj",
+        "plan_h6kzZx4M4hlfm",
+      ].sort(),
+    );
+    expect(catalog).toContain(WHOP_COMPANY_ID);
+    expect(catalog).not.toMatch(/\bch_[A-Za-z0-9]/);
+    for (const file of [
+      "src/lib/whop-embed.ts",
       "src/lib/whop-webhook.ts",
       "src/lib/whop-upsell.server.ts",
-    ]
-      .map((file) => readFileSync(file, "utf8"))
-      .join("\n");
-    expect(source).not.toMatch(/\bplan_[A-Za-z0-9]/);
-    expect(source).not.toMatch(/\bch_[A-Za-z0-9]/);
+    ]) {
+      const source = readFileSync(file, "utf8");
+      expect(source).not.toMatch(/\bplan_[A-Za-z0-9]/);
+      expect(source).not.toMatch(/\bbiz_[A-Za-z0-9]/);
+      expect(source).not.toMatch(/\bch_[A-Za-z0-9]/);
+    }
   });
 
   it("uses Whop 1-click by default and leaves a Mundpay kit link alone", () => {
@@ -99,6 +139,17 @@ describe("Whop catalog", () => {
     expect(prefersWhopUpsell("?payment_id=pay_abc123")).toBe(true);
     expect(prefersWhopUpsell("?k=seed&gateway=whop")).toBe(true);
     expect(prefersWhopUpsell("?receipt_id=pay_abc123&member_id=mber_abc")).toBe(true);
+    expect(prefersWhopUpsell("?k=seed&payment=pay_abc123")).toBe(true);
+    expect(prefersWhopUpsell("?k=seed&payment=not-a-whop-id")).toBe(false);
+  });
+
+  it("reads the payment id Whop appends to an embedded return", () => {
+    expect(whopArrivalFromSearch("?payment=pay_abc123&status=succeeded").paymentId).toBe(
+      "pay_abc123",
+    );
+    expect(whopArrivalFromSearch("?payment_id=pay_kept&payment=pay_other").paymentId).toBe(
+      "pay_kept",
+    );
   });
 
   it("continues the funnel after a 1-click charge", () => {
