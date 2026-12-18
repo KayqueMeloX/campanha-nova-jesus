@@ -1,8 +1,14 @@
 /**
- * Mundpay checkout links — single source of truth for every buy button.
- * Fill each value with the link copied from the Mundpay dashboard.
+ * Checkout links for every buy button.
+ * Mundpay stays the live gateway while `ACTIVE_GATEWAY` is `"mundpay"`.
+ * Flip that one constant in `whop-links.ts` to `"whop"` to send the same
+ * buttons, and the processor lines below, to the Growth Compass products.
  * Empty values fall back to the support page so no button ever breaks.
  */
+import { ACTIVE_GATEWAY, whopCheckoutUrl, type GatewayName } from "@/lib/whop-links";
+
+export { ACTIVE_GATEWAY };
+
 export const MUNDPAY_LINKS: Record<string, string> = {
   "27": "https://checkout.mundpay.com/01a20f28-5c62-7096-b0dc-ad271dfb3b93",
   "47": "https://checkout.mundpay.com/01a213d2-be00-736c-aab1-b861e17e4ea9",
@@ -15,10 +21,55 @@ export const MUNDPAY_LINKS: Record<string, string> = {
 };
 
 /** USD amounts shared by checkout entry points and post-purchase offers. */
-export const UPSELL_VALUES: Readonly<Record<string, number>> = { activation: 97, activationDiscount: 47, journey: 37, protection: 47 };
+export const UPSELL_VALUES: Readonly<Record<string, number>> = {
+  activation: 97,
+  activationDiscount: 47,
+  journey: 37,
+  protection: 47,
+};
 
 export const FALLBACK_CHECKOUT = "/support";
 
-export function checkoutLink(key: string): string {
+export function checkoutLinkForGateway(gateway: GatewayName, key: string): string {
+  if (gateway === "whop") return whopCheckoutUrl(key) || MUNDPAY_LINKS[key] || FALLBACK_CHECKOUT;
   return MUNDPAY_LINKS[key] || FALLBACK_CHECKOUT;
+}
+
+export function checkoutLink(key: string): string {
+  return checkoutLinkForGateway(ACTIVE_GATEWAY, key);
+}
+
+export interface GatewayCopy {
+  /** Offer-page footer. */
+  payments: string;
+  /** Upsell-page footer. */
+  billing: string;
+  /** Order confirmation billing line. */
+  chargedBy: string;
+  checkoutTitle: string;
+  checkoutDescription: string;
+}
+
+const MUNDPAY_COPY: GatewayCopy = {
+  payments: "Payments are processed securely by Mundpay.",
+  billing: "Billing is processed securely by Mundpay.",
+  chargedBy: "Your payment was processed securely by Mundpay.",
+  checkoutTitle: "Seed of Faith — Secure Mundpay Checkout",
+  checkoutDescription: "Continue to the secure Mundpay checkout for your Seed of Faith guide.",
+};
+
+const WHOP_COPY: GatewayCopy = {
+  payments: "Payments are processed securely by Whop.",
+  billing: "Payments are processed securely by Whop.",
+  chargedBy: "Your payment was processed securely by Whop.",
+  checkoutTitle: "Seed of Faith — Secure Whop Checkout",
+  checkoutDescription: "Continue to the secure Whop checkout for your Seed of Faith guide.",
+};
+
+export function gatewayCopyFor(gateway: GatewayName): GatewayCopy {
+  return gateway === "whop" ? WHOP_COPY : MUNDPAY_COPY;
+}
+
+export function gatewayCopy(): GatewayCopy {
+  return gatewayCopyFor(ACTIVE_GATEWAY);
 }

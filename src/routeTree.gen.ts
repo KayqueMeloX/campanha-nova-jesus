@@ -43,6 +43,8 @@ import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
 import { Route as ApiPublicSendAccessEmailRouteImport } from './routes/api/public/send-access-email'
 import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
+import { Route as ApiPublicWhopUpsellRouteImport } from './routes/api/public/whop-upsell'
+import { Route as ApiPublicWhopWebhookRouteImport } from './routes/api/public/whop-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -215,6 +217,16 @@ const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
   path: '/api/public/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhopUpsellRoute = ApiPublicWhopUpsellRouteImport.update({
+  id: '/api/public/whop-upsell',
+  path: '/api/public/whop-upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWhopWebhookRoute = ApiPublicWhopWebhookRouteImport.update({
+  id: '/api/public/whop-webhook',
+  path: '/api/public/whop-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -251,6 +263,8 @@ export interface FileRoutesByFullPath {
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
+  '/api/public/whop-upsell': typeof ApiPublicWhopUpsellRoute
+  '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -287,6 +301,8 @@ export interface FileRoutesByTo {
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
+  '/api/public/whop-upsell': typeof ApiPublicWhopUpsellRoute
+  '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -324,6 +340,8 @@ export interface FileRoutesById {
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
+  '/api/public/whop-upsell': typeof ApiPublicWhopUpsellRoute
+  '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -362,6 +380,8 @@ export interface FileRouteTypes {
     | '/api/public/mundpay-webhook'
     | '/api/public/send-access-email'
     | '/api/public/support'
+    | '/api/public/whop-upsell'
+    | '/api/public/whop-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -398,6 +418,8 @@ export interface FileRouteTypes {
     | '/api/public/mundpay-webhook'
     | '/api/public/send-access-email'
     | '/api/public/support'
+    | '/api/public/whop-upsell'
+    | '/api/public/whop-webhook'
   id:
     | '__root__'
     | '/'
@@ -434,6 +456,8 @@ export interface FileRouteTypes {
     | '/api/public/mundpay-webhook'
     | '/api/public/send-access-email'
     | '/api/public/support'
+    | '/api/public/whop-upsell'
+    | '/api/public/whop-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -471,6 +495,8 @@ export interface RootRouteChildren {
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
   ApiPublicSendAccessEmailRoute: typeof ApiPublicSendAccessEmailRoute
   ApiPublicSupportRoute: typeof ApiPublicSupportRoute
+  ApiPublicWhopUpsellRoute: typeof ApiPublicWhopUpsellRoute
+  ApiPublicWhopWebhookRoute: typeof ApiPublicWhopWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -713,6 +739,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whop-upsell': {
+      id: '/api/public/whop-upsell'
+      path: '/api/public/whop-upsell'
+      fullPath: '/api/public/whop-upsell'
+      preLoaderRoute: typeof ApiPublicWhopUpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whop-webhook': {
+      id: '/api/public/whop-webhook'
+      path: '/api/public/whop-webhook'
+      fullPath: '/api/public/whop-webhook'
+      preLoaderRoute: typeof ApiPublicWhopWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -751,6 +791,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
   ApiPublicSendAccessEmailRoute: ApiPublicSendAccessEmailRoute,
   ApiPublicSupportRoute: ApiPublicSupportRoute,
+  ApiPublicWhopUpsellRoute: ApiPublicWhopUpsellRoute,
+  ApiPublicWhopWebhookRoute: ApiPublicWhopWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

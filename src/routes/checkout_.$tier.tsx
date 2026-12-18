@@ -1,5 +1,6 @@
 import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
 import { CheckoutHandoff } from "@/components/CheckoutHandoff";
+import { gatewayCopy } from "@/lib/checkout-links";
 import { isFrontCheckoutTier } from "@/lib/checkout-path";
 
 export const Route = createFileRoute("/checkout_/$tier")({
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/checkout_/$tier")({
   head: ({ params }) => ({
     meta: [
       { title: `Seed of Faith — $${params.tier} Secure Checkout` },
-      { name: "description", content: "Continue to the secure Mundpay checkout for your Seed of Faith guide." },
+      { name: "description", content: gatewayCopy().checkoutDescription },
       { property: "og:title", content: `Seed of Faith — $${params.tier} Secure Checkout` },
       { property: "og:description", content: "Secure payment for your digital Seed of Faith prayer guide." },
       { property: "og:type", content: "website" },
