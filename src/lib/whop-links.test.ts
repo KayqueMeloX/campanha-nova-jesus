@@ -199,6 +199,11 @@ describe("Whop catalog", () => {
       }
       expect(html).toContain('STRIPE_LINKS[seed] || "/support"');
       expect(html).toContain('params.get("plan")');
+      expect(html).toContain('seed: "27"');
+      expect(html).toContain('roots: "47"');
+      expect(html).toContain('harvest: "77"');
+      expect(html).toContain('legacy: "100"');
+      expect(html).toContain('"/checkout/" + seed');
     }
     expect(readFileSync("src/routes/api/public/mundpay-webhook.ts", "utf8")).toContain(
       'createFileRoute("/api/public/mundpay-webhook")',

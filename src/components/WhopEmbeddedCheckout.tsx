@@ -1,26 +1,47 @@
 import { assignLocation } from "@/lib/browser-nav";
+import { checkoutLink } from "@/lib/checkout-links";
 import { trackInitiateCheckout } from "@/lib/initiate-checkout";
 import {
   embeddedPlanCopy,
   faithActivationReturnUrl,
+  isCheckoutRetry,
   offerBackHref,
+  whopCheckoutAttribution,
   whopEmbedPlanId,
-  whopUtmRecord,
   withStoredTracking,
+  type WhopCheckoutAttribution,
 } from "@/lib/whop-embed";
+import type { Appearance } from "@whop/elements";
 import { Lock, ShieldCheck } from "lucide-react";
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 
-type WhopEmbedComponent = ComponentType<{
-  planId: string;
-  theme: "light";
-  environment: "production";
+/** Warm light checkout inside the navy page. Gold is a Whop accent; cream is painted on the frame. */
+const CHECKOUT_APPEARANCE: Appearance = {
+  theme: { appearance: "light", accentColor: "gold", grayColor: "sand" },
+  variables: { "--radius": "12px" },
+  classes: {
+    "whop-Checkout": { backgroundColor: "#fff9eb", color: "#2b2416" },
+    "whop-CheckoutSummary": { backgroundColor: "#fff9eb" },
+    "whop-CheckoutCollection": { backgroundColor: "#fff9eb" },
+    "whop-CheckoutSellerLogo": { display: "none" },
+  },
+};
+
+type ElementsReact = typeof import("@whop/elements-react");
+type ElementsCore = typeof import("@whop/elements");
+
+interface LoadedCheckout {
+  WhopElements: ElementsReact["WhopElements"];
+  Checkout: ElementsReact["Checkout"];
+  CheckoutElement: ElementsReact["CheckoutElement"];
+  elements: ReturnType<ElementsCore["loadWhop"]>;
+}
+
+interface CheckoutSession {
   returnUrl: string;
-  utm?: Record<string, string>;
-  themeOptions?: { accentColor?: string; backgroundColor?: string; borderRadius?: number };
-  fallback?: ReactNode;
-  onComplete?: (planId: string, receiptId?: string) => void;
-}>;
+  attribution?: WhopCheckoutAttribution;
+  buyerEmail?: string;
+}
 
 function CheckoutSkeleton() {
   return (
@@ -37,39 +58,77 @@ function CheckoutSkeleton() {
   );
 }
 
-export function WhopEmbeddedCheckout({ tier }: { readonly tier: string }) {
+export function WhopEmbeddedCheckout({
+  tier,
+  search,
+}: {
+  readonly tier: string;
+  readonly search?: string | undefined;
+}) {
   const planId = whopEmbedPlanId(tier);
   const copy = embeddedPlanCopy(tier);
   const [backHref, setBackHref] = useState("/offer");
-  const [Embed, setEmbed] = useState<WhopEmbedComponent | null>(null);
-  const [returnUrl, setReturnUrl] = useState<string | null>(null);
-  const [utm, setUtm] = useState<Record<string, string> | undefined>(undefined);
+  const [retry, setRetry] = useState(() =>
+    isCheckoutRetry(
+      typeof search === "string"
+        ? search
+        : typeof window === "undefined"
+          ? ""
+          : window.location.search,
+    ),
+  );
+  const [sdk, setSdk] = useState<LoadedCheckout | null>(null);
+  const [session, setSession] = useState<CheckoutSession | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     const tracking = withStoredTracking(window.location.search);
+    const email = (tracking.get("email") ?? "").trim().toLowerCase();
+    const attribution = whopCheckoutAttribution(tracking);
     setBackHref(offerBackHref(tracking.toString()));
-    setReturnUrl(faithActivationReturnUrl(window.location.origin, tracking.toString(), tier));
-    setUtm(whopUtmRecord(tracking));
-    trackInitiateCheckout(tier);
-    let cancelled = false;
-    void import("@whop/checkout/react").then((mod) => {
-      if (!cancelled) setEmbed(() => mod.WhopCheckoutEmbed as WhopEmbedComponent);
+    setRetry(isCheckoutRetry(tracking.toString()));
+    setSession({
+      returnUrl: faithActivationReturnUrl(window.location.origin, tracking.toString(), tier),
+      ...(attribution ? { attribution } : {}),
+      ...(email.includes("@") && email.length <= 254 ? { buyerEmail: email } : {}),
     });
+    trackInitiateCheckout(tier);
+  }, [tier]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    let cancelled = false;
+    // Client-only: loadWhop() rejects without window, and the session must not be created during SSR.
+    void Promise.all([import("@whop/elements-react"), import("@whop/elements")])
+      .then(([ui, core]) => {
+        if (cancelled) return;
+        setSdk({
+          WhopElements: ui.WhopElements,
+          Checkout: ui.Checkout,
+          CheckoutElement: ui.CheckoutElement,
+          elements: core.loadWhop(),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
     return () => {
       cancelled = true;
     };
-  }, [tier]);
+  }, []);
 
   if (!planId || !copy) return null;
 
-  const complete = (receiptId?: string) => {
+  const complete = (paymentId?: string) => {
     const tracking = withStoredTracking(window.location.search);
     assignLocation(
       faithActivationReturnUrl(window.location.origin, tracking.toString(), tier, {
-        receiptId,
+        receiptId: paymentId,
       }),
     );
   };
+
+  const hosted = checkoutLink(tier);
 
   return (
     <div className="relative min-h-screen bg-[#0b1224] bg-[radial-gradient(ellipse_at_top,rgba(212,175,95,0.14),transparent_58%)] text-[#f6f0e4]">
@@ -95,21 +154,40 @@ export function WhopEmbeddedCheckout({ tier }: { readonly tier: string }) {
           {copy.subtitle}
         </p>
 
+        {retry ? (
+          <p
+            role="alert"
+            className="mt-4 w-full rounded-2xl border border-[#e0c27a]/70 bg-[#3a2a12] px-4 py-3 text-center font-[Manrope,sans-serif] text-sm leading-relaxed text-[#f6e7c1]"
+          >
+            Your payment was not completed, so you were not charged. Please try again.
+          </p>
+        ) : null}
+
         <section
           aria-label="Secure checkout"
           className="mt-6 w-full overflow-hidden rounded-[28px] bg-[#fdf8ec] text-[#2b2416] shadow-[0_24px_70px_rgba(0,0,0,0.38)]"
         >
           <div className="bg-[#fff9eb]">
-            {Embed && returnUrl ? (
-              <Embed
+            {loadError ? (
+              <div className="flex min-h-[520px] flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+                <p className="font-[Manrope,sans-serif] text-sm text-[#6f5b3e]">
+                  The secure form could not load. You can finish this order on Whop&apos;s checkout.
+                </p>
+                <a
+                  href={hosted}
+                  className="rounded-full bg-[#a67c42] px-5 py-2.5 font-[Manrope,sans-serif] text-sm font-semibold text-[#fff9eb]"
+                >
+                  Continue on Whop
+                </a>
+              </div>
+            ) : sdk && session ? (
+              <EmbeddedSession
+                sdk={sdk}
                 planId={planId}
-                theme="light"
-                environment="production"
-                returnUrl={returnUrl}
-                {...(utm ? { utm } : {})}
-                themeOptions={{ accentColor: "gold", backgroundColor: "#fff9eb", borderRadius: 12 }}
-                fallback={<CheckoutSkeleton />}
-                onComplete={(_planId, receiptId) => complete(receiptId)}
+                tier={tier}
+                session={session}
+                onPayment={complete}
+                onLoadError={() => setLoadError(true)}
               />
             ) : (
               <CheckoutSkeleton />
@@ -128,5 +206,49 @@ export function WhopEmbeddedCheckout({ tier }: { readonly tier: string }) {
         </section>
       </main>
     </div>
+  );
+}
+
+function EmbeddedSession({
+  sdk,
+  planId,
+  tier,
+  session,
+  onPayment,
+  onLoadError,
+}: {
+  readonly sdk: LoadedCheckout;
+  readonly planId: string;
+  readonly tier: string;
+  readonly session: CheckoutSession;
+  readonly onPayment: (paymentId?: string) => void;
+  readonly onLoadError: () => void;
+}) {
+  const { WhopElements, Checkout, CheckoutElement } = sdk;
+  return (
+    <WhopElements
+      elements={sdk.elements}
+      environment="production"
+      appearance={CHECKOUT_APPEARANCE}
+      onLoadError={onLoadError}
+    >
+      <Checkout
+        key={`${planId}:${session.returnUrl}`}
+        plan={planId}
+        returnUrl={session.returnUrl}
+        metadata={{ kit: tier }}
+        {...(session.attribution ? { attribution: session.attribution } : {})}
+        appearance={CHECKOUT_APPEARANCE}
+        onComplete={(completion) => {
+          if (completion.result === "payment") onPayment(completion.paymentId);
+        }}
+      >
+        <CheckoutElement
+          className="min-h-[520px] bg-[#fff9eb]"
+          fallback={<CheckoutSkeleton />}
+          {...(session.buyerEmail ? { buyerEmail: session.buyerEmail } : {})}
+        />
+      </Checkout>
+    </WhopElements>
   );
 }

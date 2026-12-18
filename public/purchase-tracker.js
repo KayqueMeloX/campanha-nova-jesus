@@ -93,6 +93,9 @@
     var p = new URLSearchParams(input.search || "");
     // Links we send in delivery emails and on confirmation pages are visits, not purchases.
     if (p.get("delivery") === "1") return null;
+    // Whop appends status after an off-site step. A decline or cancel is not a sale.
+    var outcome = String(p.get("status") || "").trim().toLowerCase();
+    if (outcome === "failed" || outcome === "canceled") return null;
 
     var orderId = "";
     for (var i = 0; i < ORDER_KEYS.length && !orderId; i++) orderId = String(p.get(ORDER_KEYS[i]) || "").trim().slice(0, 100);
