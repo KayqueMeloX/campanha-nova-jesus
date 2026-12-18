@@ -163,10 +163,10 @@ export function prefersWhopUpsell(search: string): boolean {
 }
 
 export interface WhopArrival {
-  paymentId?: string;
-  memberId?: string;
-  membershipId?: string;
-  email?: string;
+  paymentId?: string | undefined;
+  memberId?: string | undefined;
+  membershipId?: string | undefined;
+  email?: string | undefined;
 }
 
 /** Ids Whop appends to its redirect, plus an email when the page already has one. */
@@ -197,7 +197,7 @@ function cleanEmail(value: string | null): string | undefined {
 /** Where a successful 1-click upsell continues, keeping the Whop visit and the ad click. */
 export function whopUpsellNextUrl(
   step: WhopUpsellStep,
-  extra?: WhopArrival & { search?: string },
+  extra?: WhopArrival & { search?: string | undefined },
 ): string {
   const out = new URLSearchParams();
   out.set("gateway", "whop");

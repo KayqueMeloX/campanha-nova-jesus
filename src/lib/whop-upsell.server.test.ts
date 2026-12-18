@@ -16,7 +16,7 @@ describe("Whop 1-click upsell", () => {
 
   it("charges the saved card for the requested product and continues the funnel", async () => {
     const fetchImpl = vi.fn(
-      async () =>
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
         new Response(
           JSON.stringify({
             id: "pay_upsell",
@@ -65,7 +65,7 @@ describe("Whop 1-click upsell", () => {
   it("builds a charge from the product id, not a plan id", () => {
     expect(
       chargeBody("protection", saved, "https://jesuscristoapp2.lovable.app/faith-app?gateway=whop")
-        .variant,
+        ["variant"],
     ).toEqual({
       product_id: "prod_l05UDirq6MerD",
       currency: "usd",
@@ -73,14 +73,14 @@ describe("Whop 1-click upsell", () => {
       initial_price: 47,
     });
     expect(
-      chargeBody("journey", saved, "https://jesuscristoapp2.lovable.app/faith-protection").variant,
+      chargeBody("journey", saved, "https://jesuscristoapp2.lovable.app/faith-protection")["variant"],
     ).toMatchObject({
       product_id: "prod_pHnyRT3H66r7L",
       initial_price: 37,
     });
     expect(
       chargeBody("activationDiscount", saved, "https://jesuscristoapp2.lovable.app/faith-journey")
-        .variant,
+        ["variant"],
     ).toMatchObject({
       product_id: "prod_BH1hKnX4SHBjo",
       initial_price: 47,
@@ -148,7 +148,7 @@ describe("Whop 1-click upsell", () => {
 
   it("uses a stored member when the redirect has no payment id", async () => {
     const fetchImpl = vi.fn(
-      async () =>
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
         new Response(JSON.stringify({ id: "pay_journey", status: "succeeded" }), { status: 201 }),
     );
     const result = await chargeWhopUpsell(

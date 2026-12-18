@@ -1,3 +1,7 @@
+# Root traffic entry
+- [x] Add a first-head inline redirect for root visits with search, preserving search/hash and ignoring saved storage.
+- [x] Verify clean root, parameterized root, hash-only navigation and unaffected non-root routes: 12 focused tests and browser checks passed; 337 regression tests passed.
+
 # Offer kits
 - [x] Present each tier as a complete kit with a free devotional bonus, delivered by email and on the confirmation page.
 - [x] Add the two new bonus guides and highlight what the members app includes on every kit, with delivery and tests.

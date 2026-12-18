@@ -9,11 +9,11 @@
 import { z } from "zod";
 
 export interface SavedWhopPayment {
-  memberId?: string;
-  paymentMethodId?: string;
-  paymentId?: string;
-  membershipId?: string;
-  email?: string;
+  memberId?: string | undefined;
+  paymentMethodId?: string | undefined;
+  paymentId?: string | undefined;
+  membershipId?: string | undefined;
+  email?: string | undefined;
 }
 
 const savedSchema = z
@@ -65,7 +65,7 @@ function stripEmpty(record: SavedWhopPayment): SavedWhopPayment {
   return parsed.success ? parsed.data : {};
 }
 
-function usable(record: SavedWhopPayment | undefined): record is SavedWhopPayment {
+function usable(record: SavedWhopPayment | null | undefined): record is SavedWhopPayment {
   return Boolean(record?.memberId && record.paymentMethodId);
 }
 

@@ -92,12 +92,12 @@ export async function handleWhopUpsellRequest(
 export async function chargeWhopUpsell(
   input: {
     step: WhopUpsellStep;
-    paymentId?: string;
-    memberId?: string;
-    membershipId?: string;
-    email?: string;
-    search?: string;
-    ip?: string;
+    paymentId?: string | undefined;
+    memberId?: string | undefined;
+    membershipId?: string | undefined;
+    email?: string | undefined;
+    search?: string | undefined;
+    ip?: string | undefined;
   },
   deps: ChargeDeps = {},
 ): Promise<WhopUpsellResult> {
@@ -211,7 +211,7 @@ export function chargeBody(
 }
 
 async function resolveSavedMethod(
-  input: { paymentId?: string; memberId?: string; membershipId?: string; email?: string },
+  input: { paymentId?: string | undefined; memberId?: string | undefined; membershipId?: string | undefined; email?: string | undefined },
   apiKey: string,
   fetchImpl: typeof fetch,
   find: typeof findWhopPayment,
@@ -344,7 +344,7 @@ async function readRawPayment(
       },
     );
     if (!response.ok) return null;
-    return asRecord(await response.json());
+    return asRecord(await response.json()) ?? null;
   } catch {
     return null;
   }

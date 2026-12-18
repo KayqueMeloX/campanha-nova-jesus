@@ -73,7 +73,7 @@ export async function handleWhopWebhook(request: Request): Promise<Response> {
     return OK();
   }
 
-  if (payment.memberId || payment.paymentMethodId || payment.paymentId) {
+  if (payment.memberId || payment.paymentMethodId || payment.id) {
     await saveWhopPayment({
       ...(payment.memberId ? { memberId: payment.memberId } : {}),
       ...(payment.paymentMethodId ? { paymentMethodId: payment.paymentMethodId } : {}),
@@ -109,7 +109,7 @@ async function deliverWhopPayment(
   body: unknown,
   payment: ReturnType<typeof parseWhopPayment>["payment"],
 ): Promise<void> {
-  let tracking = extractUtms(body);
+  let tracking: Record<string, string> = extractUtms(body);
   if (!hasAdAttribution(tracking)) {
     const fetched = await fetchWhopUtms(payment.id, process.env["WHOP_API_KEY"]);
     tracking = { ...fetched, ...tracking };
@@ -130,7 +130,7 @@ async function deliverWhopPayment(
   const name = payment.name || "Blessed Friend";
   await sendMetaConversionEvent({
     eventName: metaEventForProducts(payment.products),
-    eventId: payment.id,
+    ...(payment.id ? { eventId: payment.id } : {}),
     eventSourceUrl: `${SITE_URL}/faith-app`,
     userData: {
       ...(payment.email ? { email: payment.email, externalId: payment.email } : {}),
