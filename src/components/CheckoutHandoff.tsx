@@ -1,4 +1,4 @@
-import { checkoutLink, UPSELL_VALUES } from "@/lib/checkout-links";
+import { checkoutLink, gatewayCopy, UPSELL_VALUES } from "@/lib/checkout-links";
 import { checkoutTier } from "@/lib/checkout-path";
 import { useEffect, useState } from "react";
 import { buildClientReferenceId, fillStoredTracking, readTrackingGetter } from "@/lib/stripe-attribution";
@@ -94,6 +94,7 @@ export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
         </a>
       </div>
       <footer className="mt-8 text-center text-xs text-gray-500 max-w-sm leading-relaxed">
+        <p>{gatewayCopy().payments}</p>
         <p>&copy; 2026 Time to Thrive. All rights reserved.</p>
       </footer>
     </div>

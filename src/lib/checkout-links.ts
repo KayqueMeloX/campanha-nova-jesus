@@ -1,8 +1,8 @@
 /**
  * Checkout links for every buy button.
- * Mundpay stays the live gateway while `ACTIVE_GATEWAY` is `"mundpay"`.
- * Flip that one constant in `whop-links.ts` to `"whop"` to send the same
- * buttons, and the processor lines below, to the Growth Compass products.
+ * Live checkout follows `ACTIVE_GATEWAY` in `whop-links.ts`.
+ * `"whop"` sends the same buttons, and the processor lines below, to the
+ * Growth Compass products. Mundpay URLs stay here for an explicit mundpay lookup.
  * Empty values fall back to the support page so no button ever breaks.
  */
 import { ACTIVE_GATEWAY, whopCheckoutUrl, type GatewayName } from "@/lib/whop-links";

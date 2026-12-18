@@ -4,13 +4,13 @@ import type { UpsellKey } from "@/lib/upsell-flow";
 /**
  * Growth Compass on Whop (`biz_9GOcgfajMtmfdi`) and the live-gateway switch.
  *
- * `ACTIVE_GATEWAY` stays `"mundpay"` until the owner flips it to `"whop"`.
- * That one assignment points front kits, upsell checkout links and the
- * processor lines at these nine products. Mundpay URLs stay in checkout-links.ts.
+ * `ACTIVE_GATEWAY` is `"whop"`: front kits, upsell checkout links and the
+ * processor lines use these nine products. Mundpay URLs stay in checkout-links.ts
+ * for an explicit mundpay lookup, and the Mundpay webhook stays registered.
  */
 export type GatewayName = "mundpay" | "whop";
 
-export const ACTIVE_GATEWAY: GatewayName = "mundpay";
+export const ACTIVE_GATEWAY: GatewayName = "whop";
 
 export const WHOP_COMPANY_ID = "biz_9GOcgfajMtmfdi";
 

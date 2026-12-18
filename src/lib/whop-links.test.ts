@@ -28,17 +28,20 @@ const IDS = [
 ];
 
 describe("Whop catalog", () => {
-  it("keeps Mundpay as the live gateway", () => {
-    expect(ACTIVE_GATEWAY).toBe("mundpay");
-    expect(checkoutLink("27")).toBe(
-      "https://checkout.mundpay.com/01a20f28-5c62-7096-b0dc-ad271dfb3b93",
-    );
-    expect(gatewayCopy().payments).toBe("Payments are processed securely by Mundpay.");
-    expect(gatewayCopy().billing).toBe("Billing is processed securely by Mundpay.");
-    expect(gatewayCopy().chargedBy).toBe("Your payment was processed securely by Mundpay.");
-    expect(gatewayCopy().checkoutTitle).toBe("Seed of Faith — Secure Mundpay Checkout");
+  it("keeps Whop as the live gateway", () => {
+    expect(ACTIVE_GATEWAY).toBe("whop");
+    const live = ["27", "47", "77", "100", "activation", "activationDiscount", "journey", "protection", "psalm91"];
+    for (const key of live) {
+      expect(checkoutLink(key)).toBe(checkoutLinkForGateway("whop", key));
+      expect(checkoutLink(key)).toMatch(/^https:\/\/whop\.com\/growth-compass-1e53\//);
+    }
+    expect(new Set(live.map((key) => checkoutLink(key))).size).toBe(9);
+    expect(gatewayCopy().payments).toBe("Payments are processed securely by Whop.");
+    expect(gatewayCopy().billing).toBe("Payments are processed securely by Whop.");
+    expect(gatewayCopy().chargedBy).toBe("Your payment was processed securely by Whop.");
+    expect(gatewayCopy().checkoutTitle).toBe("Seed of Faith — Secure Whop Checkout");
     expect(gatewayCopy().checkoutDescription).toBe(
-      "Continue to the secure Mundpay checkout for your Seed of Faith guide.",
+      "Continue to the secure Whop checkout for your Seed of Faith guide.",
     );
   });
 
@@ -88,8 +91,8 @@ describe("Whop catalog", () => {
     expect(source).not.toMatch(/\bch_[A-Za-z0-9]/);
   });
 
-  it("uses Whop 1-click for a Whop return and leaves a Mundpay kit link alone", () => {
-    expect(prefersWhopUpsell("")).toBe(false);
+  it("uses Whop 1-click by default and leaves a Mundpay kit link alone", () => {
+    expect(prefersWhopUpsell("")).toBe(true);
     expect(prefersWhopUpsell("?k=seed")).toBe(false);
     expect(prefersWhopUpsell("?k=roots&d=1")).toBe(false);
     expect(prefersWhopUpsell("?gateway=whop")).toBe(true);
@@ -116,5 +119,41 @@ describe("Whop catalog", () => {
     expect(done.searchParams.get("paid")).toBe("true");
     expect(done.searchParams.get("delivery")).toBe("1");
     expect(done.searchParams.get("payment_id")).toBe("pay_new");
+  });
+
+  it("shows the Whop line on the static offer pages and keeps their buttons on the checkout handoff", () => {
+    for (const file of ["public/offer.html", "public/offer/index.html"]) {
+      const html = readFileSync(file, "utf8");
+      expect(html).toContain("Payments are processed securely by Whop.");
+      expect(html).not.toContain("Mundpay");
+      expect(html).not.toContain("checkout.mundpay.com");
+      for (const tier of ["27", "47", "77", "100"]) {
+        expect(html).toContain(`href="/checkout?seed=${tier}"`);
+      }
+    }
+  });
+
+  it("points static checkout copies at the nine Whop products", () => {
+    const files = [
+      "public/checkout.html",
+      "public/checkout/index.html",
+      "public/2/checkout.html",
+      "public/pay.html",
+      "public/pay/index.html",
+      "public/2/pay.html",
+    ];
+    for (const file of files) {
+      const html = readFileSync(file, "utf8");
+      expect(html).toContain("Payments are processed securely by Whop.");
+      expect(html).not.toContain("checkout.mundpay.com");
+      for (const product of WHOP_PRODUCTS) {
+        expect(html).toContain(product.checkoutUrl);
+      }
+      expect(html).toContain('STRIPE_LINKS[seed] || "/support"');
+      expect(html).toContain('params.get("plan")');
+    }
+    expect(readFileSync("src/routes/api/public/mundpay-webhook.ts", "utf8")).toContain(
+      'createFileRoute("/api/public/mundpay-webhook")',
+    );
   });
 });
