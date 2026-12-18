@@ -5,6 +5,8 @@ import { BlessingWheel } from "@/components/upsell/BlessingWheel";
 import vslCover from "@/assets/funnel/faith_activation_cover.jpg";
 import vslVideo from "@/assets/funnel/faith_activation_message.mp4";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
+import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
+import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 
 export const Route = createFileRoute("/faith-activation")({
@@ -35,12 +37,16 @@ function FaithActivation() {
   const [wheel, setWheel] = useState(false);
   const [search, setSearch] = useState("");
   const [kit, setKit] = useState<FunnelKit | null>(null);
+  const [whop, setWhop] = useState(false);
   useEffect(() => {
-    setSearch(window.location.search);
-    const k = funnelKit(window.location.search);
+    const next = window.location.search;
+    const useWhop = prefersWhopUpsell(next);
+    setSearch(next);
+    setWhop(useWhop);
+    const k = useWhop ? null : funnelKit(next);
     setKit(k);
     // Mundpay sends the buyer back here with d=1 after a declined first offer: open the wheel right away.
-    if (k && new URLSearchParams(window.location.search).get("d") === "1") setWheel(true);
+    if (k && new URLSearchParams(next).get("d") === "1") setWheel(true);
   }, []);
 
   return (
@@ -55,9 +61,10 @@ function FaithActivation() {
       <OfferCard
         regularPrice="$197"
         price="$97"
-        buyHref={kit ? oneClickUrl(kit, "u1") : upsellCheckoutUrl("activation", search)}
-        onBuyClick={kit ? (e) => followUpsellLink(e, "activation") : undefined}
-        declineHref={kit ? oneClickUrl(kit, "u1", true) : undefined}
+        buyHref={whop ? whopCheckoutUrl("activation") || upsellCheckoutUrl("activation", search) : kit ? oneClickUrl(kit, "u1") : upsellCheckoutUrl("activation", search)}
+        onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "activation")}
+        oneClick={whop ? <WhopBuyButton step="activation" label="Yes — add my 90-Day Activation Plan for $97" /> : undefined}
+        declineHref={whop || !kit ? undefined : oneClickUrl(kit, "u1", true)}
         buyLabel="Yes — add my 90-Day Activation Plan for $97"
         declineLabel="No thanks, I'll try to apply my Blueprint on my own"
         onDecline={() => setWheel(true)}
@@ -71,9 +78,10 @@ function FaithActivation() {
     <div className="theme-sanctuary text-foreground">
       <BlessingWheel
         open={wheel}
-        buyHref={kit ? oneClickUrl(kit, "d1") : upsellCheckoutUrl("activationDiscount", search)}
-        onBuyClick={kit ? (e) => followUpsellLink(e, "activationDiscount") : undefined}
-        declineHref={kit ? oneClickUrl(kit, "d1", true) : undefined}
+        buyHref={whop ? whopCheckoutUrl("activationDiscount") || upsellCheckoutUrl("activationDiscount", search) : kit ? oneClickUrl(kit, "d1") : upsellCheckoutUrl("activationDiscount", search)}
+        onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "activationDiscount")}
+        declineHref={whop || !kit ? undefined : oneClickUrl(kit, "d1", true)}
+        buyButton={whop ? <WhopBuyButton step="activationDiscount" variant="wheel" label="Claim my plan for $47" /> : undefined}
         onDecline={() => navigate({ to: "/faith-journey" })}
       />
     </div>
