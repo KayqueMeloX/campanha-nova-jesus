@@ -1,4 +1,4 @@
-import { isFrontCheckoutTier } from "@/lib/checkout-path";
+import { frontCheckoutTier, isFrontCheckoutTier } from "@/lib/checkout-path";
 import { kitFor } from "@/lib/offer-kits";
 import { fillStoredTracking } from "@/lib/stripe-attribution";
 import { whopPlanId } from "@/lib/whop-links";
@@ -44,6 +44,7 @@ const BACK_DROP = new Set([
   "gateway",
   "payment",
   "status",
+  "retry",
   "state_id",
   "receipt_id",
   "payment_id",
@@ -84,6 +85,71 @@ export function whopUtmRecord(params: URLSearchParams): Record<string, string> |
     if (value && value.length <= 500) utm[key] = value;
   }
   return Object.keys(utm).length > 0 ? utm : undefined;
+}
+
+/** Campaign fields for `<Checkout attribution>`. Named UTMs match Whop's attribution input. */
+export interface WhopCheckoutAttribution {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
+}
+
+export function whopCheckoutAttribution(
+  params: URLSearchParams,
+): WhopCheckoutAttribution | undefined {
+  const utm = whopUtmRecord(params);
+  if (!utm) return undefined;
+  return {
+    ...(utm["utm_source"] ? { utmSource: utm["utm_source"] } : {}),
+    ...(utm["utm_medium"] ? { utmMedium: utm["utm_medium"] } : {}),
+    ...(utm["utm_campaign"] ? { utmCampaign: utm["utm_campaign"] } : {}),
+    ...(utm["utm_term"] ? { utmTerm: utm["utm_term"] } : {}),
+    ...(utm["utm_content"] ? { utmContent: utm["utm_content"] } : {}),
+  };
+}
+
+export type WhopReturnStatus = "succeeded" | "failed" | "canceled";
+
+/** Outcome Whop appends to `returnUrl` after an off-site step such as 3DS. */
+export function whopReturnStatus(search: string): WhopReturnStatus | undefined {
+  const status = new URLSearchParams(search.replace(/^\?/, "")).get("status")?.trim().toLowerCase();
+  if (status === "succeeded" || status === "failed" || status === "canceled") return status;
+  return undefined;
+}
+
+export function isCheckoutRetry(search: string): boolean {
+  const retry = new URLSearchParams(search.replace(/^\?/, "")).get("retry")?.trim().toLowerCase();
+  return retry === "failed" || retry === "canceled";
+}
+
+/**
+ * Where a failed or canceled off-site return goes. A successful return stays on
+ * the upsell; these two statuses must not be treated as a paid front kit.
+ */
+export function declinedCheckoutHref(search: string): string | undefined {
+  const status = whopReturnStatus(search);
+  if (status !== "failed" && status !== "canceled") return undefined;
+  const incoming = new URLSearchParams(search.replace(/^\?/, ""));
+  const raw = (
+    incoming.get("plan") ||
+    incoming.get("seed") ||
+    incoming.get("id") ||
+    incoming.get("tier") ||
+    incoming.get("amt") ||
+    "27"
+  ).trim();
+  const tier = frontCheckoutTier(raw) ?? "27";
+  const out = new URLSearchParams();
+  for (const key of RETURN_KEYS) {
+    const value = incoming.get(key);
+    if (value && value.length <= 500) out.set(key, value);
+  }
+  const email = (incoming.get("email") ?? "").trim().toLowerCase();
+  if (email.includes("@") && email.length <= 254) out.set("email", email);
+  out.set("retry", status);
+  return `/checkout/${tier}?${out.toString()}`;
 }
 
 export interface EmbedReturnExtra {

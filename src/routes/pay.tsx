@@ -1,5 +1,5 @@
 import { checkoutLink, gatewayCopy, UPSELL_VALUES } from "@/lib/checkout-links";
-import { checkoutPath } from "@/lib/checkout-path";
+import { checkoutPath, checkoutTier } from "@/lib/checkout-path";
 import { whopEmbedPlanId } from "@/lib/whop-embed";
 import { fillStoredTracking } from "@/lib/stripe-attribution";
 import { createFileRoute } from "@tanstack/react-router";
@@ -23,14 +23,7 @@ function PaySlug() {
     if (typeof window !== "undefined") {
       const search = window.location.search || "";
       const params = new URLSearchParams(search);
-      const seed = (
-        params.get("plan") ||
-        params.get("seed") ||
-        params.get("id") ||
-        params.get("tier") ||
-        params.get("amt") ||
-        "27"
-      ).trim();
+      const seed = checkoutTier(params);
       if (whopEmbedPlanId(seed)) {
         const next = checkoutPath(seed, search);
         try {

@@ -1,4 +1,4 @@
-import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, notFound, useLocation } from "@tanstack/react-router";
 import { CheckoutHandoff } from "@/components/CheckoutHandoff";
 import { isFrontCheckoutTier } from "@/lib/checkout-path";
 
@@ -37,5 +37,6 @@ export const Route = createFileRoute("/checkout_/$tier")({
 
 function TierCheckout() {
   const { tier } = getRouteApi("/checkout_/$tier").useParams();
-  return <CheckoutHandoff tier={tier} />;
+  const search = useLocation({ select: (location) => location.searchStr });
+  return <CheckoutHandoff tier={tier} search={search} />;
 }

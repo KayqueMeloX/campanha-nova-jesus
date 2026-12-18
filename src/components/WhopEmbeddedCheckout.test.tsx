@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 import { assignLocation } from "@/lib/browser-nav";
 import { CheckoutHandoff } from "@/components/CheckoutHandoff";
 import { WhopEmbeddedCheckout } from "@/components/WhopEmbeddedCheckout";
@@ -7,29 +8,55 @@ import { OfferPage } from "@/routes/offer";
 
 vi.mock("@/lib/browser-nav", () => ({ assignLocation: vi.fn() }));
 
-vi.mock("@whop/checkout/react", () => ({
-  WhopCheckoutEmbed: (props: {
-    planId: string;
-    theme: string;
-    environment: string;
+vi.mock("@whop/elements", () => ({
+  loadWhop: () =>
+    Promise.resolve(function Whop() {
+      return {};
+    }),
+}));
+
+vi.mock("@whop/elements-react", () => ({
+  WhopElements: ({ children, environment }: { children: ReactNode; environment?: string }) => (
+    <div data-testid="whop-elements" data-environment={environment ?? ""}>
+      {children}
+    </div>
+  ),
+  Checkout: (props: {
+    plan: string;
     returnUrl: string;
-    utm?: Record<string, string>;
-    onComplete?: (planId: string, receiptId?: string) => void;
+    metadata?: Record<string, string>;
+    attribution?: Record<string, string>;
+    appearance?: { theme?: { appearance?: string } };
+    onComplete?: (completion: { result: string; paymentId?: string; sessionId: string }) => void;
+    children?: ReactNode;
   }) => (
     <div>
       <div
         data-testid="whop-embed"
-        data-plan-id={props.planId}
-        data-theme={props.theme}
-        data-environment={props.environment}
+        data-plan-id={props.plan}
+        data-theme={props.appearance?.theme?.appearance ?? ""}
         data-return-url={props.returnUrl}
-        data-utm={props.utm ? JSON.stringify(props.utm) : ""}
+        data-attribution={props.attribution ? JSON.stringify(props.attribution) : ""}
+        data-metadata={props.metadata ? JSON.stringify(props.metadata) : ""}
       />
-      <button type="button" onClick={() => props.onComplete?.(props.planId, "pay_receipt1")}>
+      <button
+        type="button"
+        onClick={() =>
+          props.onComplete?.({ result: "payment", paymentId: "pay_receipt1", sessionId: "chs_1" })
+        }
+      >
         Finish payment
       </button>
+      <button
+        type="button"
+        onClick={() => props.onComplete?.({ result: "setup", sessionId: "chs_1" })}
+      >
+        Save method
+      </button>
+      {props.children}
     </div>
   ),
+  CheckoutElement: () => <div data-testid="whop-checkout-element" />,
 }));
 
 afterEach(() => {
@@ -80,7 +107,8 @@ describe("branded embedded checkout", () => {
     const embed = await screen.findByTestId("whop-embed");
     expect(embed).toHaveAttribute("data-plan-id", "plan_QSznw7Pz2QRAa");
     expect(embed).toHaveAttribute("data-theme", "light");
-    expect(embed).toHaveAttribute("data-environment", "production");
+    expect(screen.getByTestId("whop-elements")).toHaveAttribute("data-environment", "production");
+    expect(embed).toHaveAttribute("data-metadata", JSON.stringify({ kit: "47" }));
     const returnUrl = new URL(embed.getAttribute("data-return-url") ?? "");
     expect(returnUrl.pathname).toBe("/faith-activation");
     expect(returnUrl.searchParams.get("gateway")).toBe("whop");
@@ -88,8 +116,8 @@ describe("branded embedded checkout", () => {
     expect(returnUrl.searchParams.get("utm_source")).toBe("meta");
     expect(returnUrl.searchParams.get("fbclid")).toBe("click");
     expect(returnUrl.searchParams.get("seed")).toBeNull();
-    expect(embed.getAttribute("data-utm")).toBe(
-      JSON.stringify({ utm_source: "meta", utm_campaign: "faith" }),
+    expect(embed.getAttribute("data-attribution")).toBe(
+      JSON.stringify({ utmSource: "meta", utmCampaign: "faith" }),
     );
 
     await waitFor(() => {
@@ -100,6 +128,9 @@ describe("branded embedded checkout", () => {
         expect.objectContaining({ eventID: expect.stringMatching(/^ic_47_/) }),
       );
     });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save method" }));
+    expect(vi.mocked(assignLocation)).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Finish payment" }));
     const assigned = vi.mocked(assignLocation).mock.calls[0]?.[0];
@@ -127,6 +158,40 @@ describe("branded embedded checkout", () => {
     ).toBeInTheDocument();
     expect(screen.queryByTestId("whop-embed")).not.toBeInTheDocument();
     cleanup();
+  });
+
+  it.each([
+    ["seed", "27", "plan_DEt9VeGJo2lnE"],
+    ["roots", "47", "plan_QSznw7Pz2QRAa"],
+    ["harvest", "77", "plan_MjjpxpUVJ6h2b"],
+    ["legacy", "100", "plan_FUMCE8scKDHCb"],
+    ["27", "27", "plan_DEt9VeGJo2lnE"],
+    ["47", "47", "plan_QSznw7Pz2QRAa"],
+    ["77", "77", "plan_MjjpxpUVJ6h2b"],
+    ["100", "100", "plan_FUMCE8scKDHCb"],
+  ])("opens the embedded checkout for ?plan=%s", async (plan, tier, planId) => {
+    stubCheckoutWindow(`/checkout?plan=${plan}&utm_source=meta`);
+    render(<CheckoutHandoff />);
+    const embed = await screen.findByTestId("whop-embed");
+    expect(embed).toHaveAttribute("data-plan-id", planId);
+    expect(embed).toHaveAttribute("data-metadata", JSON.stringify({ kit: tier }));
+    const returnUrl = new URL(embed.getAttribute("data-return-url") ?? "");
+    expect(returnUrl.searchParams.get("plan")).toBe(tier);
+    expect(screen.queryByText("Securing Your Checkout")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /support/i })).not.toBeInTheDocument();
+    cleanup();
+  });
+
+  it("tells a declined buyer to try again without treating the visit as paid", async () => {
+    stubCheckoutWindow("/checkout/77?retry=canceled&utm_source=meta");
+    render(<WhopEmbeddedCheckout tier="77" />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your payment was not completed, so you were not charged. Please try again.",
+    );
+    expect(
+      screen.getByRole("heading", { name: "Harvest of Faith — 180 Sacred Prayers" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\$17/)).not.toBeInTheDocument();
   });
 });
 

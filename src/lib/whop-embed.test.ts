@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { checkoutTier } from "./checkout-path";
 import { WHOP_PRODUCTS, whopPlanId } from "./whop-links";
 import {
+  declinedCheckoutHref,
   embeddedPlanCopy,
   faithActivationReturnUrl,
   offerBackHref,
+  whopCheckoutAttribution,
   whopEmbedPlanId,
+  whopReturnStatus,
   whopUtmRecord,
 } from "./whop-embed";
 
@@ -65,5 +68,26 @@ describe("embedded Whop plans", () => {
     expect(url.searchParams.get("receipt_id")).toBe("pay_receipt1");
     expect(url.searchParams.get("payment_id")).toBe("pay_receipt1");
     expect(whopUtmRecord(url.searchParams)).toEqual({ utm_source: "meta", utm_campaign: "faith" });
+    expect(whopCheckoutAttribution(url.searchParams)).toEqual({
+      utmSource: "meta",
+      utmCampaign: "faith",
+    });
+  });
+
+  it("sends a failed or canceled off-site return back to the same kit", () => {
+    expect(whopReturnStatus("?payment=pay_abc&status=succeeded")).toBe("succeeded");
+    expect(
+      declinedCheckoutHref("?gateway=whop&plan=47&status=succeeded&payment=pay_abc"),
+    ).toBeUndefined();
+    expect(
+      declinedCheckoutHref(
+        "?gateway=whop&plan=47&status=failed&payment=pay_abc&utm_source=meta&fbclid=click&email=Buyer@Faith.com",
+      ),
+    ).toBe("/checkout/47?utm_source=meta&fbclid=click&email=buyer%40faith.com&retry=failed");
+    expect(declinedCheckoutHref("?plan=legacy&status=canceled&utm_campaign=faith")).toBe(
+      "/checkout/100?utm_campaign=faith&retry=canceled",
+    );
+    expect(declinedCheckoutHref("?plan=roots&status=FAILED")).toBe("/checkout/47?retry=failed");
+    expect(declinedCheckoutHref("?status=processing&plan=27")).toBeUndefined();
   });
 });

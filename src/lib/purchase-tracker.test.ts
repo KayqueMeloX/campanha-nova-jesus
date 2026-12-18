@@ -58,6 +58,12 @@ describe("one Purchase per front sale", () => {
     visit("/order-complete?paid=true&amt=47", T0 + 86_400_000);
     expect(purchases()).toHaveLength(1);
   });
+  it("does not count a failed or canceled Whop return as a purchase", () => {
+    visit("/faith-activation?gateway=whop&plan=47&payment=pay_abc&status=failed&amt=47");
+    visit("/faith-activation?gateway=whop&plan=47&status=canceled&paid=true&order_id=pay_abc&amt=47");
+    visit("/faith-journey?plan=activation&order_id=up-1&status=failed");
+    expect(fbq).not.toHaveBeenCalled();
+  });
   it("ignores pages that show no purchase", () => {
     visit("/faith-activation?utm_source=fb");
     visit("/faith-app");

@@ -12,22 +12,37 @@ import {
 
 export interface CheckoutHandoffProps {
   readonly tier?: string | undefined;
+  /** Raw query string from the router, so the kit is known during server render. */
+  readonly search?: string | undefined;
 }
 
 /** Front kits stay on the embedded Whop page. Upsells keep the hosted checkout redirect. */
-export function CheckoutHandoff({ tier }: CheckoutHandoffProps) {
-  if (tier && whopEmbedPlanId(tier)) return <WhopEmbeddedCheckout tier={tier} />;
-  return <QueryCheckout tier={tier} />;
+export function CheckoutHandoff({ tier, search }: CheckoutHandoffProps) {
+  if (tier && whopEmbedPlanId(tier)) return <WhopEmbeddedCheckout tier={tier} search={search} />;
+  return <QueryCheckout tier={tier} search={search} />;
 }
 
-function QueryCheckout({ tier }: { readonly tier?: string | undefined }) {
-  const [seed, setSeed] = useState<string | null>(null);
+function resolvedTier(search: string, tier: string | undefined): string {
+  return checkoutTier(new URLSearchParams(search), tier).trim();
+}
+
+function QueryCheckout({
+  tier,
+  search,
+}: {
+  readonly tier?: string | undefined;
+  readonly search?: string | undefined;
+}) {
+  const [seed, setSeed] = useState<string | null>(() => {
+    if (typeof search === "string") return resolvedTier(search, tier);
+    if (typeof window === "undefined") return null;
+    return resolvedTier(window.location.search, tier);
+  });
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setSeed(checkoutTier(params, tier).trim());
-  }, [tier]);
+    setSeed(resolvedTier(typeof search === "string" ? search : window.location.search, tier));
+  }, [tier, search]);
   if (seed === null) return <div className="min-h-screen bg-[#0b1224]" aria-busy="true" />;
-  if (whopEmbedPlanId(seed)) return <WhopEmbeddedCheckout tier={seed} />;
+  if (whopEmbedPlanId(seed)) return <WhopEmbeddedCheckout tier={seed} search={search} />;
   return <HostedCheckoutRedirect tier={tier} active />;
 }
 

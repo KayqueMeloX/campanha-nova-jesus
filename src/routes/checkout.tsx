@@ -1,12 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { CheckoutHandoff } from "@/components/CheckoutHandoff";
 import { gatewayCopy } from "@/lib/checkout-links";
 
 const CHECKOUT_FONTS =
   "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap";
 
+function CheckoutPage() {
+  const search = useLocation({ select: (location) => location.searchStr });
+  return <CheckoutHandoff search={search} />;
+}
+
 export const Route = createFileRoute("/checkout")({
-  component: CheckoutHandoff,
+  component: CheckoutPage,
   head: () => ({
     meta: [
       { title: gatewayCopy().checkoutTitle },

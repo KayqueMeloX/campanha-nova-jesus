@@ -1,15 +1,21 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { BlessingWheel } from "@/components/upsell/BlessingWheel";
 import vslCover from "@/assets/funnel/faith_activation_cover.jpg";
 import vslVideo from "@/assets/funnel/faith_activation_message.mp4";
+import { assignLocation } from "@/lib/browser-nav";
+import { declinedCheckoutHref } from "@/lib/whop-embed";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
 import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 
 export const Route = createFileRoute("/faith-activation")({
+  beforeLoad: ({ location }) => {
+    const back = declinedCheckoutHref(location.searchStr);
+    if (back) throw redirect({ href: back, replace: true });
+  },
   component: FaithActivation,
   head: () => ({
     scripts: [{ src: MUNDPAY_UPSELL_SCRIPT, defer: true }],
@@ -38,8 +44,17 @@ function FaithActivation() {
   const [search, setSearch] = useState("");
   const [kit, setKit] = useState<FunnelKit | null>(null);
   const [whop, setWhop] = useState(false);
+  const [leaving, setLeaving] = useState(
+    () => typeof window !== "undefined" && declinedCheckoutHref(window.location.search) !== undefined,
+  );
   useEffect(() => {
     const next = window.location.search;
+    const back = declinedCheckoutHref(next);
+    if (back) {
+      setLeaving(true);
+      assignLocation(back);
+      return;
+    }
     const useWhop = prefersWhopUpsell(next);
     setSearch(next);
     setWhop(useWhop);
@@ -48,6 +63,8 @@ function FaithActivation() {
     // Mundpay sends the buyer back here with d=1 after a declined first offer: open the wheel right away.
     if (k && new URLSearchParams(next).get("d") === "1") setWheel(true);
   }, []);
+
+  if (leaving) return <div className="min-h-screen bg-background" aria-busy="true" />;
 
   return (
     <>
