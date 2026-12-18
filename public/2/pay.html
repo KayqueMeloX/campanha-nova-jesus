@@ -147,28 +147,34 @@
   <footer>
     
     <p style="margin-top: 6px;">Digital Educational Guide & Membership Access. Immediate email delivery.</p>
+    <p style="margin-top: 6px;">Payments are processed securely by Whop.</p>
   </footer>
 
   <script>
     (function () {
       var STRIPE_LINKS = {
-        "27":  "/support",
-        "47":  "/support",
-        "77":  "/support",
-        "100": "/support"
+        "27": "https://whop.com/growth-compass-1e53/seed-of-faith-d6/",
+        "47": "https://whop.com/growth-compass-1e53/roots-of-faith/",
+        "77": "https://whop.com/growth-compass-1e53/seed-of-faith-restoration-kit-180-sacred-prayers-bonus/",
+        "100": "https://whop.com/growth-compass-1e53/seed-of-faith-complete-kingdom-kit-240-sacred-prayers-bonus/",
+        "activation": "https://whop.com/growth-compass-1e53/90-day-faith-activation-plan-dd/",
+        "activationDiscount": "https://whop.com/growth-compass-1e53/90-day-faith-activation-plan-special-price/",
+        "journey": "https://whop.com/growth-compass-1e53/sanctuary-vip-lifetime-pass/",
+        "protection": "https://whop.com/growth-compass-1e53/the-7-holy-seals-family-prayer-study-2e",
+        "psalm91": "https://whop.com/growth-compass-1e53/psalm-91-divine-shield-emergency-warfare-prayer-pack/"
       };
 
       var search = window.location.search || "";
       var params = new URLSearchParams(search);
-      var seed = params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
+      var seed = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
       seed = String(seed).trim();
 
-      var baseStripe = STRIPE_LINKS[seed] || STRIPE_LINKS["27"];
+      var baseStripe = STRIPE_LINKS[seed] || "/support";
 
       // Preserve all tracking parameters (UTMs, sck, src, etc.)
       var forwardParams = new URLSearchParams();
       params.forEach(function (val, key) {
-        if (key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
+        if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
           forwardParams.append(key, val);
         }
       });
