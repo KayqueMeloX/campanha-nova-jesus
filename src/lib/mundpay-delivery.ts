@@ -3,6 +3,7 @@ import { KIT_BONUSES, OFFER_KITS, kitGuidesFor, kitLinksFor, type KitLink } from
 import { pdfFileFor, type PrayerCount } from "@/lib/prayer-tiers";
 import { UPSELL_NAMES, UPSELL_PDFS } from "@/lib/whop-webhook";
 import { ORDER_BUMPS } from "@/lib/order-bumps";
+import { VIP_TIERS } from "@/lib/vip-blessing";
 
 const TIER_TITLES: Record<PrayerCount, string> = {
   60: OFFER_KITS.find((kit) => kit.prayers === 60)?.title ?? "Seed of Faith",
@@ -16,12 +17,18 @@ export interface DeliveryFile { title: string; pdf: string; /** False for a prod
 /** Name of a purchased product, as written in the email subject and sent to UTMify. */
 export function productLabel(p: MundpayProduct): string {
   if (p.kind === "tier") return TIER_TITLES[p.count];
-  return p.kind === "bump" ? ORDER_BUMPS[p.key].name : UPSELL_NAMES[p.key];
+  if (p.kind === "bump") return ORDER_BUMPS[p.key].name;
+  if (p.kind === "vip") return VIP_TIERS[p.key].name;
+  return UPSELL_NAMES[p.key];
 }
 
 function mainFile(p: MundpayProduct): DeliveryFile {
   if (p.kind === "tier") return { title: `Your ${p.count} Sacred Prayers`, pdf: pdfFileFor(p.count), bonus: false };
   if (p.kind === "bump") return { title: ORDER_BUMPS[p.key].name, pdf: ORDER_BUMPS[p.key].pdf, bonus: false };
+  if (p.kind === "vip") {
+    const main = VIP_TIERS[p.key].files[0]!;
+    return { title: main.title, pdf: main.pdf, bonus: false };
+  }
   return { title: UPSELL_NAMES[p.key], pdf: UPSELL_PDFS[p.key], bonus: false };
 }
 
@@ -33,6 +40,9 @@ export function deliveryFilesFor(products: readonly MundpayProduct[]): DeliveryF
   const files: DeliveryFile[] = products.map(mainFile);
   for (const p of products) {
     if (p.kind === "tier") for (const g of kitGuidesFor(p.count)) files.push({ title: g.title, pdf: g.pdf, bonus: true });
+    if (p.kind === "vip") {
+      for (const extra of VIP_TIERS[p.key].files.slice(1)) files.push({ title: extra.title, pdf: extra.pdf, bonus: true });
+    }
   }
   if (products.some((p) => p.kind === "tier")) {
     for (const b of KIT_BONUSES) files.push({ title: `Free Bonus: ${b.title}`, pdf: b.pdf, bonus: true });

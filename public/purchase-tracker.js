@@ -16,7 +16,7 @@
   var LEGACY_PREFIX = "faith_purchase_sent_";
   /** URL params that may carry the Mundpay order id; first match wins. */
   var ORDER_KEYS = ["order_id", "orderId", "transaction_id", "sale_id", "session_id", "tx", "id"];
-  var UPSELL_VALUES = { activation: 97, activationDiscount: 47, journey: 37, protection: 47 };
+  var UPSELL_VALUES = { activation: 97, activationDiscount: 47, journey: 37, protection: 47, vip147: 147, vip197: 197, vip297: 297 };
   /** Pages a front buyer can land on first. */
   var FRONT_PAGES = ["thank-you", "obrigado", "order-complete", "faith-activation", "faith-app", "app", "membros", "entregavel"];
   /** Upsell pages, reached after paying the upsell named here. */

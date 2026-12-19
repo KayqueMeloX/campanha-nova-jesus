@@ -296,6 +296,32 @@ describe("Mundpay postback delivery", () => {
     expect(state.meta).toHaveBeenCalledTimes(2);
   });
   it.each([
+    ["The 40-Day Breakthrough Sanctuary", 14700, ["VIP-40-Day-Breakthrough-Sanctuary.pdf"]],
+    ["365-Day Royal Covenant & Family Vault", 19700, ["VIP-365-Day-Royal-Covenant-Vault.pdf", "VIP-40-Day-Breakthrough-Sanctuary.pdf"]],
+    ["The Inner Circle — 1-Year VIP Blessing", 29700, ["VIP-Inner-Circle-Legacy-Collection.pdf", "VIP-365-Day-Royal-Covenant-Vault.pdf", "VIP-40-Day-Breakthrough-Sanctuary.pdf"]],
+  ] as const)("delivers the VIP collection %s with every included PDF", async (name, price, pdfs) => {
+    expect((await deliver({ ...sale, id: `vip-${price}`, amount: price, offers: [{ name, price, type: "principal" }] })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "UpsellPurchase", customData: { value: price / 100, currency: "USD" } }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      products: [expect.objectContaining({ name })],
+    }));
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { subject: string; htmlContent: string; attachment: { name: string }[] };
+    expect(email.subject).toContain(name);
+    expect(email.attachment.map((item) => item.name)).toEqual([...pdfs]);
+    for (const pdf of pdfs) expect(email.htmlContent).toContain(`/media/ebooks/${pdf}`);
+  });
+  it("recognises a VIP product id when Mundpay omits the collection name", async () => {
+    expect((await deliver({
+      ...sale, id: "vip-by-id", amount: 19700,
+      offers: [{ id: "b43389fb-92d2-4e1c-9b74-8181ff28a1db", price: 19700, type: "principal" }],
+    })).status).toBe(200);
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { attachment: { name: string }[] };
+    expect(email.attachment.map((item) => item.name)).toEqual([
+      "VIP-365-Day-Royal-Covenant-Vault.pdf",
+      "VIP-40-Day-Breakthrough-Sanctuary.pdf",
+    ]);
+  });
+  it.each([
     ["90-Day Faith Activation Plan", 9700], ["The 7 Holy Seals", 4700], ["Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", 1700], ["Family & Loved Ones Blessing & Protection Prayer Pack", 1200],
   ])("reports %s bought alone as UpsellPurchase, never Purchase", async (name, price) => {
     expect((await deliver({ ...sale, amount: price, offers: [{ name, price, type: "up_sell" }] })).status).toBe(200);

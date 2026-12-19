@@ -1,9 +1,10 @@
 import type { PrayerCount } from "@/lib/prayer-tiers";
 import type { UpsellKey } from "@/lib/whop-webhook";
 import { bumpForName, bumpForPrice, ORDER_BUMPS, type BumpKey } from "@/lib/order-bumps";
+import { vipForOffer, vipForPrice, type VipKey } from "@/lib/vip-blessing";
 
 /** What the buyer receives for a Mundpay offer. */
-export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey } | { kind: "bump"; key: BumpKey };
+export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey } | { kind: "bump"; key: BumpKey } | { kind: "vip"; key: VipKey };
 
 export interface MundpayOffer { id?: string; name?: string; price?: number | string; type?: string; sku?: string }
 export interface MundpaySale {
@@ -163,6 +164,14 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   // Order bumps first: their names are unique, and their copy may mention words other products are matched by.
   const bump = bumpForName(name);
   if (bump) return { kind: "bump", key: bump };
+  // VIP collections before the Sanctuary lifetime pass: "Breakthrough Sanctuary" contains "sanctuary".
+  const vip = vipForOffer({
+    ...(offer.id ? { id: offer.id } : {}),
+    ...(offer.sku ? { sku: offer.sku } : {}),
+    ...(offer.name ? { name: offer.name } : {}),
+    ...(usd ? { price: usd } : offer.price !== undefined ? { price: offer.price } : {}),
+  });
+  if (vip) return { kind: "vip", key: vip };
   if (name.includes("sanctuary") || name.includes("lifetime pass")) return { kind: "upsell", key: "journey" };
   if (name.includes("seal") || name.includes("protection")) return { kind: "upsell", key: "protection" };
   if (name.includes("activation")) {
@@ -184,6 +193,8 @@ export function productForOffer(offer: MundpayOffer): MundpayProduct | null {
   }
   // No recognisable name: fall back to the offer role and price.
   if (usd === 37) return { kind: "upsell", key: "journey" };
+  const vipByPrice = vipForPrice(usd);
+  if (vipByPrice) return { kind: "vip", key: vipByPrice };
   const bumpByPrice = bumpForPrice(usd);
   if (bumpByPrice) return { kind: "bump", key: bumpByPrice };
   if (offer.type === "up_sell" && usd === 97) return { kind: "upsell", key: "activation" };

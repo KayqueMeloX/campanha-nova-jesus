@@ -24,4 +24,9 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
   });
+
+  it("matches the VIP Blessing Sanctuary offer", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/vip-blessing").at(-1)?.routeId).toBe("/vip-blessing");
+  });
 });

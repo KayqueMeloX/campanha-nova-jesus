@@ -29,4 +29,18 @@ describe("Mundpay checkout mapping", () => {
     expect(UPSELL_VALUES["protection"]).toBe(47);
     expect(checkoutLink("protection")).not.toBe(checkoutLink("journey"));
   });
+  it("routes the $147 VIP Breakthrough Sanctuary to its supplied checkout", () => {
+    expect(checkoutLink("vip147")).toBe("https://checkout.mundpay.com/01a28f75-f2ff-7051-8b9c-b25310f60060");
+    expect(UPSELL_VALUES["vip147"]).toBe(147);
+  });
+  it("routes the $197 VIP Royal Covenant Vault to its supplied checkout", () => {
+    expect(checkoutLink("vip197")).toBe("https://checkout.mundpay.com/01a28f76-ee92-723c-8e47-d06bc6b38cb1");
+    expect(UPSELL_VALUES["vip197"]).toBe(197);
+    expect(checkoutLink("vip197")).not.toBe(checkoutLink("vip147"));
+  });
+  it("routes the $297 VIP Inner Circle to its supplied checkout", () => {
+    expect(checkoutLink("vip297")).toBe("https://checkout.mundpay.com/01a28f77-5855-70d5-960c-c198f36a0d08");
+    expect(UPSELL_VALUES["vip297"]).toBe(297);
+    expect(checkoutLink("vip297")).not.toBe(checkoutLink("vip197"));
+  });
 });
