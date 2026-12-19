@@ -29,7 +29,7 @@ export interface VipTier {
 }
 
 export const VIP_UNLOCK_KEY = "mfs_vip_blessing_unlocked";
-export const VIP_REVEAL_SECONDS = 53;
+export const VIP_REVEAL_SECONDS = 48;
 export const VIP_VIDEO_SRC = "/media/videos/vip-blessing-vsl.mp4";
 export const VIP_VIDEO_POSTER = "/media/vip/vip-blessing-poster.jpg";
 
