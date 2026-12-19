@@ -1,6 +1,6 @@
 import type { PrayerCount } from "@/lib/prayer-tiers";
 import type { UpsellKey } from "@/lib/whop-webhook";
-import { bumpForName, bumpForPrice, type BumpKey } from "@/lib/order-bumps";
+import { bumpForName, bumpForPrice, ORDER_BUMPS, type BumpKey } from "@/lib/order-bumps";
 
 /** What the buyer receives for a Mundpay offer. */
 export type MundpayProduct = { kind: "tier"; count: PrayerCount } | { kind: "upsell"; key: UpsellKey } | { kind: "bump"; key: BumpKey };
@@ -44,8 +44,8 @@ export function clientSignals(data: Record<string, unknown>): MundpayClientSigna
 
 /**
  * Converts a Mundpay amount to US dollars. Mundpay documents cents, but a value
- * below 1000 cannot be cents for this catalog (cheapest offer is 2700 cents), so it is
- * read as dollars; this keeps "77" and "7700" both as $77.
+ * below 1000 cannot be cents for this catalog (cheapest offer is 1200 cents), so it is
+ * read as dollars; this keeps "12" and "1200" both as $12.
  */
 export function toUsd(raw: unknown): number {
   const n = Number(raw ?? 0);
@@ -136,9 +136,13 @@ export function parseMundpaySale(body: unknown): MundpaySale {
 }
 
 const TIER_BY_PRICE: Record<number, PrayerCount> = { 27: 60, 47: 120, 77: 180, 100: 240 };
-/** Kit + $17 Psalm 91 bump. These totals match no single catalog price. */
-const TIER_BY_COMBO_TOTAL: Record<number, PrayerCount> = { 44: 60, 64: 120, 94: 180, 117: 240 };
-const PSALM91_BUMP: MundpayProduct = { kind: "bump", key: "psalm91" };
+/** Bump sets whose kit totals match no single catalog price: Psalm 91, Family Blessing, or both. */
+const COMBO_BUMP_SETS: readonly (readonly BumpKey[])[] = [
+  ["psalm91", "familyBlessing"],
+  ["psalm91"],
+  ["familyBlessing"],
+];
+const bumpProduct = (key: BumpKey): MundpayProduct => ({ kind: "bump", key });
 /** Counts printed in product names: the current ones, plus the names used before the kits were enlarged. */
 const TIER_BY_NAMED_COUNT: Record<number, PrayerCount> = { 20: 60, 40: 120, 80: 240, 120: 120, 180: 180, 240: 240 };
 
@@ -229,29 +233,35 @@ export function metaEventForProducts(products: readonly MundpayProduct[], offers
   return offers.some(looksLikeUpsell) ? "UpsellPurchase" : "Purchase";
 }
 
-function comboTierForAmount(amount: number): PrayerCount | undefined {
-  return TIER_BY_COMBO_TOTAL[Math.round(amount)];
+function comboForAmount(amount: number): { count: PrayerCount; bumps: readonly BumpKey[] } | undefined {
+  const usd = Math.round(amount);
+  for (const bumps of COMBO_BUMP_SETS) {
+    const extra = bumps.reduce((sum, key) => sum + ORDER_BUMPS[key].usd, 0);
+    const count = TIER_BY_PRICE[usd - extra];
+    if (count) return { count, bumps };
+  }
+  return undefined;
 }
 
 /**
- * When the charged total is a kit plus the $17 Psalm 91 bump, keep both products
+ * When the charged total is a kit plus one or both order bumps, keep every product
  * even if Mundpay omitted or failed to name one of the line items.
  */
 function withComboProducts(found: MundpayProduct[], amount: number): MundpayProduct[] {
-  const count = comboTierForAmount(amount);
-  if (!count) return found;
-  const bumpOnly = found.length === 1 && found[0]?.kind === "bump" && found[0].key === "psalm91";
-  if (found.length === 0 || bumpOnly) return [{ kind: "tier", count }, PSALM91_BUMP];
-  const hasKit = found.some((p) => p.kind === "tier" && p.count === count);
-  const hasBump = found.some((p) => p.kind === "bump" && p.key === "psalm91");
-  if (hasKit && !hasBump) return [...found, PSALM91_BUMP];
-  return found;
+  const combo = comboForAmount(amount);
+  if (!combo) return found;
+  const onlyComboBumps = found.length > 0 && found.every((p) => p.kind === "bump" && combo.bumps.includes(p.key));
+  if (found.length === 0 || onlyComboBumps) return [{ kind: "tier", count: combo.count }, ...combo.bumps.map(bumpProduct)];
+  const hasKit = found.some((p) => p.kind === "tier" && p.count === combo.count);
+  if (!hasKit) return found;
+  const missing = combo.bumps.filter((key) => !found.some((p) => p.kind === "bump" && p.key === key));
+  return missing.length ? [...found, ...missing.map(bumpProduct)] : found;
 }
 
 /**
  * Products for a paid sale, never empty when the total matches a known price:
  * when no offer is recognised, the order total picks the tier so the sale is not dropped.
- * Combo totals ($44, $64, $94, $117) restore the kit and the Psalm 91 bump together.
+ * Combo totals restore the kit and the matching order bump (or both bumps) together.
  */
 export function productsForPaidSale(sale: Pick<MundpaySale, "offers" | "amount">): MundpayProduct[] {
   const found = withComboProducts(productsForSale(sale.offers), sale.amount);
