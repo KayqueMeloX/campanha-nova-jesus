@@ -131,7 +131,7 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
               prayerCount: kit?.kind === "tier" ? kit.count : 0,
               productName: products.length
                 ? products.map(productLabel).join(" + ")
-                : sale.offers[0]?.name || "Seed of Faith",
+                : sale.offers.find((offer) => offer.name)?.name || "Paid order",
               platform: "Mundpay", approvedAt: new Date(), tracking: trackingForAds,
             });
             const r = await sendUtmifyOrder(utmifyToken, order);
@@ -143,11 +143,23 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
         if (!brevoGatewayConfigured() || products.length === 0 || !canEmail) return OK();
         const items = deliveryFilesFor(products);
         // The subject names what was bought; free bonuses appear as download buttons only.
-        const title = items.filter((i) => !i.bonus).map((i) => i.title).join(" + ");
+        const title = products.map(productLabel).join(" + ");
         // Gating off: the public files, as always. Gating on: 7-day signed links and a members token for this order.
         const secret = gatingSecret(readGatingEnv());
         const files = await Promise.all(items.map(async (i) => ({ ...i, url: secret ? `${SITE_URL}${await signedDownloadPath(i.pdf, secret)}` : `${SITE_URL}/media/ebooks/${i.pdf}` })));
         const appUrl = secret ? `${SITE_URL}/faith-app?mt=${await memberToken(secret)}&delivery=1` : `${SITE_URL}/faith-app?paid=true&delivery=1`;
+        // One [Access Granted] email per Mundpay order id, even when order.paid is posted twice.
+        let claimed = true;
+        try {
+          const { claimPaidDelivery } = await import("@/lib/delivery-access.server");
+          claimed = await claimPaidDelivery(sale.orderId, items);
+        } catch (error) {
+          console.error("[mundpay] delivery claim unavailable", error instanceof Error ? error.message : "Unknown failure");
+        }
+        if (!claimed) {
+          console.log("[mundpay] delivery email already sent", sale.orderId);
+          return OK();
+        }
         if (secret) {
           try {
             const { recordDeliveryOrder } = await import("@/lib/delivery-access.server");
@@ -163,8 +175,18 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           subject: `[Access Granted] ${title} — My Faith Sanctuary`,
           htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
           attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
+          headers: { idempotencyKey: `mundpay-delivery-${sale.orderId}` },
         });
-        if (!res.ok) console.error(`[mundpay] Brevo failed [${res.status}]`);
+        if (!res.ok) {
+          console.error(`[mundpay] Brevo failed [${res.status}]`);
+          // Keep the row when gating needs it for the confirmation page; otherwise free the claim for a retry.
+          if (!secret) {
+            try {
+              const { releasePaidDelivery } = await import("@/lib/delivery-access.server");
+              await releasePaidDelivery(sale.orderId);
+            } catch (error) { console.error("[mundpay] delivery claim not released", error instanceof Error ? error.message : "Unknown failure"); }
+          }
+        }
         return OK();
       },
     },

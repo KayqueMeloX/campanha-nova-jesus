@@ -38,6 +38,14 @@ describe("Psalm 91 order bump ($17)", () => {
     expect(deliveryLinksFor([BUMP])).toEqual([{ title: "Psalm 91 Audio Companion", path: "/psalm-91-audios" }]);
     expect(productLabel(BUMP)).toBe(NAME);
   });
+  it.each([
+    [60, "Seed of Faith"],
+    [120, "Roots of Faith"],
+    [180, "Harvest of Faith"],
+    [240, "Legacy of Faith"],
+  ] as const)("labels the %s-prayer kit as %s", (count, label) => {
+    expect(productLabel({ kind: "tier", count })).toBe(label);
+  });
   it("has no recovery checkout of its own", () => {
     expect(recoveryCheckout({ orderId: "o", status: "refused", email: "a@b.test", name: "A", phone: "", amount: 17, currency: "USD", offers: [{ name: NAME, price: 1700, type: "order_bump" }], tracking: {} })).toBeNull();
   });

@@ -1,14 +1,21 @@
 import type { MundpayProduct } from "@/lib/mundpay";
-import { KIT_BONUSES, kitGuidesFor, kitLinksFor, type KitLink } from "@/lib/offer-kits";
-import { pdfFileFor } from "@/lib/prayer-tiers";
+import { KIT_BONUSES, OFFER_KITS, kitGuidesFor, kitLinksFor, type KitLink } from "@/lib/offer-kits";
+import { pdfFileFor, type PrayerCount } from "@/lib/prayer-tiers";
 import { UPSELL_NAMES, UPSELL_PDFS } from "@/lib/whop-webhook";
 import { ORDER_BUMPS } from "@/lib/order-bumps";
+
+const TIER_TITLES: Record<PrayerCount, string> = {
+  60: OFFER_KITS.find((kit) => kit.prayers === 60)?.title ?? "Seed of Faith",
+  120: OFFER_KITS.find((kit) => kit.prayers === 120)?.title ?? "Roots of Faith",
+  180: OFFER_KITS.find((kit) => kit.prayers === 180)?.title ?? "Harvest of Faith",
+  240: OFFER_KITS.find((kit) => kit.prayers === 240)?.title ?? "Legacy of Faith",
+};
 
 export interface DeliveryFile { title: string; pdf: string; /** False for a product named in the email subject, true for a guide or bonus that comes with it. */ bonus: boolean }
 
 /** Name of a purchased product, as written in the email subject and sent to UTMify. */
 export function productLabel(p: MundpayProduct): string {
-  if (p.kind === "tier") return `Seed of Faith — ${p.count} Sacred Prayers`;
+  if (p.kind === "tier") return TIER_TITLES[p.count];
   return p.kind === "bump" ? ORDER_BUMPS[p.key].name : UPSELL_NAMES[p.key];
 }
 
