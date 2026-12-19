@@ -11,6 +11,8 @@ const state = vi.hoisted(() => ({
   recovery: vi.fn(),
   closeRecovery: vi.fn(),
   recordOrder: vi.fn(),
+  claimDelivery: vi.fn(),
+  releaseDelivery: vi.fn(),
   findSignals: vi.fn(),
   savePending: vi.fn(),
   loadPending: vi.fn(),
@@ -26,7 +28,11 @@ vi.mock("@/lib/utmify-order", async (importOriginal) => {
 vi.mock("@/lib/meta-ad-lookup", () => ({ resolveAdTracking: state.adLookup }));
 vi.mock("@/lib/mundpay-recovery.server", () => ({ sendMundpayRecovery: state.recovery, closeMundpayRecovery: state.closeRecovery }));
 vi.mock("@/lib/meta-signals.server", () => ({ findCheckoutSignals: state.findSignals }));
-vi.mock("@/lib/delivery-access.server", () => ({ recordDeliveryOrder: state.recordOrder }));
+vi.mock("@/lib/delivery-access.server", () => ({
+  recordDeliveryOrder: state.recordOrder,
+  claimPaidDelivery: state.claimDelivery,
+  releasePaidDelivery: state.releaseDelivery,
+}));
 vi.mock("@/lib/mundpay-pending-tracking.server", () => ({
   savePendingTracking: state.savePending,
   loadPendingTracking: state.loadPending,
@@ -56,6 +62,8 @@ describe("Mundpay postback delivery", () => {
     vi.stubEnv("MUNDPAY_API_KEY", "");
     vi.stubEnv("DELIVERY_GATING", "");
     state.recordOrder.mockResolvedValue(undefined);
+    state.claimDelivery.mockResolvedValue(true);
+    state.releaseDelivery.mockResolvedValue(undefined);
     state.findSignals.mockResolvedValue(null);
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.stubEnv("UTMIFY_API_TOKEN", "test-only-utmify");
@@ -82,8 +90,11 @@ describe("Mundpay postback delivery", () => {
     expect(state.utmify).toHaveBeenCalledOnce();
     expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
       orderId: sale.id, platform: "Mundpay", status: "paid",
+      products: [expect.objectContaining({ name: "Seed of Faith" })],
       trackingParameters: expect.objectContaining({ utm_campaign: "test-campaign", utm_content: "test-creative" }),
     }));
+    const firstEmail = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { subject: string };
+    expect(firstEmail.subject).toContain("Seed of Faith");
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch).toHaveBeenCalledWith("https://api.brevo.com/v3/smtp/email", expect.objectContaining({
       method: "POST", body: expect.stringContaining('"email":"buyer@example.test"'),
@@ -134,6 +145,65 @@ describe("Mundpay postback delivery", () => {
     expect((await deliver({ ...sale, amount: 4400, offers })).status).toBe(200);
     expect(state.meta).toHaveBeenCalledOnce();
     expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", eventId: sale.id, customData: { value: 44, currency: "USD" } }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      products: [expect.objectContaining({ name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack + Seed of Faith" })],
+    }));
+  });
+  it.each([
+    [2700, "Seed of Faith"],
+    [4700, "Roots of Faith"],
+    [7700, "Harvest of Faith"],
+    [10000, "Legacy of Faith"],
+  ] as const)("delivers a $%s sale with empty offers and the real kit name", async (amount, label) => {
+    expect((await deliver({ ...sale, amount, offers: [] })).status).toBe(200);
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      products: [expect.objectContaining({ name: label })],
+    }));
+    expect(fetch).toHaveBeenCalledOnce();
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { subject: string; htmlContent: string };
+    expect(email.subject).toContain(label);
+    expect(email.htmlContent).toContain(label);
+    expect(email.subject).not.toContain("Sacred Prayers");
+  });
+  it.each([
+    [4400, "Seed of Faith"],
+    [6400, "Roots of Faith"],
+    [9400, "Harvest of Faith"],
+    [11700, "Legacy of Faith"],
+  ] as const)("delivers a $%s combo with empty offers so the bump buyer still gets email", async (amount, label) => {
+    expect((await deliver({ ...sale, id: `combo-${amount}`, amount, offers: [] })).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(expect.objectContaining({ eventName: "Purchase", customData: { value: amount / 100, currency: "USD" } }));
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      products: [expect.objectContaining({ name: `${label} + Psalm 91 Divine Shield & Emergency Warfare Prayer Pack` })],
+    }));
+    expect(fetch).toHaveBeenCalledOnce();
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as { subject: string; htmlContent: string; attachment: { name: string }[] };
+    expect(email.subject).toContain(label);
+    expect(email.subject).toContain("Psalm 91 Divine Shield");
+    expect(email.attachment.map((item) => item.name)).toContain("Psalm-91-Divine-Shield-Prayer-Pack.pdf");
+  });
+  it("delivers a combo whose line items arrived as items rather than offers", async () => {
+    const body = {
+      ...sale, id: "combo-from-items", amount: 11700, offers: [],
+      items: [
+        { name: "Legacy of Faith — 240 Sacred Prayers", price: 10000, type: "principal" },
+        { name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", price: 1700, type: "offer_bump" },
+      ],
+    };
+    expect((await deliver(body)).status).toBe(200);
+    expect(state.utmify).toHaveBeenCalledWith("test-only-utmify", expect.objectContaining({
+      products: [expect.objectContaining({ name: "Legacy of Faith + Psalm 91 Divine Shield & Emergency Warfare Prayer Pack" })],
+    }));
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("sends the paid delivery email only once when the same order.paid webhook is posted twice", async () => {
+    state.claimDelivery.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect((await deliver(sale)).status).toBe(200);
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.claimDelivery).toHaveBeenCalledTimes(2);
+    expect(state.claimDelivery).toHaveBeenCalledWith(sale.id, expect.any(Array));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(state.meta).toHaveBeenCalledTimes(2);
   });
   it.each([
     ["90-Day Faith Activation Plan", 9700], ["The 7 Holy Seals", 4700], ["Psalm 91 Divine Shield & Emergency Warfare Prayer Pack", 1700],

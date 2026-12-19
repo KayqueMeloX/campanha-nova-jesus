@@ -29,11 +29,41 @@ export async function deliveryAccessForOrder(orderId: string | undefined): Promi
   }
 }
 
+function deliveryItems(items: readonly { title: string; pdf: string }[]) {
+  return items.map((i) => ({ title: i.title, pdf: i.pdf }));
+}
+
 /** Remembers what a paid order delivers, so its confirmation page can ask for signed links. */
 export async function recordDeliveryOrder(orderId: string, items: readonly { title: string; pdf: string }[]): Promise<void> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.from("delivery_orders").upsert({
-    order_id: orderId, items: items.map((i) => ({ title: i.title, pdf: i.pdf })), updated_at: new Date().toISOString(),
+    order_id: orderId, items: deliveryItems(items), updated_at: new Date().toISOString(),
   }, { onConflict: "order_id" });
   if (error) throw new Error(`Delivery order save failed: ${error.code}`);
+}
+
+/**
+ * Claims the paid delivery email for this order id. `delivery_orders.order_id` is the
+ * primary key, so a duplicate Mundpay postback loses the insert and must not email again.
+ * Returns true when this request owns the send. Throws when the store is unavailable.
+ */
+export async function claimPaidDelivery(orderId: string, items: readonly { title: string; pdf: string }[]): Promise<boolean> {
+  const id = orderId.trim();
+  if (!id || id.length > 100) return true;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.from("delivery_orders").insert({
+    order_id: id, items: deliveryItems(items),
+  }).select("order_id").maybeSingle();
+  if (!error && data) return true;
+  if (error?.code === "23505") return false;
+  throw new Error(`Delivery claim failed: ${error?.code ?? "no-row"}`);
+}
+
+/** Drops a failed claim so a later paid postback can retry the delivery email. */
+export async function releasePaidDelivery(orderId: string): Promise<void> {
+  const id = orderId.trim();
+  if (!id || id.length > 100) return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.from("delivery_orders").delete().eq("order_id", id);
+  if (error) throw new Error(`Delivery claim release failed: ${error.code}`);
 }
