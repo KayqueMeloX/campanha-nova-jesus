@@ -79,7 +79,10 @@ describe("VIP Blessing Sanctuary catalog", () => {
     for (const page of ["public/faith-app.html", "public/app.html", "public/membros.html", "public/membros/index.html"]) {
       expect(readFileSync(page, "utf8")).toContain("/media/vip-app-cta.js");
     }
-    expect(readFileSync("public/media/vip-app-cta.js", "utf8")).toContain("/vip-blessing");
-    expect(readFileSync("public/media/vip-app-cta.js", "utf8")).toContain("window.top.location.href");
+    const cta = readFileSync("public/media/vip-app-cta.js", "utf8");
+    expect(cta).toContain("/vip-blessing");
+    expect(cta).toContain("window.top.location.href");
+    expect(cta).toContain("document.body.insertBefore");
+    expect(cta).toContain("mfs-vip-blessing-host");
   });
 });
