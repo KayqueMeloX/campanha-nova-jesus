@@ -35,7 +35,7 @@ To turn it off, delete `DELIVERY_GATING` (or set it to `false`) and publish.
 - Emails sent **before** gating was on carry public links and `?paid=true`; those links stop working once it is on. Earlier buyers who write in need a fresh link (resend the Mundpay postback for their order).
 - An order id is the key to the confirmation-page links. Mundpay ids are long random values, but anyone who has the id can fetch that order's links for as long as the order is on record.
 - The members app is a static page: its check runs in the visitor's browser, so it stops ordinary sharing, not a determined technical visitor.
-- The online reader (`/ebook`), the audio pages (`/prayer-audios`, `/psalm-91-audios`) and the audio files are not gated. The guide link on `/psalm-91-audios` points to the public PDF and lands on `/support` when gating is on; the buyer's copy is in the email.
+- The online reader (`/ebook`), the audio pages (`/prayer-audios`, `/psalm-91-audios`, `/family-blessing-audios`) and the audio files are not gated. The guide link on `/psalm-91-audios` and `/family-blessing-audios` points to the public PDF and lands on `/support` when gating is on; the buyer's copy is in the email.
 - The legacy Payment Approved pages still contain a mail credential in the page source. Gating does not remove it; that needs its own change (rotate the credential and move the resend to the server).
 
 ## Where the code lives

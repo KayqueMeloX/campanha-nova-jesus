@@ -2,7 +2,7 @@
  * Order bumps: extras ticked on the main checkout. Single source for the name, file and
  * audios of each bump, so the email, the audio page and the tests never disagree.
  */
-export type BumpKey = "psalm91";
+export type BumpKey = "psalm91" | "familyBlessing";
 
 export interface BumpAudio { title: string; about: string; file: string }
 
@@ -24,6 +24,12 @@ export const PSALM91_AUDIOS: readonly BumpAudio[] = [
   { title: "The 3-Minute Emergency Prayer", about: "A voice to pray with you when fear arrives and you cannot find words.", file: "psalm-91-emergency-prayer.mp3" },
 ];
 
+export const FAMILY_BLESSING_AUDIOS: readonly BumpAudio[] = [
+  { title: "Blessing Over Your Children & Future", about: "A gentle prayer speaking peace, wisdom, and divine protection over your children's path.", file: "family-blessing-children.mp3" },
+  { title: "Prayer for Marriage, Unity & Peace at Home", about: "Invite harmony, patience, and God's calm presence into every room of your home.", file: "family-blessing-home-peace.mp3" },
+  { title: "Prayer of Healing & Protection Over Loved Ones", about: "Lift up parents, family members, and dear ones for strength, health, and safe keeping.", file: "family-blessing-healing-protection.mp3" },
+];
+
 export const ORDER_BUMPS: Record<BumpKey, OrderBump> = {
   psalm91: {
     name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack",
@@ -31,6 +37,13 @@ export const ORDER_BUMPS: Record<BumpKey, OrderBump> = {
     pdf: "Psalm-91-Divine-Shield-Prayer-Pack.pdf",
     audioPage: { title: "Psalm 91 Audio Companion", path: "/psalm-91-audios" },
     nameHints: ["psalm 91", "divine shield", "warfare prayer"],
+  },
+  familyBlessing: {
+    name: "Family & Loved Ones Blessing & Protection Prayer Pack",
+    usd: 12,
+    pdf: "Family-Loved-Ones-Blessing-Prayer-Pack.pdf",
+    audioPage: { title: "Family Blessing Audio Companion", path: "/family-blessing-audios" },
+    nameHints: ["family & loved ones", "family blessing", "blessing & protection", "loved ones blessing"],
   },
 };
 

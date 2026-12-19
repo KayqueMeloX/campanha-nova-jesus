@@ -18,6 +18,7 @@ import { Route as FaithActivationRouteImport } from './routes/faith-activation'
 import { Route as FaithAppRouteImport } from './routes/faith-app'
 import { Route as FaithJourneyRouteImport } from './routes/faith-journey'
 import { Route as FaithProtectionRouteImport } from './routes/faith-protection'
+import { Route as FamilyBlessingAudiosRouteImport } from './routes/family-blessing-audios'
 import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as MembrosRouteImport } from './routes/membros'
 import { Route as MyScriptRouteImport } from './routes/my-script'
@@ -87,6 +88,11 @@ const FaithJourneyRoute = FaithJourneyRouteImport.update({
 const FaithProtectionRoute = FaithProtectionRouteImport.update({
   id: '/faith-protection',
   path: '/faith-protection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyBlessingAudiosRoute = FamilyBlessingAudiosRouteImport.update({
+  id: '/family-blessing-audios',
+  path: '/family-blessing-audios',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImprintRoute = ImprintRouteImport.update({
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/faith-app': typeof FaithAppRoute
   '/faith-journey': typeof FaithJourneyRoute
   '/faith-protection': typeof FaithProtectionRoute
+  '/family-blessing-audios': typeof FamilyBlessingAudiosRoute
   '/imprint': typeof ImprintRoute
   '/membros': typeof MembrosRoute
   '/my-script': typeof MyScriptRoute
@@ -262,6 +269,7 @@ export interface FileRoutesByTo {
   '/faith-app': typeof FaithAppRoute
   '/faith-journey': typeof FaithJourneyRoute
   '/faith-protection': typeof FaithProtectionRoute
+  '/family-blessing-audios': typeof FamilyBlessingAudiosRoute
   '/imprint': typeof ImprintRoute
   '/membros': typeof MembrosRoute
   '/my-script': typeof MyScriptRoute
@@ -299,6 +307,7 @@ export interface FileRoutesById {
   '/faith-app': typeof FaithAppRoute
   '/faith-journey': typeof FaithJourneyRoute
   '/faith-protection': typeof FaithProtectionRoute
+  '/family-blessing-audios': typeof FamilyBlessingAudiosRoute
   '/imprint': typeof ImprintRoute
   '/membros': typeof MembrosRoute
   '/my-script': typeof MyScriptRoute
@@ -337,6 +346,7 @@ export interface FileRouteTypes {
     | '/faith-app'
     | '/faith-journey'
     | '/faith-protection'
+    | '/family-blessing-audios'
     | '/imprint'
     | '/membros'
     | '/my-script'
@@ -373,6 +383,7 @@ export interface FileRouteTypes {
     | '/faith-app'
     | '/faith-journey'
     | '/faith-protection'
+    | '/family-blessing-audios'
     | '/imprint'
     | '/membros'
     | '/my-script'
@@ -409,6 +420,7 @@ export interface FileRouteTypes {
     | '/faith-app'
     | '/faith-journey'
     | '/faith-protection'
+    | '/family-blessing-audios'
     | '/imprint'
     | '/membros'
     | '/my-script'
@@ -446,6 +458,7 @@ export interface RootRouteChildren {
   FaithAppRoute: typeof FaithAppRoute
   FaithJourneyRoute: typeof FaithJourneyRoute
   FaithProtectionRoute: typeof FaithProtectionRoute
+  FamilyBlessingAudiosRoute: typeof FamilyBlessingAudiosRoute
   ImprintRoute: typeof ImprintRoute
   MembrosRoute: typeof MembrosRoute
   MyScriptRoute: typeof MyScriptRoute
@@ -536,6 +549,13 @@ declare module '@tanstack/react-router' {
       path: '/faith-protection'
       fullPath: '/faith-protection'
       preLoaderRoute: typeof FaithProtectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family-blessing-audios': {
+      id: '/family-blessing-audios'
+      path: '/family-blessing-audios'
+      fullPath: '/family-blessing-audios'
+      preLoaderRoute: typeof FamilyBlessingAudiosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/imprint': {
@@ -726,6 +746,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaithAppRoute: FaithAppRoute,
   FaithJourneyRoute: FaithJourneyRoute,
   FaithProtectionRoute: FaithProtectionRoute,
+  FamilyBlessingAudiosRoute: FamilyBlessingAudiosRoute,
   ImprintRoute: ImprintRoute,
   MembrosRoute: MembrosRoute,
   MyScriptRoute: MyScriptRoute,
