@@ -36,6 +36,7 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as VipBlessingRouteImport } from './routes/vip-blessing'
 import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
@@ -180,6 +181,11 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VipBlessingRoute = VipBlessingRouteImport.update({
+  id: '/vip-blessing',
+  path: '/vip-blessing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutTierRoute = CheckoutTierRouteImport.update({
   id: '/checkout_/$tier',
   path: '/checkout/$tier',
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/vip-blessing': typeof VipBlessingRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -287,6 +294,7 @@ export interface FileRoutesByTo {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/vip-blessing': typeof VipBlessingRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/supportemail': typeof SupportemailRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/vip-blessing': typeof VipBlessingRoute
   '/checkout_/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/vip-blessing'
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/vip-blessing'
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/supportemail'
     | '/terms'
     | '/thank-you'
+    | '/vip-blessing'
     | '/checkout_/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -476,6 +488,7 @@ export interface RootRouteChildren {
   SupportemailRoute: typeof SupportemailRoute
   TermsRoute: typeof TermsRoute
   ThankYouRoute: typeof ThankYouRoute
+  VipBlessingRoute: typeof VipBlessingRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
@@ -677,6 +690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vip-blessing': {
+      id: '/vip-blessing'
+      path: '/vip-blessing'
+      fullPath: '/vip-blessing'
+      preLoaderRoute: typeof VipBlessingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout_/$tier': {
       id: '/checkout_/$tier'
       path: '/checkout/$tier'
@@ -764,6 +784,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportemailRoute: SupportemailRoute,
   TermsRoute: TermsRoute,
   ThankYouRoute: ThankYouRoute,
+  VipBlessingRoute: VipBlessingRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
