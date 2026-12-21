@@ -10,7 +10,11 @@ import { closesRecovery, recoveryReason } from "@/lib/mundpay-recovery";
 import { trackingLookupKeys, type CheckoutSignals } from "@/lib/meta-signals";
 import { hasPendingUtms, mergeTracking } from "@/lib/mundpay-pending-tracking";
 import { SITE_URL } from "@/lib/site";
-import { brevoGatewayConfigured, sendBrevoGatewayEmail } from "@/lib/brevo.server";
+import {
+  brevoGatewayConfigured,
+  brevoIdempotencyKey,
+  sendBrevoGatewayEmail,
+} from "@/lib/brevo.server";
 
 const OK = () => new Response("OK", { status: 200 });
 const esc = (s: string) => s.replace(/[<>&"']/g, "");
@@ -175,7 +179,9 @@ export const Route = createFileRoute("/api/public/mundpay-webhook")({
           subject: `[Access Granted] ${title} — My Faith Sanctuary`,
           htmlContent: `<div style="font-family:Georgia,serif;max-width:580px;margin:auto;padding:28px;background:#fffaf0;color:#2b200b"><h2 style="color:#b88812">Welcome, ${esc(sale.name)}</h2><p>Your purchase of <b>${esc(title)}</b> is confirmed.</p>${buttons}${pages}<p><a href="${appUrl}" style="color:#8a6a1b;font-weight:bold">Open your Members App &rarr;</a></p><p style="font-size:13px;color:#666">No login needed — your progress is saved on your phone.</p></div>`,
           attachment: files.map((i) => ({ url: i.url, name: i.pdf })),
-          headers: { idempotencyKey: `mundpay-delivery-${sale.orderId}` },
+          headers: {
+            idempotencyKey: await brevoIdempotencyKey("mundpay-delivery", sale.orderId),
+          },
         });
         if (!res.ok) {
           console.error(`[mundpay] Brevo failed [${res.status}]`);
