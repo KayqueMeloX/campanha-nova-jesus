@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { brevoIdempotencyKey, isBrevoIdempotencyKey } from "@/lib/brevo.server";
 
 interface WebhookConfig {
   server: { handlers: { POST: (context: { request: Request }) => Promise<Response> } };
@@ -100,8 +101,42 @@ describe("Mundpay postback delivery", () => {
       method: "POST", body: expect.stringContaining('"email":"buyer@example.test"'),
     }));
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
-    const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
+    const email = JSON.parse(String(request?.body)) as {
+      sender: { email: string };
+      headers?: { idempotencyKey?: string };
+    };
     expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
+    expect(isBrevoIdempotencyKey(email.headers?.idempotencyKey)).toBe(true);
+    expect(email.headers?.idempotencyKey).toBe(
+      await brevoIdempotencyKey("mundpay-delivery", sale.id),
+    );
+    expect(email.headers?.idempotencyKey).not.toBe(`mundpay-delivery-${sale.id}`);
+  });
+  it("sends a UUID idempotency key even when the Mundpay order id is not a UUID", async () => {
+    expect((await deliver({ ...sale, id: "combo-4400" })).status).toBe(200);
+    const email = JSON.parse(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body)) as {
+      headers?: { idempotencyKey?: string };
+    };
+    expect(isBrevoIdempotencyKey(email.headers?.idempotencyKey)).toBe(true);
+    expect(email.headers?.idempotencyKey).toBe(
+      await brevoIdempotencyKey("mundpay-delivery", "combo-4400"),
+    );
+  });
+  it("releases the delivery claim when Brevo rejects the email", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({
+      code: "invalid_parameter", message: "idempotencyKey is not valid",
+    }), { status: 400, headers: { "Content-Type": "application/json" } }));
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.releaseDelivery).toHaveBeenCalledWith(sale.id);
+  });
+  it("keeps the delivery claim when Brevo reports the idempotency key was already used", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({
+      code: "duplicate_parameter", message: "Email for the idempotency key has already been processed",
+    }), { status: 400, headers: { "Content-Type": "application/json" } }));
+    expect((await deliver(sale)).status).toBe(200);
+    expect(state.releaseDelivery).not.toHaveBeenCalled();
   });
   it("uses the saved BM token when the standard UTMify token is absent", async () => {
     vi.stubEnv("UTMIFY_API_TOKEN", "");

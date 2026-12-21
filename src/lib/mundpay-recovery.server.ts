@@ -1,6 +1,6 @@
 import type { MundpaySale } from "./mundpay";
 import { recoveryCheckout, recoveryEmail, recoveryReason } from "./mundpay-recovery";
-import { brevoGatewayConfigured, sendBrevoGatewayEmail } from "./brevo.server";
+import { brevoGatewayConfigured, brevoIdempotencyKey, sendBrevoGatewayEmail } from "./brevo.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 /** Called only after the webhook's shared URL secret has been verified. */
@@ -32,7 +32,10 @@ export async function sendMundpayRecovery(sale: MundpaySale): Promise<void> {
   if (!claimed) throw new Error("Recovery dispatch still pending");
 
   const response = await sendBrevoGatewayEmail(
-    { ...recoveryEmail(sale, reason, checkout), headers: { idempotencyKey: `mundpay-recovery-${sale.orderId}` } },
+    {
+      ...recoveryEmail(sale, reason, checkout),
+      headers: { idempotencyKey: await brevoIdempotencyKey("mundpay-recovery", sale.orderId) },
+    },
     AbortSignal.timeout(10000),
   );
   if (!response.ok) {

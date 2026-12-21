@@ -2,6 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { parseMundpaySale } from "./mundpay";
 import { recoveryCheckout, recoveryReason } from "./mundpay-recovery";
 import { sendMundpayRecovery, closeMundpayRecovery } from "./mundpay-recovery.server";
+import { brevoIdempotencyKey, isBrevoIdempotencyKey } from "./brevo.server";
 
 const db = vi.hoisted(() => ({
   row: { paid: false, sent_at: null as string | null, claim_id: null as string | null },
@@ -88,7 +89,7 @@ describe("Durable recovery sending", () => {
     vi.stubEnv("BREVO_API_KEY", "test-brevo");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 201 })));
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
   it("sends a refused order once and records successful dispatch", async () => {
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();
@@ -97,8 +98,16 @@ describe("Durable recovery sending", () => {
       headers: expect.objectContaining({ "api-key": "test-brevo", accept: "application/json" }),
     }));
     const request = vi.mocked(fetch).mock.calls[0]?.[1];
-    const email = JSON.parse(String(request?.body)) as { sender: { email: string } };
+    const email = JSON.parse(String(request?.body)) as {
+      sender: { email: string };
+      headers?: { idempotencyKey?: string };
+    };
     expect(email.sender.email).toBe("support.fakko.solutions@gmail.com");
+    expect(isBrevoIdempotencyKey(email.headers?.idempotencyKey)).toBe(true);
+    expect(email.headers?.idempotencyKey).toBe(
+      await brevoIdempotencyKey("mundpay-recovery", sale().orderId),
+    );
+    expect(email.headers?.idempotencyKey).not.toBe(`mundpay-recovery-${sale().orderId}`);
     expect(db.row.sent_at).not.toBeNull();
     await sendMundpayRecovery(sale());
     expect(fetch).toHaveBeenCalledOnce();
@@ -118,6 +127,14 @@ describe("Durable recovery sending", () => {
     vi.mocked(fetch).mockResolvedValue(new Response("Unavailable", { status: 503 }));
     await expect(sendMundpayRecovery(sale())).rejects.toThrow("Brevo recovery failed [503]");
     expect(db.row.sent_at).toBeNull();
+  });
+  it("records dispatch when Brevo reports the recovery idempotency key was already used", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({
+      code: "duplicate_parameter", message: "Email for the idempotency key has already been processed",
+    }), { status: 400, headers: { "Content-Type": "application/json" } }));
+    await sendMundpayRecovery(sale());
+    expect(db.row.sent_at).not.toBeNull();
   });
   it("fails closed if the duplicate-suppression database is unavailable", async () => {
     db.fail = true;
