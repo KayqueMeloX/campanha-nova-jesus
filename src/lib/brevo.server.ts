@@ -4,7 +4,7 @@ const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 const BREVO_IDEMPOTENCY_KEY =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export type BrevoIdempotencyScope = "mundpay-delivery" | "mundpay-recovery";
+export type BrevoIdempotencyScope = "mundpay-delivery" | "mundpay-recovery" | "whop-delivery";
 
 /** True when the server has a Brevo v3 API key. No Lovable connector is required. */
 export function brevoGatewayConfigured(): boolean {

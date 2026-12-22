@@ -37,6 +37,7 @@ import { Route as SupportemailRouteImport } from './routes/supportemail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as VipBlessingRouteImport } from './routes/vip-blessing'
+import { Route as DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport } from './routes/[.]well-known/apple-developer-merchantid-domain-association'
 import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
@@ -45,6 +46,8 @@ import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
 import { Route as ApiPublicSendAccessEmailRouteImport } from './routes/api/public/send-access-email'
 import { Route as ApiPublicSupportRouteImport } from './routes/api/public/support'
+import { Route as ApiPublicWhopUpsellRouteImport } from './routes/api/public/whop-upsell'
+import { Route as ApiPublicWhopWebhookRouteImport } from './routes/api/public/whop-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -186,6 +189,12 @@ const VipBlessingRoute = VipBlessingRouteImport.update({
   path: '/vip-blessing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute =
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport.update({
+    id: '/.well-known/apple-developer-merchantid-domain-association',
+    path: '/.well-known/apple-developer-merchantid-domain-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CheckoutTierRoute = CheckoutTierRouteImport.update({
   id: '/checkout_/$tier',
   path: '/checkout/$tier',
@@ -227,6 +236,16 @@ const ApiPublicSupportRoute = ApiPublicSupportRouteImport.update({
   path: '/api/public/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhopUpsellRoute = ApiPublicWhopUpsellRouteImport.update({
+  id: '/api/public/whop-upsell',
+  path: '/api/public/whop-upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWhopWebhookRoute = ApiPublicWhopWebhookRouteImport.update({
+  id: '/api/public/whop-webhook',
+  path: '/api/public/whop-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -257,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/vip-blessing': typeof VipBlessingRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -265,6 +285,8 @@ export interface FileRoutesByFullPath {
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
+  '/api/public/whop-upsell': typeof ApiPublicWhopUpsellRoute
+  '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -295,6 +317,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/vip-blessing': typeof VipBlessingRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -303,6 +326,8 @@ export interface FileRoutesByTo {
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
+  '/api/public/whop-upsell': typeof ApiPublicWhopUpsellRoute
+  '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -334,6 +359,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/vip-blessing': typeof VipBlessingRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/checkout_/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
@@ -342,6 +368,8 @@ export interface FileRoutesById {
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
   '/api/public/send-access-email': typeof ApiPublicSendAccessEmailRoute
   '/api/public/support': typeof ApiPublicSupportRoute
+  '/api/public/whop-upsell': typeof ApiPublicWhopUpsellRoute
+  '/api/public/whop-webhook': typeof ApiPublicWhopWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -374,6 +402,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/vip-blessing'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -382,6 +411,8 @@ export interface FileRouteTypes {
     | '/api/public/mundpay-webhook'
     | '/api/public/send-access-email'
     | '/api/public/support'
+    | '/api/public/whop-upsell'
+    | '/api/public/whop-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -412,6 +443,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/vip-blessing'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -420,6 +452,8 @@ export interface FileRouteTypes {
     | '/api/public/mundpay-webhook'
     | '/api/public/send-access-email'
     | '/api/public/support'
+    | '/api/public/whop-upsell'
+    | '/api/public/whop-webhook'
   id:
     | '__root__'
     | '/'
@@ -450,6 +484,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/vip-blessing'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/checkout_/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
@@ -458,6 +493,8 @@ export interface FileRouteTypes {
     | '/api/public/mundpay-webhook'
     | '/api/public/send-access-email'
     | '/api/public/support'
+    | '/api/public/whop-upsell'
+    | '/api/public/whop-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -489,6 +526,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ThankYouRoute: typeof ThankYouRoute
   VipBlessingRoute: typeof VipBlessingRoute
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute: typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
@@ -497,6 +535,8 @@ export interface RootRouteChildren {
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
   ApiPublicSendAccessEmailRoute: typeof ApiPublicSendAccessEmailRoute
   ApiPublicSupportRoute: typeof ApiPublicSupportRoute
+  ApiPublicWhopUpsellRoute: typeof ApiPublicWhopUpsellRoute
+  ApiPublicWhopWebhookRoute: typeof ApiPublicWhopWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -697,6 +737,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VipBlessingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/apple-developer-merchantid-domain-association': {
+      id: '/.well-known/apple-developer-merchantid-domain-association'
+      path: '/.well-known/apple-developer-merchantid-domain-association'
+      fullPath: '/.well-known/apple-developer-merchantid-domain-association'
+      preLoaderRoute: typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout_/$tier': {
       id: '/checkout_/$tier'
       path: '/checkout/$tier'
@@ -753,6 +800,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whop-upsell': {
+      id: '/api/public/whop-upsell'
+      path: '/api/public/whop-upsell'
+      fullPath: '/api/public/whop-upsell'
+      preLoaderRoute: typeof ApiPublicWhopUpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whop-webhook': {
+      id: '/api/public/whop-webhook'
+      path: '/api/public/whop-webhook'
+      fullPath: '/api/public/whop-webhook'
+      preLoaderRoute: typeof ApiPublicWhopWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -785,6 +846,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ThankYouRoute: ThankYouRoute,
   VipBlessingRoute: VipBlessingRoute,
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute:
+    DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute,
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
@@ -793,6 +856,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,
   ApiPublicSendAccessEmailRoute: ApiPublicSendAccessEmailRoute,
   ApiPublicSupportRoute: ApiPublicSupportRoute,
+  ApiPublicWhopUpsellRoute: ApiPublicWhopUpsellRoute,
+  ApiPublicWhopWebhookRoute: ApiPublicWhopWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

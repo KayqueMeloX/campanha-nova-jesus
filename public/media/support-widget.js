@@ -1,5 +1,5 @@
 ﻿/**
- * Time to Thrive — Live Customer Support Widget
+ * Time to Blessing — Live Customer Support Widget
  * Floats on pages, stores conversations in localStorage, and routes inquiries to support email.
  */
 (function() {

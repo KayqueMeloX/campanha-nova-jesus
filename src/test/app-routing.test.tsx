@@ -17,7 +17,12 @@ describe("App routing", () => {
 
     const matches = router.matchRoutes("/");
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(matches.at(-1)?.routeId).toBe("/");
+  });
+
+  it("keeps the quiz on /quiz", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/quiz").at(-1)?.routeId).toBe("/quiz");
   });
 
   it.each(["/psalm-91-audios", "/family-blessing-audios"])("matches the buyer audio page %s", (path) => {

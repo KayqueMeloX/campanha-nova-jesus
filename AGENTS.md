@@ -33,10 +33,16 @@ use the editor.
 - Keep `public/funnel.html` and `public/index.html` identical whenever changing the static quiz so alternate entry paths share the same experience.
 
 ## Checkout configuration
+- Live checkout is Whop (`ACTIVE_GATEWAY` in `src/lib/whop-links.ts`). Front kits embed the Prism plans on `/checkout/<tier>`; upsells use Whop 1-click when a saved card is known and otherwise the hosted Whop checkout. Mundpay URLs stay in `checkout-links.ts` for an explicit mundpay lookup, and `/api/public/mundpay-webhook` stays registered for in-flight Mundpay orders.
 - Use price-specific `/checkout/<tier>` paths for front kits and share CheckoutHandoff with the legacy `/checkout`; path tiers override stale query selectors so analytics separates kits without changing payment logic.
-- Keep payment destinations in `src/lib/checkout-links.ts` and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
+- Keep payment destinations in `src/lib/checkout-links.ts` (Whop plan URLs from `whop-links.ts`) and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
 - Keep upsell USD values in `UPSELL_VALUES` for both checkout entry points; repurposed payment links must be removed from their former product to prevent wrong-product purchases.
 - Keep the Sanctuary lifetime offer on `/faith-journey` with its existing VSL and timed reveal; its decline continues to `/faith-protection`, preserving the three-step funnel.
+- VIP Blessing collections (`vip147`/`vip197`/`vip297`) stay on their Mundpay checkouts until matching Whop plans exist; do not invent Whop ids for them.
+
+## Whop sales webhook
+- Whop postbacks go to `/api/public/whop-webhook` and are verified with `WHOP_WEBHOOK_SECRET` (Standard Webhooks). Delivery, Meta CAPI, UTMify and Brevo reuse the same product mapping as Mundpay; the Whop payment id is the Meta event id. Duplicate `payment.succeeded` events must not send a second access email.
+- 1-click upsells post to `/api/public/whop-upsell` and charge the saved Whop card; any miss falls back to the hosted Whop checkout for that plan.
 
 ## Mundpay sales webhook
 - Mundpay postbacks: enforce `?token=` only when `MUNDPAY_WEBHOOK_SECRET` is set (Mundpay has no signing field); otherwise rely on strict payload validation. Paid orders are also sent to UTMify from the webhook as a backup to Mundpay's native integration, reusing the Mundpay order id so UTMify merges instead of duplicating.
@@ -80,11 +86,15 @@ use the editor.
 ## Delivery gating
 - Signed downloads and members tokens sit behind `DELIVERY_GATING` (default off, `src/lib/delivery-gating.ts`); gated paths check `gatingSecret()` and otherwise keep public delivery, so no buyer loses access. See `docs/DELIVERY_GATING.md`; keep the private `ebooks` bucket in step with rebuilt guides.
 
+## White Page
+- Keep `/` as the public White Page for My Faith Sanctuary: English, transparent one-time prices for Seed $27, Roots $47, Harvest $77 and Legacy $100, delivered PDFs, members-area access, FAQ, and footer links to `/refund`, `/support`, `/privacy`, `/terms` and `support.fakko.solutions@gmail.com`. Do not put quiz hype, countdown timers or income promises on `/`.
+- Parameterized visits to `/?…` still redirect to `/quiz` with the query string unchanged, so ad traffic keeps the quiz funnel. `/quiz` itself stays the quiz.
+
 ## Funnel look, copy and flow
 - Technical fixes must leave every page's visible text, layout, brand names, titles/meta and step order untouched, because the owner rejected a rebrand and copy rewrite; visible changes need his explicit request.
 
 ## Mundpay 1-click upsells
-- 1-click link ids per front kit live in `src/lib/mundpay-upsell-links.ts`; upsell pages use them only when `?k=<kit>` (or the remembered kit) is known and otherwise keep the `/checkout` links, so a visit without a kit never breaks. The wheel renders outside `UpsellShell` so `?d=1` can open it before the video reveal.
+- 1-click link ids per front kit live in `src/lib/mundpay-upsell-links.ts`; upsell pages use them only when `?k=<kit>` (or the remembered kit) is known and the visit is not a Whop return, so an in-flight Mundpay buyer is not sent to a new checkout. The wheel renders outside `UpsellShell` so `?d=1` can open it before the video reveal.
 
 ## Retired personal legal notice
 - Keep `/imprint` as a permanent redirect to `/support`, with no personal data or public navigation links, to protect privacy while preserving old bookmarks.

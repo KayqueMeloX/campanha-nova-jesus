@@ -176,7 +176,7 @@ export function accessEmails(input: { email: string; name?: string; tier: Access
       `<a href="${pdfDownloadLink}" style="color:#b88812;font-weight:bold;text-decoration:underline;font-size:15px;">📥 Click here to download your complete ${tier.count}-Prayer PDF &rarr;</a>` +
       "</div></div>" +
       '<div style="background:#f9f6ed;padding:18px 24px;text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;">' +
-      '<p style="margin:0 0 4px;"><strong>Time to Thrive</strong> &middot; Support: reply to this email</p>' +
+      '<p style="margin:0 0 4px;"><strong>Time to Blessing</strong> &middot; Support: reply to this email</p>' +
       `<p style="margin:0;">Automated fulfillment message delivered to ${safeEmail} upon payment confirmation.</p>` +
       "</div></div>",
     attachment: [{ url: pdfDownloadLink, name: tier.filename }],
@@ -220,7 +220,7 @@ export function accessEmails(input: { email: string; name?: string; tier: Access
       '<p style="margin:0;font-size:13px;color:#666;">Search and read all your unlocked sacred prayers by category (Health, Wealth, Protection, Family).</p></div>' +
       "</div>" +
       '<div style="background:#f9f6ed;padding:20px 24px;text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;">' +
-      '<p style="margin:0 0 4px;"><strong>Time to Thrive</strong> &middot; Support: reply to this email</p>' +
+      '<p style="margin:0 0 4px;"><strong>Time to Blessing</strong> &middot; Support: reply to this email</p>' +
       `<p style="margin:0;">Delivered securely to ${safeEmail} upon confirmation.</p>` +
       "</div></div>",
   };

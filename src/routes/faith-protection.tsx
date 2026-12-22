@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_LINKS } from "@/lib/checkout-links";
+import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
+import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/funnel/faith_protection_message.mp4";
 import vslCover from "@/assets/funnel/faith_protection_cover.jpg";
@@ -29,9 +31,13 @@ export const Route = createFileRoute("/faith-protection")({
 function FaithProtection() {
   const [search, setSearch] = useState("");
   const [kit, setKit] = useState<FunnelKit | null>(null);
+  const [whop, setWhop] = useState(false);
   useEffect(() => {
-    setSearch(window.location.search);
-    setKit(funnelKit(window.location.search));
+    const next = window.location.search;
+    const useWhop = prefersWhopUpsell(next);
+    setSearch(next);
+    setWhop(useWhop);
+    setKit(useWhop ? null : funnelKit(next));
   }, []);
   return (
     <UpsellShell eyebrow="One final message for you" title={<>Watch this before you <span className="text-primary">enter your Sanctuary.</span></>}
@@ -41,11 +47,11 @@ function FaithProtection() {
     >
       <OfferCard
         price="$47"
-        buyHref={kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
-        onBuyClick={kit ? (e) => followUpsellLink(e, "protection") : undefined}
-        declineHref={kit ? oneClickUrl(kit, "u3", true) : undefined}
+        buyHref={whop ? whopCheckoutUrl("protection") || upsellCheckoutUrl("protection", search) : kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
+        onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "protection")}
+        declineHref={whop || !kit ? undefined : oneClickUrl(kit, "u3", true)}
         buyLabel="Yes — add the 7 Holy Seals for $47"
-        oneClick={!MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
+        oneClick={whop ? <WhopBuyButton step="protection" label="Yes — add the 7 Holy Seals for $47" /> : !MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
         declineLabel="No thanks, take me to my Sanctuary"
         onDecline={() => { window.location.href = memberAppUrl(); }}
       >

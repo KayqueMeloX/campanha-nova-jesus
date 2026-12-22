@@ -5,9 +5,9 @@ export const Route = createFileRoute("/quiz")({
   component: QuizPage,
   head: () => ({
     meta: [
-      { title: "Faith Quiz — Time to Thrive" },
+      { title: "Faith Quiz — Time to Blessing" },
       { name: "description", content: "Begin your guided faith journey with Archangel Michael and discover your personalized inspirational manifestation script." },
-      { property: "og:title", content: "Faith Quiz — Time to Thrive" },
+      { property: "og:title", content: "Faith Quiz — Time to Blessing" },
       { property: "og:description", content: "Begin your guided faith journey with Archangel Michael and discover your personalized inspirational manifestation script." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -78,7 +78,7 @@ function QuizPage() {
         ref={iframeRef}
         key="main-funnel-frame"
         src={initialSrc}
-        title="Time to Thrive"
+        title="Time to Blessing"
         className="h-full w-full border-none"
         allow="autoplay; fullscreen"
         style={{
