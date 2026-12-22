@@ -1,3 +1,4 @@
+import { rememberCheckoutOrigin } from "@/lib/checkout-back";
 import { checkoutPath } from "@/lib/checkout-path";
 import type { StoreBook } from "./catalog";
 
@@ -23,7 +24,7 @@ export function BookCard({ book }: BookCardProps) {
         </ul>
         <div className="mt-auto flex items-center justify-between pt-3">
           <span className="text-2xl font-bold">${book.price}<span className="ml-1 text-xs font-normal text-[#6f5b3e]">USD · one-time</span></span>
-          <a href={checkoutPath(book.plan)} className="rounded-lg bg-[#a67c42] px-4 py-2 text-sm font-semibold text-[#fff9eb] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#a67c42]">Buy now</a>
+          <a href={checkoutPath(book.plan)} onClick={() => rememberCheckoutOrigin(window.location.href)} className="rounded-lg bg-[#a67c42] px-4 py-2 text-sm font-semibold text-[#fff9eb] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#a67c42]">Buy now</a>
         </div>
       </div>
     </article>

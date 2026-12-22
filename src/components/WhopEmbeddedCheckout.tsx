@@ -1,11 +1,11 @@
-import { assignLocation } from "@/lib/browser-nav";
+import { assignLocation, replaceLocation } from "@/lib/browser-nav";
+import { checkoutReturnHref, installCheckoutBackGuard } from "@/lib/checkout-back";
 import { checkoutLink } from "@/lib/checkout-links";
 import { trackInitiateCheckout } from "@/lib/initiate-checkout";
 import {
   embeddedPlanCopy,
   faithActivationReturnUrl,
   isCheckoutRetry,
-  offerBackHref,
   whopCheckoutAttribution,
   whopEmbedPlanId,
   withStoredTracking,
@@ -85,7 +85,8 @@ export function WhopEmbeddedCheckout({
     const tracking = withStoredTracking(window.location.search);
     const email = (tracking.get("email") ?? "").trim().toLowerCase();
     const attribution = whopCheckoutAttribution(tracking);
-    setBackHref(offerBackHref(tracking.toString()));
+    const returnHref = checkoutReturnHref(tracking.toString());
+    setBackHref(returnHref);
     setRetry(isCheckoutRetry(tracking.toString()));
     setSession({
       returnUrl: faithActivationReturnUrl(window.location.origin, tracking.toString(), tier),
@@ -93,6 +94,7 @@ export function WhopEmbeddedCheckout({
       ...(email.includes("@") && email.length <= 254 ? { buyerEmail: email } : {}),
     });
     trackInitiateCheckout(tier);
+    return installCheckoutBackGuard(returnHref);
   }, [tier]);
 
   useEffect(() => {
@@ -134,6 +136,10 @@ export function WhopEmbeddedCheckout({
     <div className="relative min-h-screen bg-[#0b1224] bg-[radial-gradient(ellipse_at_top,rgba(212,175,95,0.14),transparent_58%)] text-[#f6f0e4]">
       <a
         href={backHref}
+        onClick={(event) => {
+          event.preventDefault();
+          replaceLocation(backHref);
+        }}
         className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#12192c]/90 px-3 py-1.5 font-[Manrope,sans-serif] text-sm text-[#e7edf7] shadow-sm backdrop-blur-sm hover:bg-[#1a2438] sm:left-5 sm:top-5"
       >
         <span aria-hidden="true">←</span> Back

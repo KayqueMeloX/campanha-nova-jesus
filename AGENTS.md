@@ -63,6 +63,7 @@ use the editor.
 
 ## Back navigation recovery
 - Do not intercept browser Back or checkout returns on the offer; retain /payment-help and its attributed checkout links for explicit recovery visits.
+- Embedded Whop checkout keeps a history guard on `/checkout` so browser Back returns to the pricing page that opened it (`/offer`, `/`, or `/payment-help`) with quiz state and UTMs intact. The offer page itself still must not trap Back.
 
 ## Offer kits
 - Offer-page card headings come from `title` in `OFFER_KITS`; `name` and `mundpayName` stay untouched, because delivery and the webhook identify kits by them.

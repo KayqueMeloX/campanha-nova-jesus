@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Gift, HeartHandshake, LockKeyhole, ShieldCheck, Smartphone } from "lucide-react";
 import { claimRecovery, recoveryCheckoutUrl } from "@/lib/back-redirect";
+import { rememberCheckoutOrigin } from "@/lib/checkout-back";
 import { KIT_BONUSES, kitFor } from "@/lib/offer-kits";
 
 export const Route = createFileRoute("/payment-help")({
@@ -64,7 +65,7 @@ function PaymentHelp() {
               <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5"><Gift aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><span><b>+ {KIT_BONUSES.length} free bonus guides</b></span></li>
               <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5"><Smartphone aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><span><b>+ Members app</b> with guided prayer audios</span></li>
             </ul>
-            <a href={checkout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-center text-xl font-bold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--primary)] transition-transform hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0.5">
+            <a href={checkout} onClick={() => rememberCheckoutOrigin(window.location.href)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-center text-xl font-bold text-primary-foreground no-underline shadow-[0_10px_30px_-10px_var(--primary)] transition-transform hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0.5">
               Choose the <span translate="no" className="notranslate">$47</span> prayer plan <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />
             </a>
             <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground">
