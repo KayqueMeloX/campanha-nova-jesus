@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookCard } from "@/components/store/BookCard";
 import { STORE_BOOKS } from "@/components/store/catalog";
+import { gatewayCopy } from "@/lib/checkout-links";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "My Faith Sanctuary — Christian Devotional E-books";
-const DESC = "Christian devotional e-books and prayer guides in PDF. Instant digital delivery by email, 30-day refund guarantee and friendly support.";
+const DESC =
+  "Digital Christian prayer books and devotional PDF collections. One-time prices, instant download, members area access, and a 30-day refund policy.";
+const SUPPORT_EMAIL = "support.fakko.solutions@gmail.com";
+const WHITE_PAGE_FONTS =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap";
 
 export const Route = createFileRoute("/")({
-  component: Storefront,
+  component: WhitePage,
   head: () => ({
     meta: [
       { title: TITLE },
@@ -18,76 +23,156 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: `${SITE_URL}/` },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
+    links: [
+      { rel: "canonical", href: `${SITE_URL}/` },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: WHITE_PAGE_FONTS },
+    ],
   }),
 });
 
 const STEPS = [
-  { t: "1. Choose your e-book", d: "Pick a title and pay securely. Every price is a one-time payment in USD — no subscription." },
-  { t: "2. Instant download", d: "Right after payment you get a download page with your PDF. No account or password needed." },
-  { t: "3. Copy by email", d: "A permanent download link is also emailed to you within minutes, so you can read on any device." },
+  {
+    title: "1. Choose a collection",
+    text: "Pick Seed, Roots, Harvest or Legacy. Every price is a one-time payment in USD. There is no subscription.",
+  },
+  {
+    title: "2. Pay on the secure checkout",
+    text: "Checkout opens on this site and is processed by Whop. You can review the collection and price before paying.",
+  },
+  {
+    title: "3. Download and open the members area",
+    text: "After payment, the PDF files and members-area link are sent to the email used at checkout. No shipping is involved.",
+  },
 ];
 
-function Storefront() {
+const FAQ = [
+  {
+    q: "What do I receive after I pay?",
+    a: "You receive the PDF prayer guide for the collection you chose, the extra PDF guides listed on that collection, three free bonus PDFs, and access to the members area. Larger collections also include the daily prayer audios.",
+  },
+  {
+    q: "Are these physical books?",
+    a: "No. Every product on this page is a digital download. Nothing is printed or shipped.",
+  },
+  {
+    q: "Is the price a subscription?",
+    a: "No. Seed is $27, Roots is $47, Harvest is $77 and Legacy is $100. Each price is charged once.",
+  },
+  {
+    q: "How do I get the files?",
+    a: "Use the email address entered at checkout. The download links and members-area access are sent there after payment is confirmed.",
+  },
+  {
+    q: "Can I request a refund?",
+    a: "Yes. If a collection is not right for you, request a refund within 30 days of purchase. See the refund policy for the steps.",
+  },
+  {
+    q: "Who processes the payment?",
+    a: "Payments are processed securely by Whop. My Faith Sanctuary does not store full card numbers on this website.",
+  },
+];
+
+function WhitePage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border">
+    <div className="min-h-screen bg-[#f7f1e6] font-[Manrope,sans-serif] text-[#2b2416]">
+      <header className="border-b border-[#e4d7bf] bg-[#fffaf1]">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4" aria-label="Main">
-          <a href="/" className="flex items-center gap-2 font-serif text-lg font-semibold"><img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8 rounded" />My Faith Sanctuary</a>
-          <div className="flex gap-5 text-sm text-muted-foreground">
-            <a href="#catalog" className="hover:text-foreground">Catalog</a>
-            <a href="/support" className="hover:text-foreground">Support</a>
-            <a href="/faith-app" className="hover:text-foreground">Members Area</a>
+          <a href="/" className="flex items-center gap-2 font-['Cormorant_Garamond',serif] text-xl font-semibold">
+            <img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8 rounded" />
+            My Faith Sanctuary
+          </a>
+          <div className="flex flex-wrap gap-5 text-sm text-[#6f5b3e]">
+            <a href="#catalog" className="hover:text-[#2b2416]">Collections</a>
+            <a href="#faq" className="hover:text-[#2b2416]">FAQ</a>
+            <a href="/support" className="hover:text-[#2b2416]">Support</a>
+            <a href="/faith-app" className="hover:text-[#2b2416]">Members Area</a>
           </div>
         </nav>
       </header>
 
       <main>
-        <section className="mx-auto max-w-3xl px-5 py-16 text-center md:py-24">
-          <p className="mb-3 text-sm uppercase tracking-widest text-muted-foreground">Christian devotional publishing</p>
-          <h1 className="font-serif text-4xl font-semibold leading-tight md:text-5xl">Prayer guides and devotional e-books, delivered instantly</h1>
-          <p className="mt-5 text-lg text-muted-foreground">Carefully written PDF guides with daily prayers, Psalms and Bible reflections. Download right after purchase and keep them forever.</p>
-          <a href="#catalog" className="mt-8 inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90">Browse the catalog</a>
+        <section className="mx-auto max-w-3xl px-5 py-16 text-center md:py-20">
+          <p className="mb-3 text-sm uppercase tracking-[0.22em] text-[#8a6840]">Christian devotional library</p>
+          <h1 className="font-['Cormorant_Garamond',serif] text-4xl font-semibold leading-tight md:text-5xl">
+            Prayer books and devotional e-books, delivered as instant PDF downloads
+          </h1>
+          <p className="mt-5 text-lg leading-relaxed text-[#5c4c34]">
+            My Faith Sanctuary publishes digital prayer collections for personal devotion. Each collection lists the files included, the one-time price, and how delivery works.
+          </p>
+          <a href="#catalog" className="mt-8 inline-block rounded-lg bg-[#a67c42] px-6 py-3 font-semibold text-[#fff9eb] hover:opacity-90">
+            View the collections
+          </a>
         </section>
 
         <section id="catalog" className="mx-auto max-w-6xl px-5 pb-16" aria-labelledby="catalog-title">
-          <h2 id="catalog-title" className="mb-8 font-serif text-3xl font-semibold">Catalog</h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {STORE_BOOKS.map((b) => <BookCard key={b.id} book={b} />)}
+          <h2 id="catalog-title" className="mb-3 font-['Cormorant_Garamond',serif] text-3xl font-semibold">Collections and prices</h2>
+          <p className="mb-8 max-w-3xl text-sm leading-relaxed text-[#5c4c34]">
+            Seed of Faith is $27, Roots of Faith is $47, Harvest of Faith is $77 and Legacy of Faith is $100. Each collection is a one-time digital purchase.
+          </p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {STORE_BOOKS.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
           </div>
         </section>
 
-        <section className="border-y border-border bg-muted/40">
+        <section className="border-y border-[#e4d7bf] bg-[#fffaf1]">
           <div className="mx-auto max-w-6xl px-5 py-16">
-            <h2 className="mb-8 font-serif text-3xl font-semibold">How digital delivery works</h2>
+            <h2 className="mb-8 font-['Cormorant_Garamond',serif] text-3xl font-semibold">How digital delivery works</h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {STEPS.map((s) => (
-                <div key={s.t} className="rounded-xl border border-border bg-card p-6"><h3 className="mb-2 font-semibold">{s.t}</h3><p className="text-sm text-muted-foreground">{s.d}</p></div>
+              {STEPS.map((step) => (
+                <div key={step.title} className="rounded-2xl border border-[#e4d7bf] bg-[#f7f1e6] p-6">
+                  <h3 className="mb-2 font-semibold">{step.title}</h3>
+                  <p className="text-sm leading-relaxed text-[#5c4c34]">{step.text}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
         <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 py-16 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="mb-2 font-serif text-2xl font-semibold">30-day refund guarantee</h2>
-            <p className="text-sm text-muted-foreground">If an e-book is not right for you, request a full refund within 30 days of purchase. No questions asked. See our <a href="/refund" className="underline">refund policy</a>.</p>
+          <div className="rounded-2xl border border-[#e4d7bf] bg-[#fffaf1] p-6">
+            <h2 className="mb-2 font-['Cormorant_Garamond',serif] text-2xl font-semibold">30-day refund policy</h2>
+            <p className="text-sm leading-relaxed text-[#5c4c34]">
+              If a collection is not right for you, request a refund within 30 days of purchase. Read the{" "}
+              <a href="/refund" className="underline">refund policy</a> for the details.
+            </p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="mb-2 font-serif text-2xl font-semibold">Customer support</h2>
-            <p className="text-sm text-muted-foreground">Questions about an order or download? Write to us through the <a href="/support" className="underline">support page</a> and we reply by email within 24 hours.</p>
+          <div className="rounded-2xl border border-[#e4d7bf] bg-[#fffaf1] p-6">
+            <h2 className="mb-2 font-['Cormorant_Garamond',serif] text-2xl font-semibold">Customer support</h2>
+            <p className="text-sm leading-relaxed text-[#5c4c34]">
+              Questions about an order or download? Use the <a href="/support" className="underline">support page</a> or email{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">{SUPPORT_EMAIL}</a>. We reply within 24 hours.
+            </p>
+          </div>
+        </section>
+
+        <section id="faq" className="mx-auto max-w-3xl px-5 pb-16" aria-labelledby="faq-title">
+          <h2 id="faq-title" className="mb-6 font-['Cormorant_Garamond',serif] text-3xl font-semibold">Frequently asked questions</h2>
+          <div className="space-y-3">
+            {FAQ.map((item) => (
+              <details key={item.q} className="rounded-2xl border border-[#e4d7bf] bg-[#fffaf1] p-5">
+                <summary className="cursor-pointer font-semibold">{item.q}</summary>
+                <p className="mt-3 text-sm leading-relaxed text-[#5c4c34]">{item.a}</p>
+              </details>
+            ))}
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>© 2026 My Faith Sanctuary. Digital products only — nothing is shipped.</p>
+      <footer className="border-t border-[#e4d7bf] bg-[#fffaf1]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#6f5b3e]">
+          <p>© 2026 My Faith Sanctuary. Digital products only — nothing is shipped. {gatewayCopy().payments}</p>
+          <p>
+            Support: <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">{SUPPORT_EMAIL}</a>
+          </p>
           <nav className="flex flex-wrap gap-4" aria-label="Legal">
-            <a href="/terms" className="hover:text-foreground">Terms</a>
-            <a href="/privacy" className="hover:text-foreground">Privacy</a>
-            <a href="/refund" className="hover:text-foreground">Refunds</a>
-            <a href="/support" className="hover:text-foreground">Support</a>
+            <a href="/refund" className="hover:text-[#2b2416]">Refund Policy</a>
+            <a href="/support" className="hover:text-[#2b2416]">Support</a>
+            <a href="/privacy" className="hover:text-[#2b2416]">Privacy Policy</a>
+            <a href="/terms" className="hover:text-[#2b2416]">Terms of Service</a>
           </nav>
         </div>
       </footer>

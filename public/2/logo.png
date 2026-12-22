@@ -11,7 +11,7 @@ fbq('track', 'PageView');
 <!-- End Meta Pixel Code -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TIME TO THRIVE</title>
+<title>TIME TO BLESSING</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { min-height:100%; }
@@ -376,7 +376,7 @@ fbq('track', 'PageView');
 <!-- ============ ENTRANCE ============ -->
 <div class="screen active" id="entrance">
   <div class="wrap">
-    <img src="logo.png" alt="Time To Thrive" class="logo" id="logoImg">
+    <img src="logo.png" alt="Time To Blessing" class="logo" id="logoImg">
     <div class="lead">
       God does not bring you here by accident.<br><br>
       Today, the prosperity prepared in your name is released.<br><br>
@@ -390,7 +390,7 @@ fbq('track', 'PageView');
 <!-- ============ AFFIRMATION ============ -->
 <div class="screen" id="affirmation">
   <div class="wrap">
-    <img src="logo.png" alt="Time To Thrive" class="logo" style="width:160px;">
+    <img src="logo.png" alt="Time To Blessing" class="logo" style="width:160px;">
     <div class="glowbox">
       <div class="small" id="affName"></div>
       <div class="note">Repeat this phrase out loud:</div>
@@ -405,7 +405,7 @@ fbq('track', 'PageView');
 <div class="screen" id="questionScreen">
   <div class="wrap">
     <div class="qhead">
-      <img src="logo.png" alt="Time To Thrive" class="logo-sm">
+      <img src="logo.png" alt="Time To Blessing" class="logo-sm">
       <div class="hello" id="hello"></div>
       <div class="bal-label">Account Balance</div>
       <div class="bal-value" id="balValue">$0.00</div>

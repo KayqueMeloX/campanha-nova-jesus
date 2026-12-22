@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { checkoutLink } from "./checkout-links";
 import { parseMundpaySale } from "./mundpay";
 import { recoveryCheckout, recoveryReason } from "./mundpay-recovery";
 import { sendMundpayRecovery, closeMundpayRecovery } from "./mundpay-recovery.server";
@@ -47,20 +48,22 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
     expect(recoveryReason(status)).toBeNull();
   });
   it.each([
-    [2700, "60 Sacred Prayers", "01a20f28-5c62-7096-b0dc-ad271dfb3b93"],
-    [4700, "120 Sacred Prayers", "01a213d2-be00-736c-aab1-b861e17e4ea9"],
-    [7700, "180 Sacred Prayers", "01a213da-ea60-7399-a43b-6999815c8937"],
-    [10000, "240 Sacred Prayers", "01a213df-e59f-71ec-b914-859eeb17cb34"],
-    [9700, "Faith Activation", "01a213ef-53cf-717b-9f77-c552791d6456"],
-    [4700, "Faith Activation Special Access", "01a213fa-643b-73f7-a5f4-63c80913b32f"],
-    [3700, "Sanctuary VIP Lifetime Pass", "01a21917-8712-73dc-af0f-ed41e90f0dda"],
-    [4700, "7 Holy Seals", "01a26a66-df6d-729c-8292-c65950962e9d"],
-  ])("recovers %s cents for %s to its own checkout", (price, name, id) => {
+    [2700, "60 Sacred Prayers", "27"],
+    [4700, "120 Sacred Prayers", "47"],
+    [7700, "180 Sacred Prayers", "77"],
+    [10000, "240 Sacred Prayers", "100"],
+    [9700, "Faith Activation", "activation"],
+    [4700, "Faith Activation Special Access", "activationDiscount"],
+    [3700, "Sanctuary VIP Lifetime Pass", "journey"],
+    [4700, "7 Holy Seals", "protection"],
+  ])("recovers %s cents for %s to its own Whop checkout", (price, name, key) => {
     const checkout = recoveryCheckout(sale(Number(price), String(name)));
     expect(checkout).not.toBeNull();
     if (!checkout) throw new Error("Missing checkout");
     const url = new URL(checkout);
-    expect(url.pathname).toBe(`/${id}`);
+    const expected = new URL(checkoutLink(String(key)));
+    expect(url.hostname).toBe("whop.com");
+    expect(url.origin + url.pathname).toBe(expected.origin + expected.pathname);
     expect(url.searchParams.get("utm_content")).toBe("Ad|222");
     expect(url.searchParams.get("utm_campaign")).toBe("Campaign|111");
     expect(url.searchParams.get("fbclid")).toBe("click-123");
@@ -71,14 +74,16 @@ describe("Mundpay recovery eligibility and checkout attribution", () => {
     const order = sale(2700, "60 Sacred Prayers");
     order.amount = 74;
     order.offers.push({ price: 4700, name: "7 Holy Seals", type: "offer_bump" });
-    expect(recoveryCheckout(order)).toContain("/01a20f28-5c62-7096-b0dc-ad271dfb3b93?");
+    expect(recoveryCheckout(order)).toContain("plan_DEt9VeGJo2lnE");
+    expect(recoveryCheckout(order)).not.toContain("plan_1RohMsPcKugxg");
   });
   it("skips unknown products and non-USD purchases", () => {
     expect(recoveryCheckout(sale(8800, "Unknown product"))).toBeNull();
     expect(recoveryCheckout({ ...sale(), currency: "BRL" })).toBeNull();
   });
   it("does not recover Holy Seals to the checkout now selling Sanctuary", () => {
-    expect(recoveryCheckout(sale(4700, "7 Holy Seals"))).not.toContain("01a21917-8712-73dc-af0f-ed41e90f0dda");
+    expect(recoveryCheckout(sale(4700, "7 Holy Seals"))).toContain("plan_1RohMsPcKugxg");
+    expect(recoveryCheckout(sale(4700, "7 Holy Seals"))).not.toContain("plan_PGicyV2nWFksm");
   });
 });
 

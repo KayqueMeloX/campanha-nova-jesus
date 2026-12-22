@@ -11,7 +11,7 @@
 </style>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Secure Checkout — Time to Thrive</title>
+  <title>Secure Checkout — Time to Blessing</title>
   <!-- Completely strips Referer so Stripe and payment processors never see the sales page/VSL URL -->
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
@@ -147,28 +147,48 @@
   <footer>
     
     <p style="margin-top: 6px;">Digital Educational Guide & Membership Access. Immediate email delivery.</p>
+    <p style="margin-top: 6px;">Payments are processed securely by Whop.</p>
   </footer>
 
   <script>
     (function () {
       var STRIPE_LINKS = {
-        "27":  "/support",
-        "47":  "/support",
-        "77":  "/support",
-        "100": "/support"
+        "27": "https://whop.com/checkout/plan_DEt9VeGJo2lnE",
+        "47": "https://whop.com/checkout/plan_QSznw7Pz2QRAa",
+        "77": "https://whop.com/checkout/plan_MjjpxpUVJ6h2b",
+        "100": "https://whop.com/checkout/plan_FUMCE8scKDHCb",
+        "activation": "https://whop.com/checkout/plan_l68t61pIAioFQ",
+        "activationDiscount": "https://whop.com/checkout/plan_SwL8e0ihJkiOf",
+        "journey": "https://whop.com/checkout/plan_PGicyV2nWFksm",
+        "protection": "https://whop.com/checkout/plan_1RohMsPcKugxg"
       };
 
       var search = window.location.search || "";
       var params = new URLSearchParams(search);
-      var seed = params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
+      var seed = params.get("plan") || params.get("seed") || params.get("id") || params.get("tier") || params.get("amt") || "27";
       seed = String(seed).trim();
+      var KIT_ALIAS = { seed: "27", roots: "47", harvest: "77", legacy: "100" };
+      if (KIT_ALIAS[seed]) seed = KIT_ALIAS[seed];
+      var embeddedPath = window.location.pathname.replace(/\/+$/, "");
+      if (!/^\/checkout\/(27|47|77|100)$/.test(embeddedPath) && (seed === "27" || seed === "47" || seed === "77" || seed === "100")) {
+        var stay = new URLSearchParams();
+        params.forEach(function (val, key) {
+          if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") stay.append(key, val);
+        });
+        var embeddedUrl = "/checkout/" + seed + (stay.toString() ? "?" + stay.toString() : "");
+        try {
+          if (window.top && window.top !== window) { window.top.location.replace(embeddedUrl); return; }
+        } catch (e) {}
+        window.location.replace(embeddedUrl);
+        return;
+      }
 
-      var baseStripe = STRIPE_LINKS[seed] || STRIPE_LINKS["27"];
+      var baseStripe = STRIPE_LINKS[seed] || "/support";
 
       // Preserve all tracking parameters (UTMs, sck, src, etc.)
       var forwardParams = new URLSearchParams();
       params.forEach(function (val, key) {
-        if (key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
+        if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
           forwardParams.append(key, val);
         }
       });

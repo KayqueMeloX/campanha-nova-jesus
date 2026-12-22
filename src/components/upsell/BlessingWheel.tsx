@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 
 const SLICES = ["50% OFF", "10% OFF", "Try again", "20% OFF", "Free prayer", "30% OFF"] as const;
 const DEG = 360 / SLICES.length;
@@ -11,10 +11,12 @@ export interface BlessingWheelProps {
   onBuyClick?: ((e: MouseEvent<HTMLAnchorElement>) => void) | undefined;
   /** When set, the decline is a link to this URL instead of a button. */
   declineHref?: string | undefined;
+  /** Replaces the buy link. Used by the Whop 1-click button. */
+  buyButton?: ReactNode;
 }
 
 /** Downsell modal: one spin always lands on 50% OFF and unlocks the $47 plan. */
-export function BlessingWheel({ open, buyHref, onDecline, onBuyClick, declineHref }: BlessingWheelProps) {
+export function BlessingWheel({ open, buyHref, onDecline, onBuyClick, declineHref, buyButton }: BlessingWheelProps) {
   const [rot, setRot] = useState(0);
   const [state, setState] = useState<"idle" | "spinning" | "won">("idle");
   if (!open) return null;
@@ -38,7 +40,7 @@ export function BlessingWheel({ open, buyHref, onDecline, onBuyClick, declineHre
         </p>
         {state === "won" ? (
           <div className="space-y-4">
-            <a key={buyHref} href={buyHref} onClick={onBuyClick} className="block w-full rounded-xl bg-primary px-5 py-4 font-bold text-primary-foreground">Claim my plan for $47</a>
+            {buyButton ?? <a key={buyHref} href={buyHref} onClick={onBuyClick} className="block w-full rounded-xl bg-primary px-5 py-4 font-bold text-primary-foreground">Claim my plan for $47</a>}
             {declineHref ? (
               <a key={declineHref} href={declineHref} className="text-xs text-muted-foreground underline underline-offset-4">
                 No thanks, I'll give up my 50% discount

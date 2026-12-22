@@ -15,7 +15,7 @@
   var LEGACY_KEY = "fs_purchase_fired";
   var LEGACY_PREFIX = "faith_purchase_sent_";
   /** URL params that may carry the Mundpay order id; first match wins. */
-  var ORDER_KEYS = ["order_id", "orderId", "transaction_id", "sale_id", "session_id", "tx", "id"];
+  var ORDER_KEYS = ["order_id", "orderId", "transaction_id", "sale_id", "session_id", "tx", "id", "payment_id", "receipt_id"];
   var UPSELL_VALUES = { activation: 97, activationDiscount: 47, journey: 37, protection: 47, vip147: 147, vip197: 197, vip297: 297 };
   /** Pages a front buyer can land on first. */
   var FRONT_PAGES = ["thank-you", "obrigado", "order-complete", "faith-activation", "faith-app", "app", "membros", "entregavel"];
@@ -93,6 +93,9 @@
     var p = new URLSearchParams(input.search || "");
     // Links we send in delivery emails and on confirmation pages are visits, not purchases.
     if (p.get("delivery") === "1") return null;
+    // Whop appends status after an off-site step. A decline or cancel is not a sale.
+    var outcome = String(p.get("status") || "").trim().toLowerCase();
+    if (outcome === "failed" || outcome === "canceled") return null;
 
     var orderId = "";
     for (var i = 0; i < ORDER_KEYS.length && !orderId; i++) orderId = String(p.get(ORDER_KEYS[i]) || "").trim().slice(0, 100);
