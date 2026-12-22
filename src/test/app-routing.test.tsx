@@ -20,9 +20,19 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).toBe("/");
   });
 
+  it.each(["/?utm_source=whop&ref=123", "/?fbclid=click-123", "/?unknown=value"])(
+    "keeps parameterized root visits on the White Page: %s",
+    (path) => {
+      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+      const pathname = new URL(path, "https://example.test").pathname;
+      expect(router.matchRoutes(pathname).at(-1)?.routeId).toBe("/");
+    },
+  );
+
   it("keeps the quiz on /quiz", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/quiz").at(-1)?.routeId).toBe("/quiz");
+    expect(router.matchRoutes(new URL("/quiz?utm_source=whop", "https://example.test").pathname).at(-1)?.routeId).toBe("/quiz");
   });
 
   it.each(["/psalm-91-audios", "/family-blessing-audios"])("matches the buyer audio page %s", (path) => {

@@ -41,4 +41,11 @@ describe("White Page copy", () => {
     expect(source).not.toMatch(/countdown|limited time|only \d+ left/i);
     expect(source).not.toMatch(/miracle|get rich|income|make money|prosperity gospel/i);
   });
+
+  it("keeps the public White Page title and legal footer", () => {
+    expect(source).toContain("My Faith Sanctuary — Christian Devotional E-books");
+    expect(source).toContain("Refund Policy");
+    expect(source).toContain("Privacy Policy");
+    expect(source).toContain("Terms of Service");
+  });
 });

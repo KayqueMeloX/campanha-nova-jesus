@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ROOT_ENTRY_SCRIPT } from "../lib/root-entry";
 
 const META_PIXEL_ID = "29015918781408333";
 
@@ -102,7 +101,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: ROOT_ENTRY_SCRIPT }} />
         <HeadContent />
 
         {/* Lovable badge hidden */}
@@ -131,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
             `,
           }}
         />
-        {/* itemProp prevents React from hoisting this async script ahead of the entry guard. */}
+        {/* itemProp keeps this async script from being hoisted ahead of the other head tags. */}
         <script
           src="https://cdn.utmify.com.br/scripts/utms/latest.js"
           itemProp="utmify"
