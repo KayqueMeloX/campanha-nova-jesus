@@ -1,12 +1,13 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { assignLocation } from "@/lib/browser-nav";
+import { assignLocation, replaceLocation } from "@/lib/browser-nav";
+import { CHECKOUT_ORIGIN_KEY } from "@/lib/checkout-back";
 import { CheckoutHandoff } from "@/components/CheckoutHandoff";
 import { WhopEmbeddedCheckout } from "@/components/WhopEmbeddedCheckout";
 import { OfferPage } from "@/routes/offer";
 
-vi.mock("@/lib/browser-nav", () => ({ assignLocation: vi.fn() }));
+vi.mock("@/lib/browser-nav", () => ({ assignLocation: vi.fn(), replaceLocation: vi.fn() }));
 
 vi.mock("@whop/elements", () => ({
   loadWhop: () =>
@@ -132,6 +133,11 @@ describe("branded embedded checkout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save method" }));
     expect(vi.mocked(assignLocation)).not.toHaveBeenCalled();
 
+    fireEvent.click(screen.getByRole("link", { name: "Back" }));
+    expect(vi.mocked(replaceLocation)).toHaveBeenCalledWith(
+      "/offer?utm_source=meta&utm_campaign=faith&fbclid=click",
+    );
+
     fireEvent.click(screen.getByRole("button", { name: "Finish payment" }));
     const assigned = vi.mocked(assignLocation).mock.calls[0]?.[0];
     const done = new URL(String(assigned));
@@ -205,5 +211,30 @@ describe("offer checkout routes", () => {
       });
       expect(link).toHaveAttribute("href", `/checkout/${tier}?utm_source=meta&fbclid=click`);
     }
+  });
+
+  it("remembers the offer URL so Back from checkout can restore it", () => {
+    window.history.pushState({}, "", "/offer?utm_source=meta&fbclid=click");
+    render(<OfferPage />);
+    fireEvent.click(screen.getByRole("link", { name: /Choose this Seed – \$47 USD/ }));
+    expect(window.sessionStorage.getItem(CHECKOUT_ORIGIN_KEY)).toBe(
+      "/offer?utm_source=meta&fbclid=click",
+    );
+  });
+});
+
+describe("checkout browser Back", () => {
+  it("returns to the saved offer step when the visitor presses Back", async () => {
+    window.sessionStorage.setItem(CHECKOUT_ORIGIN_KEY, "/offer?utm_source=meta&fbclid=click");
+    window.sessionStorage.setItem("planfaith_offer", JSON.stringify({ fromQuiz: true, name: "Ana" }));
+    stubCheckoutWindow("/checkout/47?utm_source=meta&fbclid=click");
+    render(<WhopEmbeddedCheckout tier="47" />);
+    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+      "href",
+      "/offer?utm_source=meta&fbclid=click",
+    );
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(vi.mocked(replaceLocation)).toHaveBeenCalledWith("/offer?utm_source=meta&fbclid=click");
+    expect(window.sessionStorage.getItem("planfaith_offer")).toContain("Ana");
   });
 });

@@ -1,4 +1,5 @@
 import { checkoutPath } from "@/lib/checkout-path";
+import { rememberCheckoutOrigin } from "@/lib/checkout-back";
 import { MUNDPAY_LINKS, checkoutLink, gatewayCopy } from "@/lib/checkout-links";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -112,6 +113,7 @@ export function OfferPage() {
     try {
       localStorage.setItem("faith_selected_seed", amt);
     } catch (err) {}
+    rememberCheckoutOrigin(window.location.href);
 
     // InitiateCheckout (Pixel + UTMify) fires once, on /checkout, to avoid double counting.
 
