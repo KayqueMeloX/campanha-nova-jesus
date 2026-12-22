@@ -89,7 +89,7 @@ use the editor.
 
 ## White Page
 - Keep `/` as the public White Page for My Faith Sanctuary: English, transparent one-time prices for Seed $27, Roots $47, Harvest $77 and Legacy $100, delivered PDFs, members-area access, FAQ, and footer links to `/refund`, `/support`, `/privacy`, `/terms` and `support.fakko.solutions@gmail.com`. Do not put quiz hype, countdown timers or income promises on `/`.
-- Parameterized visits to `/?…` still redirect to `/quiz` with the query string unchanged, so ad traffic keeps the quiz funnel. `/quiz` itself stays the quiz.
+- `/` always renders the White Page, including visits with query strings or hashes such as `/?utm_source=whop`. Do not redirect `/` to `/quiz`. `/quiz` itself stays the quiz.
 
 ## Funnel look, copy and flow
 - Technical fixes must leave every page's visible text, layout, brand names, titles/meta and step order untouched, because the owner rejected a rebrand and copy rewrite; visible changes need his explicit request.

@@ -1,40 +1,20 @@
-import { runInNewContext } from "node:vm";
-import { describe, expect, it, vi } from "vitest";
-import { ROOT_ENTRY_SCRIPT } from "./root-entry";
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
 
-function runEntry(pathname: string, search: string, hash = "") {
-  const replace = vi.fn();
-  const forbiddenStorage = {
-    getItem: () => { throw new Error("Entry must not read saved attribution"); },
-  };
-  runInNewContext(ROOT_ENTRY_SCRIPT, {
-    window: { location: { pathname, search, hash, replace }, localStorage: forbiddenStorage },
-    localStorage: forbiddenStorage,
-  });
-  return replace;
-}
+describe("root White Page entry", () => {
+  const rootShell = readFileSync("src/routes/__root.tsx", "utf8");
+  const indexRoute = readFileSync("src/routes/index.tsx", "utf8");
 
-describe("root entry redirect", () => {
-  it.each(["?/", "?utm", "?utm_source=FB", "?fbclid=click-123", "?unknown=value"])(
-    "redirects any non-empty search unchanged: %s", (search) => {
-      expect(runEntry("/", search)).toHaveBeenCalledExactlyOnceWith(`/quiz${search}`);
-    },
-  );
-  it("preserves encoded values, repeated parameters, empty values and hash byte-for-byte", () => {
-    const search = "?utm_campaign=Name%7C123&utm_content=a+b&utm_content=c%20d&empty=&sck=x%2Fy";
-    expect(runEntry("/", search, "#part%202")).toHaveBeenCalledExactlyOnceWith(
-      `/quiz${search}#part%202`,
-    );
+  it("does not ship a parser-blocking / to /quiz redirect script", () => {
+    expect(existsSync("src/lib/root-entry.ts")).toBe(false);
+    expect(rootShell).not.toContain("ROOT_ENTRY_SCRIPT");
+    expect(rootShell).not.toMatch(/location\.replace\(['"]\/quiz/);
+    expect(rootShell).not.toMatch(/pathname === ['"]\/['"]/);
   });
-  it("keeps a clean root on the storefront without reading saved attribution", () => {
-    expect(runEntry("/", "")).not.toHaveBeenCalled();
+
+  it("keeps the White Page title on the root route source", () => {
+    expect(indexRoute).toContain('createFileRoute("/")');
+    expect(indexRoute).toContain("My Faith Sanctuary — Christian Devotional E-books");
+    expect(indexRoute).not.toMatch(/\/quiz/);
   });
-  it("keeps hash-only catalog navigation on the storefront", () => {
-    expect(runEntry("/", "", "#catalog")).not.toHaveBeenCalled();
-  });
-  it.each(["/quiz", "/offer", "/checkout/47", "/support"])(
-    "does not redirect other pages or cause loops: %s", (pathname) => {
-      expect(runEntry(pathname, "?utm_source=FB", "#step")).not.toHaveBeenCalled();
-    },
-  );
 });
