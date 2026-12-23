@@ -98,6 +98,8 @@ describe("KashPay webhook delivery", () => {
 
     expect((await post(paidKit)).status).toBe(200);
     expect(state.email).toHaveBeenCalledOnce();
+    expect(state.meta).toHaveBeenCalledOnce();
+    expect(state.utmify).toHaveBeenCalledOnce();
   });
 
   it("delivers the Holy Seals upsell and notes a refund without emailing", async () => {

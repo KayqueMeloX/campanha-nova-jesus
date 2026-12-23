@@ -27,6 +27,19 @@
 
   function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
 
+  /** True when this browser left for a KashPay checkout and the return URL has no order id. */
+  function isKashPayReturn(storage, params) {
+    if (params.get("gateway") === "whop") return false;
+    for (var i = 0; i < ORDER_KEYS.length; i++) {
+      if (String(params.get(ORDER_KEYS[i]) || "").trim()) return false;
+    }
+    try {
+      return storage && storage.getItem("faith_checkout_gateway") === "kashpay";
+    } catch (e) {
+      return false;
+    }
+  }
+
   function pageName(pathname) {
     var parts = String(pathname || "").replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "").split("/");
     return parts[parts.length - 1] || "";
@@ -45,22 +58,6 @@
   }
 
   function emptyState() { return { first: 0, front: [], upsell: [] }; }
-
-  var PENDING_KEY = "faith_kashpay_pending";
-  var PENDING_TTL_MS = 6 * 60 * 60 * 1000;
-
-  function readPending(storage, now) {
-    try {
-      var saved = JSON.parse(storage.getItem(PENDING_KEY) || "null");
-      if (!saved || typeof saved.step !== "string" || !saved.t) return null;
-      if (now - Number(saved.t) > PENDING_TTL_MS) return null;
-      return { step: saved.step, t: Number(saved.t) };
-    } catch (e) { return null; }
-  }
-
-  function clearPending(storage) {
-    try { storage.removeItem(PENDING_KEY); } catch (e) { /* ignore */ }
-  }
 
   function loadState(storage) {
     var state = emptyState();
@@ -108,10 +105,9 @@
 
     var p = new URLSearchParams(input.search || "");
     // Links we send in delivery emails and on confirmation pages are visits, not purchases.
-    var pending = readPending(input.storage, input.now);
-    // Links we send in delivery emails and on confirmation pages are visits, not purchases.
-    // A KashPay Holy Seals return uses the same delivery=1 flag, so a fresh pending step still counts.
-    if (p.get("delivery") === "1" && !(pending && pending.step === "protection" && page === "faith-app")) return null;
+    if (p.get("delivery") === "1") return null;
+    // KashPay returns carry no order id. The webhook is the only Purchase / UpsellPurchase for those sales.
+    if (isKashPayReturn(input.storage, p)) return null;
     // Whop appends status after an off-site step. A decline or cancel is not a sale.
     var outcome = String(p.get("status") || "").trim().toLowerCase();
     if (outcome === "failed" || outcome === "canceled") return null;
@@ -142,32 +138,12 @@
       return { name: "UpsellPurchase", eventId: upsellId, value: upsellValue, upsell: key, state: state };
     }
 
-    if (pending && pending.step !== "front") {
-      var pendingPage = pending.step === "activation" || pending.step === "activationDiscount"
-        ? "faith-journey"
-        : pending.step === "journey"
-          ? "faith-protection"
-          : pending.step === "protection"
-            ? "faith-app"
-            : "";
-      if (page === pendingPage) {
-        var pendingValue = pending.step === "activationDiscount" ? 47 : (UPSELL_VALUES[pending.step] || 0);
-        var pendingId = "kashpay-" + pending.step + "-" + pending.t;
-        var pendingMark = pending.step + ":" + pendingId;
-        if (state.upsell.indexOf(pendingMark) !== -1) return null;
-        state.upsell.push(pendingMark);
-        clearPending(input.storage);
-        return { name: "UpsellPurchase", eventId: pendingId, value: pendingValue, upsell: pending.step, state: state };
-      }
-    }
-
     if (isUpsellPage) return null;
-    if (!paid && !orderId && !(pending && pending.step === "front" && page === "faith-activation")) return null;
+    if (!paid && !orderId) return null;
     // The real order amount when the URL has it; the chosen kit only as a fallback.
     var value = urlAmount || firstUsd([p.get("amt"), p.get("seed"), input.fallbackSeed]);
     if (!value) return null;
     var eventId;
-    if (pending && pending.step === "front" && page === "faith-activation") clearPending(input.storage);
     if (orderId) {
       if (frontFired(orderId)) return null;
       eventId = orderId;

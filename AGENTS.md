@@ -42,7 +42,7 @@ use the editor.
 
 ## KashPay sales webhook
 - KashPay postbacks go to `/api/public/kashpay-webhook` and are verified with `KASHPAY_WEBHOOK_SECRET` (`X-KashPay-Signature: sha256=` HMAC-SHA256 of the raw body). `order.paid` reuses the same delivery path as Whop. Duplicate `order.paid` events must not send a second access email. Refund and chargeback events are acknowledged and do not deliver.
-- KashPay thank-you redirects happen only after `status=paid` and do not append the order id. The browser remembers a pending KashPay step so Purchase / UpsellPurchase can still fire on the bare return.
+- KashPay thank-you redirects happen only after `status=paid` and do not append the order id. The KashPay webhook is the only Meta Purchase / UpsellPurchase and the only UTMify order for those sales; the browser must not fire Purchase or UpsellPurchase on a KashPay return. InitiateCheckout stays on the checkout click.
 
 ## Whop sales webhook
 - Whop postbacks go to `/api/public/whop-webhook` and are verified with `WHOP_WEBHOOK_SECRET` (Standard Webhooks). Delivery, Meta CAPI, UTMify and Brevo reuse the same product mapping as Mundpay; the Whop payment id is the Meta event id. Duplicate `payment.succeeded` events must not send a second access email.

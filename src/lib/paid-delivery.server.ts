@@ -35,6 +35,7 @@ export interface PaidDeliveryInput {
   tracking: Record<string, string>;
   platform: string;
   emailScope: "whop-delivery" | "kashpay-delivery";
+  logTag: string;
 }
 
 /** Shared paid-order delivery: Meta CAPI, UTMify, order record and the Brevo access email. */
@@ -86,10 +87,10 @@ export async function deliverPaidOrder(input: PaidDeliveryInput): Promise<void> 
         tracking: trackingForAds,
       });
       const result = await sendUtmifyOrder(utmifyToken, order);
-      if (!result.ok) console.error(`[${input.platform}] UTMify failed [${result.status}]`);
+      if (!result.ok) console.error(`[${input.logTag}] UTMify failed [${result.status}]`);
     } catch (error) {
       console.error(
-        `[${input.platform}] UTMify error`,
+        `[${input.logTag}] UTMify error`,
         error instanceof Error ? error.message : error,
       );
     }
@@ -116,7 +117,7 @@ export async function deliverPaidOrder(input: PaidDeliveryInput): Promise<void> 
       await recordDeliveryOrder(input.orderId, items);
     } catch (error) {
       console.error(
-        `[${input.platform}] delivery order not saved`,
+        `[${input.logTag}] delivery order not saved`,
         error instanceof Error ? error.message : "Unknown failure",
       );
     }
@@ -143,5 +144,5 @@ export async function deliverPaidOrder(input: PaidDeliveryInput): Promise<void> 
       ? { idempotencyKey: await brevoIdempotencyKey(input.emailScope, input.orderId) }
       : undefined,
   });
-  if (!res.ok) console.error(`[${input.platform}] Brevo failed [${res.status}]`);
+  if (!res.ok) console.error(`[${input.logTag}] Brevo failed [${res.status}]`);
 }

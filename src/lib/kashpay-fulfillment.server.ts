@@ -91,6 +91,7 @@ export async function handleKashPayWebhook(request: Request): Promise<Response> 
       tracking: order.tracking,
       platform: "KashPay",
       emailScope: "kashpay-delivery",
+      logTag: "kashpay",
     });
   } catch (error) {
     if (order.id) await releaseKashPayFulfillment(order.id);

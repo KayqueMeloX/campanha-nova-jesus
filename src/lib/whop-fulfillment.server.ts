@@ -99,5 +99,6 @@ async function deliverWhopPayment(
     tracking,
     platform: "Whop",
     emailScope: "whop-delivery",
+    logTag: "whop",
   });
 }
