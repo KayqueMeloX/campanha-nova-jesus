@@ -8,6 +8,12 @@ import { assignLocation } from "@/lib/browser-nav";
 import { declinedCheckoutHref } from "@/lib/whop-embed";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
+import {
+  followKashPayUpsell,
+  kashpayFunnelSearch,
+  kashpayUpsellHref,
+  prefersKashPayUpsell,
+} from "@/lib/kashpay-session";
 import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 
@@ -44,6 +50,7 @@ function FaithActivation() {
   const [search, setSearch] = useState("");
   const [kit, setKit] = useState<FunnelKit | null>(null);
   const [whop, setWhop] = useState(false);
+  const [kashpay, setKashpay] = useState(false);
   const [leaving, setLeaving] = useState(
     () => typeof window !== "undefined" && declinedCheckoutHref(window.location.search) !== undefined,
   );
@@ -55,10 +62,12 @@ function FaithActivation() {
       assignLocation(back);
       return;
     }
-    const useWhop = prefersWhopUpsell(next);
+    const useKashPay = prefersKashPayUpsell(next);
+    const useWhop = !useKashPay && prefersWhopUpsell(next);
     setSearch(next);
+    setKashpay(useKashPay);
     setWhop(useWhop);
-    const k = useWhop ? null : funnelKit(next);
+    const k = useWhop || useKashPay ? null : funnelKit(next);
     setKit(k);
     // Mundpay sends the buyer back here with d=1 after a declined first offer: open the wheel right away.
     if (k && new URLSearchParams(next).get("d") === "1") setWheel(true);
@@ -78,10 +87,10 @@ function FaithActivation() {
       <OfferCard
         regularPrice="$197"
         price="$97"
-        buyHref={whop ? whopCheckoutUrl("activation") || upsellCheckoutUrl("activation", search) : kit ? oneClickUrl(kit, "u1") : upsellCheckoutUrl("activation", search)}
-        onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "activation")}
+        buyHref={kashpay ? kashpayUpsellHref("activation", search) : whop ? whopCheckoutUrl("activation") || upsellCheckoutUrl("activation", search) : kit ? oneClickUrl(kit, "u1") : upsellCheckoutUrl("activation", search)}
+        onBuyClick={kashpay ? (e) => followKashPayUpsell(e, "activation") : whop || !kit ? undefined : (e) => followUpsellLink(e, "activation")}
         oneClick={whop ? <WhopBuyButton step="activation" label="Yes — add my 90-Day Activation Plan for $97" /> : undefined}
-        declineHref={whop || !kit ? undefined : oneClickUrl(kit, "u1", true)}
+        declineHref={kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u1", true)}
         buyLabel="Yes — add my 90-Day Activation Plan for $97"
         declineLabel="No thanks, I'll try to apply my Blueprint on my own"
         onDecline={() => setWheel(true)}
@@ -95,12 +104,16 @@ function FaithActivation() {
     <div className="theme-sanctuary text-foreground">
       <BlessingWheel
         open={wheel}
-        buyHref={whop ? whopCheckoutUrl("activationDiscount") || upsellCheckoutUrl("activationDiscount", search) : kit ? oneClickUrl(kit, "d1") : upsellCheckoutUrl("activationDiscount", search)}
-        onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "activationDiscount")}
-        declineHref={whop || !kit ? undefined : oneClickUrl(kit, "d1", true)}
+        buyHref={kashpay ? kashpayUpsellHref("activationDiscount", search) : whop ? whopCheckoutUrl("activationDiscount") || upsellCheckoutUrl("activationDiscount", search) : kit ? oneClickUrl(kit, "d1") : upsellCheckoutUrl("activationDiscount", search)}
+        onBuyClick={kashpay ? (e) => followKashPayUpsell(e, "activationDiscount") : whop || !kit ? undefined : (e) => followUpsellLink(e, "activationDiscount")}
+        declineHref={kashpay || whop || !kit ? undefined : oneClickUrl(kit, "d1", true)}
         buyButton={whop ? <WhopBuyButton step="activationDiscount" variant="wheel" label="Claim my plan for $47" /> : undefined}
         onDecline={() => {
           const current = window.location.search;
+          if (prefersKashPayUpsell(current)) {
+            window.location.assign(`/faith-journey${kashpayFunnelSearch(current)}`);
+            return;
+          }
           if (prefersWhopUpsell(current)) {
             window.location.assign(`/faith-journey${current}`);
             return;

@@ -15,7 +15,11 @@ vi.mock("@/lib/upsell-flow", () => ({
   memberAppUrl: () => "/faith-app",
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
 
 describe("earlier upsell offers", () => {
   it.each([

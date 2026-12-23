@@ -16,6 +16,28 @@ export const KASHPAY_FRONT_LINKS: Readonly<Record<"27" | "47" | "77" | "100", st
 
 export const KASHPAY_PAYMENTS_COPY = "Payments are processed securely by KashPay.";
 
+export type KashPayUpsellKey = "activation" | "activationDiscount" | "journey" | "protection";
+
+/** Hosted KashPay checkouts for the four post-purchase offers. */
+export const KASHPAY_UPSELL_LINKS: Readonly<Record<KashPayUpsellKey, string>> = {
+  activation: "https://checkout.kashpay.com.br/checkout/checkout-1798059183203",
+  activationDiscount: "https://checkout.kashpay.com.br/checkout/checkout-1798059233060",
+  journey: "https://checkout.kashpay.com.br/checkout/checkout-1798059258294",
+  protection: "https://checkout.kashpay.com.br/checkout/checkout-1798059274871",
+};
+
+export function kashpayUpsellUrl(step: string): string | undefined {
+  if (
+    step === "activation" ||
+    step === "activationDiscount" ||
+    step === "journey" ||
+    step === "protection"
+  ) {
+    return KASHPAY_UPSELL_LINKS[step];
+  }
+  return undefined;
+}
+
 /** Hosted KashPay URL for a front-kit price or alias, when one is configured. */
 export function kashpayCheckoutUrl(tier: string): string | undefined {
   const key = frontCheckoutTier(tier);
