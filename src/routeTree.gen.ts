@@ -41,6 +41,7 @@ import { Route as DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImpo
 import { Route as CheckoutTierRouteImport } from './routes/checkout_.$tier'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
+import { Route as ApiPublicKashpayWebhookRouteImport } from './routes/api/public/kashpay-webhook'
 import { Route as ApiPublicMemberAccessRouteImport } from './routes/api/public/member-access'
 import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
 import { Route as ApiPublicMundpayWebhookRouteImport } from './routes/api/public/mundpay-webhook'
@@ -210,6 +211,11 @@ const ApiPublicDownloadRoute = ApiPublicDownloadRouteImport.update({
   path: '/api/public/download',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicKashpayWebhookRoute = ApiPublicKashpayWebhookRouteImport.update({
+  id: '/api/public/kashpay-webhook',
+  path: '/api/public/kashpay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMemberAccessRoute = ApiPublicMemberAccessRouteImport.update({
   id: '/api/public/member-access',
   path: '/api/public/member-access',
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/kashpay-webhook': typeof ApiPublicKashpayWebhookRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
@@ -321,6 +328,7 @@ export interface FileRoutesByTo {
   '/checkout/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/kashpay-webhook': typeof ApiPublicKashpayWebhookRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
@@ -363,6 +371,7 @@ export interface FileRoutesById {
   '/checkout_/$tier': typeof CheckoutTierRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
+  '/api/public/kashpay-webhook': typeof ApiPublicKashpayWebhookRoute
   '/api/public/member-access': typeof ApiPublicMemberAccessRoute
   '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/mundpay-webhook': typeof ApiPublicMundpayWebhookRoute
@@ -406,6 +415,7 @@ export interface FileRouteTypes {
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
+    | '/api/public/kashpay-webhook'
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
@@ -447,6 +457,7 @@ export interface FileRouteTypes {
     | '/checkout/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
+    | '/api/public/kashpay-webhook'
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
@@ -488,6 +499,7 @@ export interface FileRouteTypes {
     | '/checkout_/$tier'
     | '/api/public/delivery'
     | '/api/public/download'
+    | '/api/public/kashpay-webhook'
     | '/api/public/member-access'
     | '/api/public/meta-event'
     | '/api/public/mundpay-webhook'
@@ -530,6 +542,7 @@ export interface RootRouteChildren {
   CheckoutTierRoute: typeof CheckoutTierRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
+  ApiPublicKashpayWebhookRoute: typeof ApiPublicKashpayWebhookRoute
   ApiPublicMemberAccessRoute: typeof ApiPublicMemberAccessRoute
   ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
   ApiPublicMundpayWebhookRoute: typeof ApiPublicMundpayWebhookRoute
@@ -765,6 +778,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/kashpay-webhook': {
+      id: '/api/public/kashpay-webhook'
+      path: '/api/public/kashpay-webhook'
+      fullPath: '/api/public/kashpay-webhook'
+      preLoaderRoute: typeof ApiPublicKashpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/member-access': {
       id: '/api/public/member-access'
       path: '/api/public/member-access'
@@ -851,6 +871,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutTierRoute: CheckoutTierRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
+  ApiPublicKashpayWebhookRoute: ApiPublicKashpayWebhookRoute,
   ApiPublicMemberAccessRoute: ApiPublicMemberAccessRoute,
   ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
   ApiPublicMundpayWebhookRoute: ApiPublicMundpayWebhookRoute,

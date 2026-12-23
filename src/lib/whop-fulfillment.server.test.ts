@@ -131,6 +131,17 @@ describe("Whop webhook delivery", () => {
     const message = state.email.mock.calls[0]?.[0] as { htmlContent: string; subject: string };
     expect(message.subject).toContain("Seed of Faith");
     expect(message.htmlContent).toContain("The-60-Sacred-Prayers-Archangel-Michael.pdf");
+    expect(message.htmlContent).toContain("/faith-app?paid=true&delivery=1");
+    const sent = state.email.mock.calls[0]?.[0] as {
+      attachment: { name: string }[];
+      headers?: { idempotencyKey: string };
+    };
+    expect(sent.attachment.some((file) => file.name === "The-60-Sacred-Prayers-Archangel-Michael.pdf")).toBe(
+      true,
+    );
+    expect(sent.headers?.idempotencyKey).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
   });
 
   it("reports a Holy Seals payment as an upsell, not the $47 kit", async () => {

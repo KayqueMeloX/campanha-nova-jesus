@@ -33,12 +33,17 @@ use the editor.
 - Keep `public/funnel.html` and `public/index.html` identical whenever changing the static quiz so alternate entry paths share the same experience.
 
 ## Checkout configuration
-- Live checkout is Whop (`ACTIVE_GATEWAY` in `src/lib/whop-links.ts`). Front kits embed the Prism plans on `/checkout/<tier>`; upsells use Whop 1-click when a saved card is known and otherwise the hosted Whop checkout. Mundpay URLs stay in `checkout-links.ts` for an explicit mundpay lookup, and `/api/public/mundpay-webhook` stays registered for in-flight Mundpay orders.
+- Live checkout is Whop (`ACTIVE_GATEWAY` in `src/lib/whop-links.ts`) for the White Page `/`. The four `/offer` front kits go through `/checkout/<tier>?gateway=kashpay` and redirect to the KashPay URLs in `src/lib/kashpay-links.ts`. White Page `/checkout/<tier>` visits without that marker still embed the Prism plans. KashPay returns carry no marker, so the browser remembers `faith_checkout_gateway=kashpay` before leaving for checkout; those buyers then use the KashPay upsell URLs. Whop buyers keep Whop 1-click when a saved card is known and otherwise the hosted Whop checkout. Mundpay URLs stay in `checkout-links.ts` for an explicit mundpay lookup, and `/api/public/mundpay-webhook` stays registered for in-flight Mundpay orders.
 - Use price-specific `/checkout/<tier>` paths for front kits and share CheckoutHandoff with the legacy `/checkout`; path tiers override stale query selectors so analytics separates kits without changing payment logic.
-- Keep payment destinations in `src/lib/checkout-links.ts` (Whop plan URLs from `whop-links.ts`) and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
+- Keep payment destinations in `src/lib/checkout-links.ts` (Whop plan URLs from `whop-links.ts`) and the KashPay front and upsell URLs in `src/lib/kashpay-links.ts`, and test each supplied mapping independently so similarly priced tiers and upsells cannot be confused.
 - Keep upsell USD values in `UPSELL_VALUES` for both checkout entry points; repurposed payment links must be removed from their former product to prevent wrong-product purchases.
 - Keep the Sanctuary lifetime offer on `/faith-journey` with its existing VSL and timed reveal; its decline continues to `/faith-protection`, preserving the three-step funnel.
 - VIP Blessing collections (`vip147`/`vip197`/`vip297`) stay on their Mundpay checkouts until matching Whop plans exist; do not invent Whop ids for them.
+
+## KashPay sales webhook
+- KashPay postbacks go to `/api/public/kashpay-webhook` and are verified with `KASHPAY_WEBHOOK_SECRET` (`X-KashPay-Signature: sha256=` HMAC-SHA256 of the raw body). `order.paid` reuses the same delivery path as Whop. Duplicate `order.paid` events must not send a second access email. Refund and chargeback events are acknowledged and do not deliver.
+- KashPay order bumps are matched by `bumpForName` before kits and upsells. An offer with no name may use $17 or $12. KashPay documents each paid bump as its own `order.paid` (`offers[].type` = `order_bump`, `parent_order_id` = the main order); a kit paid with bumps on the same order still delivers the kit files plus each bump PDF and audio page. Meta and UTMify use that event's paid amount.
+- KashPay thank-you redirects happen only after `status=paid` and do not append the order id. The KashPay webhook is the only Meta Purchase / UpsellPurchase and the only UTMify order for those sales; the browser must not fire Purchase or UpsellPurchase on a KashPay return. InitiateCheckout stays on the checkout click.
 
 ## Whop sales webhook
 - Whop postbacks go to `/api/public/whop-webhook` and are verified with `WHOP_WEBHOOK_SECRET` (Standard Webhooks). Delivery, Meta CAPI, UTMify and Brevo reuse the same product mapping as Mundpay; the Whop payment id is the Meta event id. Duplicate `payment.succeeded` events must not send a second access email.

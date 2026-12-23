@@ -27,6 +27,19 @@
 
   function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
 
+  /** True when this browser left for a KashPay checkout and the return URL has no order id. */
+  function isKashPayReturn(storage, params) {
+    if (params.get("gateway") === "whop") return false;
+    for (var i = 0; i < ORDER_KEYS.length; i++) {
+      if (String(params.get(ORDER_KEYS[i]) || "").trim()) return false;
+    }
+    try {
+      return storage && storage.getItem("faith_checkout_gateway") === "kashpay";
+    } catch (e) {
+      return false;
+    }
+  }
+
   function pageName(pathname) {
     var parts = String(pathname || "").replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "").split("/");
     return parts[parts.length - 1] || "";
@@ -93,6 +106,8 @@
     var p = new URLSearchParams(input.search || "");
     // Links we send in delivery emails and on confirmation pages are visits, not purchases.
     if (p.get("delivery") === "1") return null;
+    // KashPay returns carry no order id. The webhook is the only Purchase / UpsellPurchase for those sales.
+    if (isKashPayReturn(input.storage, p)) return null;
     // Whop appends status after an off-site step. A decline or cancel is not a sale.
     var outcome = String(p.get("status") || "").trim().toLowerCase();
     if (outcome === "failed" || outcome === "canceled") return null;
@@ -154,7 +169,7 @@
     var storage = win.localStorage;
     var seed = null;
     try { seed = storage.getItem("faith_selected_seed"); } catch (e) { seed = null; }
-    var d = decide({ pathname: win.location.pathname, search: win.location.search, state: loadState(storage), now: now, fallbackSeed: seed });
+    var d = decide({ pathname: win.location.pathname, search: win.location.search, state: loadState(storage), now: now, fallbackSeed: seed, storage: storage });
     if (!d) return null;
     // Record before sending: a page and the frame inside it share this storage, so only one of them sends.
     if (!saveState(storage, d.state)) return null;

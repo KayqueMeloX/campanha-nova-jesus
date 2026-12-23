@@ -1,6 +1,7 @@
-import { checkoutPath } from "@/lib/checkout-path";
 import { rememberCheckoutOrigin } from "@/lib/checkout-back";
-import { MUNDPAY_LINKS, checkoutLink, gatewayCopy } from "@/lib/checkout-links";
+import { MUNDPAY_LINKS, gatewayCopy } from "@/lib/checkout-links";
+import { kashpayCheckoutUrl, offerCheckoutPath } from "@/lib/kashpay-links";
+import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -98,14 +99,14 @@ export function OfferPage() {
   };
 
   const getCheckoutUrl = (amt: string) => {
-    if (typeof window === "undefined") return checkoutPath(amt);
+    if (typeof window === "undefined") return offerCheckoutPath(amt);
     let search = window.location.search || "";
     try {
       if (window.top && window.top !== window && window.top.location.search) {
         search = window.top.location.search;
       }
     } catch (e) {}
-    return checkoutPath(amt, search);
+    return offerCheckoutPath(amt, search);
   };
 
   const handleCheckoutClick = (amt: string, e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -114,6 +115,8 @@ export function OfferPage() {
       localStorage.setItem("faith_selected_seed", amt);
     } catch (err) {}
     rememberCheckoutOrigin(window.location.href);
+    rememberKashPayVisit(window.location.search);
+    rememberKashPayPending("front");
 
     // InitiateCheckout (Pixel + UTMify) fires once, on /checkout, to avoid double counting.
 
@@ -233,7 +236,7 @@ export function OfferPage() {
                 key={kit.amt}
                 kit={kit}
                 href={getCheckoutUrl(kit.amt)}
-                checkoutUrl={checkoutLink(kit.amt)}
+                checkoutUrl={kashpayCheckoutUrl(kit.amt) ?? offerCheckoutPath(kit.amt)}
                 onCheckout={handleCheckoutClick}
               />
             ))}

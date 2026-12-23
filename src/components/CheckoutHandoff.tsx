@@ -1,7 +1,13 @@
 import { WhopEmbeddedCheckout } from "@/components/WhopEmbeddedCheckout";
 import { checkoutLink, gatewayCopy } from "@/lib/checkout-links";
-import { checkoutTier } from "@/lib/checkout-path";
+import { checkoutTier, isFrontCheckoutTier } from "@/lib/checkout-path";
 import { trackInitiateCheckout } from "@/lib/initiate-checkout";
+import {
+  KASHPAY_PAYMENTS_COPY,
+  isKashPayFrontCheckout,
+  kashpayCheckoutUrl,
+} from "@/lib/kashpay-links";
+import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
 import { whopEmbedPlanId } from "@/lib/whop-embed";
 import { useEffect, useState } from "react";
 import {
@@ -16,14 +22,32 @@ export interface CheckoutHandoffProps {
   readonly search?: string | undefined;
 }
 
-/** Front kits stay on the embedded Whop page. Upsells keep the hosted checkout redirect. */
+const CHECKOUT_SELECTORS = new Set(["plan", "seed", "id", "tier", "amt", "gateway"]);
+
+function currentSearch(search: string | undefined): string {
+  if (typeof search === "string") return search;
+  if (typeof window === "undefined") return "";
+  return window.location.search;
+}
+
+/** Front kits stay on the embedded Whop page, except /offer visits marked for KashPay. */
 export function CheckoutHandoff({ tier, search }: CheckoutHandoffProps) {
+  const rawSearch = currentSearch(search);
+  if (isKashPayFrontCheckout(rawSearch, tier) && kashpayDestination(rawSearch, tier)) {
+    return <HostedCheckoutRedirect tier={tier} active destination="kashpay" />;
+  }
   if (tier && whopEmbedPlanId(tier)) return <WhopEmbeddedCheckout tier={tier} search={search} />;
   return <QueryCheckout tier={tier} search={search} />;
 }
 
 function resolvedTier(search: string, tier: string | undefined): string {
   return checkoutTier(new URLSearchParams(search), tier).trim();
+}
+
+function kashpayDestination(search: string, tier: string | undefined): string | undefined {
+  const seed = resolvedTier(search, tier);
+  if (!isFrontCheckoutTier(seed) && !kashpayCheckoutUrl(seed)) return undefined;
+  return kashpayCheckoutUrl(seed);
 }
 
 function QueryCheckout({
@@ -42,6 +66,10 @@ function QueryCheckout({
     setSeed(resolvedTier(typeof search === "string" ? search : window.location.search, tier));
   }, [tier, search]);
   if (seed === null) return <div className="min-h-screen bg-[#0b1224]" aria-busy="true" />;
+  const rawSearch = currentSearch(search);
+  if (isKashPayFrontCheckout(rawSearch, seed) && kashpayCheckoutUrl(seed)) {
+    return <HostedCheckoutRedirect tier={tier} active destination="kashpay" />;
+  }
   if (whopEmbedPlanId(seed)) return <WhopEmbeddedCheckout tier={seed} search={search} />;
   return <HostedCheckoutRedirect tier={tier} active />;
 }
@@ -49,22 +77,35 @@ function QueryCheckout({
 function HostedCheckoutRedirect({
   tier,
   active,
+  destination,
 }: {
   readonly tier?: string | undefined;
   readonly active: boolean;
+  readonly destination?: "kashpay" | undefined;
 }) {
-  const [targetUrl, setTargetUrl] = useState(checkoutLink("27"));
+  const [targetUrl, setTargetUrl] = useState(
+    destination === "kashpay"
+      ? (kashpayCheckoutUrl(tier ?? "27") ?? checkoutLink("27"))
+      : checkoutLink("27"),
+  );
 
   useEffect(() => {
     if (!active || typeof window === "undefined") return undefined;
     const search = window.location.search || "";
+    if (destination === "kashpay") {
+      rememberKashPayVisit(search);
+      rememberKashPayPending("front");
+    }
     const params = new URLSearchParams(search);
     const seed = checkoutTier(params, tier);
-    const baseStripe = checkoutLink(seed.trim());
+    const baseStripe =
+      destination === "kashpay"
+        ? (kashpayCheckoutUrl(seed.trim()) ?? checkoutLink(seed.trim()))
+        : checkoutLink(seed.trim());
 
     const forwardParams = new URLSearchParams();
     params.forEach((val, key) => {
-      if (key !== "plan" && key !== "seed" && key !== "id" && key !== "tier" && key !== "amt") {
+      if (!CHECKOUT_SELECTORS.has(key)) {
         forwardParams.append(key, val);
       }
     });
@@ -104,7 +145,7 @@ function HostedCheckoutRedirect({
     // Long enough for the pixel and beacon requests to leave before the page unloads.
     const timer = setTimeout(doRedirect, 750);
     return () => clearTimeout(timer);
-  }, [tier, active]);
+  }, [tier, active, destination]);
 
   return (
     <div className="min-h-screen bg-[#0b0c10] text-[#e0e2ec] flex flex-col items-center justify-center p-5 font-sans">
@@ -126,7 +167,7 @@ function HostedCheckoutRedirect({
         </a>
       </div>
       <footer className="mt-8 text-center text-xs text-gray-500 max-w-sm leading-relaxed">
-        <p>{gatewayCopy().payments}</p>
+        <p>{destination === "kashpay" ? KASHPAY_PAYMENTS_COPY : gatewayCopy().payments}</p>
         <p>&copy; 2026 Time to Blessing. All rights reserved.</p>
       </footer>
     </div>

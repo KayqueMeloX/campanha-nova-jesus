@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
 import { upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
+import {
+  followKashPayUpsell,
+  kashpayFunnelSearch,
+  kashpayUpsellHref,
+  prefersKashPayUpsell,
+} from "@/lib/kashpay-session";
 import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/funnel/faith_journey_message.mp4";
@@ -49,25 +55,32 @@ function FaithJourney() {
   const [search, setSearch] = useState("");
   const [kit, setKit] = useState<FunnelKit | null>(null);
   const [whop, setWhop] = useState(false);
+  const [kashpay, setKashpay] = useState(false);
   useEffect(() => {
     const next = window.location.search;
-    const useWhop = prefersWhopUpsell(next);
+    const useKashPay = prefersKashPayUpsell(next);
+    const useWhop = !useKashPay && prefersWhopUpsell(next);
     setSearch(next);
+    setKashpay(useKashPay);
     setWhop(useWhop);
-    setKit(useWhop ? null : funnelKit(next));
+    setKit(useWhop || useKashPay ? null : funnelKit(next));
   }, []);
   const offer = (
     <OfferCard
       price="$37"
-      buyHref={whop ? whopCheckoutUrl("journey") || upsellCheckoutUrl("journey", search) : kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
-      onBuyClick={whop || !kit ? undefined : (e) => followUpsellLink(e, "journey")}
+      buyHref={kashpay ? kashpayUpsellHref("journey", search) : whop ? whopCheckoutUrl("journey") || upsellCheckoutUrl("journey", search) : kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
+      onBuyClick={kashpay ? (e) => followKashPayUpsell(e, "journey") : whop || !kit ? undefined : (e) => followUpsellLink(e, "journey")}
       oneClick={whop ? <WhopBuyButton step="journey" label="Yes! Claim My Lifetime Sanctuary Pass ($37)" /> : undefined}
-      declineHref={whop || !kit ? undefined : oneClickUrl(kit, "u2", true)}
+      declineHref={kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u2", true)}
       buyLabel="Yes! Claim My Lifetime Sanctuary Pass ($37)"
       note="One-time payment · No monthly fees · Lifetime access · 30-day money-back guarantee"
       declineLabel="No thanks, I'll walk my journey alone"
       onDecline={() => {
         const current = window.location.search;
+        if (prefersKashPayUpsell(current)) {
+          window.location.assign(`/faith-protection${kashpayFunnelSearch(current)}`);
+          return;
+        }
         if (prefersWhopUpsell(current)) {
           window.location.assign(`/faith-protection${current}`);
           return;

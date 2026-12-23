@@ -30,6 +30,8 @@ describe("faith activation Whop return", () => {
     redirect.mockClear();
     vi.mocked(assignLocation).mockClear();
     window.history.pushState({}, "", "/faith-activation");
+    window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   it("keeps a succeeded return on the upsell", () => {
