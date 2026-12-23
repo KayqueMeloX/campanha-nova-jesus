@@ -42,6 +42,7 @@ use the editor.
 
 ## KashPay sales webhook
 - KashPay postbacks go to `/api/public/kashpay-webhook` and are verified with `KASHPAY_WEBHOOK_SECRET` (`X-KashPay-Signature: sha256=` HMAC-SHA256 of the raw body). `order.paid` reuses the same delivery path as Whop. Duplicate `order.paid` events must not send a second access email. Refund and chargeback events are acknowledged and do not deliver.
+- KashPay order bumps are matched by `bumpForName` before kits and upsells. An offer with no name may use $17 or $12. KashPay documents each paid bump as its own `order.paid` (`offers[].type` = `order_bump`, `parent_order_id` = the main order); a kit paid with bumps on the same order still delivers the kit files plus each bump PDF and audio page. Meta and UTMify use that event's paid amount.
 - KashPay thank-you redirects happen only after `status=paid` and do not append the order id. The KashPay webhook is the only Meta Purchase / UpsellPurchase and the only UTMify order for those sales; the browser must not fire Purchase or UpsellPurchase on a KashPay return. InitiateCheckout stays on the checkout click.
 
 ## Whop sales webhook

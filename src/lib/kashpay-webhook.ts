@@ -1,4 +1,5 @@
 import type { MundpayProduct } from "@/lib/mundpay";
+import { bumpForName, bumpForPrice, ORDER_BUMPS, type BumpKey } from "@/lib/order-bumps";
 import type { PrayerCount } from "@/lib/prayer-tiers";
 
 /**
@@ -69,9 +70,25 @@ export function kashpayUsd(raw: unknown): number {
 
 const TIER_BY_PRICE: Record<number, PrayerCount> = { 27: 60, 47: 120, 77: 180, 100: 240 };
 
-/** Name wins, then the matching amount, so the three $47 offers stay distinct. */
+const COMBO_BUMP_SETS: readonly (readonly BumpKey[])[] = [
+  ["psalm91", "familyBlessing"],
+  ["psalm91"],
+  ["familyBlessing"],
+];
+
+/**
+ * Name wins, then the matching amount, so the three $47 offers stay distinct.
+ * Order bumps are matched first: their names contain words other products use.
+ * $17 and $12 identify a bump only when the offer has no name.
+ */
 export function productForKashPayOffer(name: string, usd: number): MundpayProduct | null {
+  const bump = bumpForName(name);
+  if (bump) return { kind: "bump", key: bump };
   const lower = name.toLowerCase();
+  if (!lower) {
+    const bumpByPrice = bumpForPrice(usd);
+    if (bumpByPrice) return { kind: "bump", key: bumpByPrice };
+  }
   if (lower.includes("sanctuary") || lower.includes("lifetime pass")) {
     return usd === 0 || usd === 37 ? { kind: "upsell", key: "journey" } : null;
   }
@@ -92,8 +109,10 @@ export function productForKashPayOffer(name: string, usd: number): MundpayProduc
     if (count === 180 && (usd === 0 || usd === 77)) return { kind: "tier", count: 180 };
     if (count === 240 && (usd === 0 || usd === 100)) return { kind: "tier", count: 240 };
   }
-  if (lower.includes("seed of faith") && (usd === 0 || usd === 27)) return { kind: "tier", count: 60 };
-  if (lower.includes("roots of faith") && (usd === 0 || usd === 47)) return { kind: "tier", count: 120 };
+  if (lower.includes("seed of faith") && (usd === 0 || usd === 27))
+    return { kind: "tier", count: 60 };
+  if (lower.includes("roots of faith") && (usd === 0 || usd === 47))
+    return { kind: "tier", count: 120 };
   if (lower.includes("harvest of faith") && (usd === 0 || usd === 77)) {
     return { kind: "tier", count: 180 };
   }
@@ -116,6 +135,77 @@ export interface KashPayOrder {
   tracking: Record<string, string>;
 }
 
+const LINE_ITEM_KEYS = ["offers", "items", "products", "order_bumps", "bumps"] as const;
+
+function offerName(row: Record<string, unknown>): string {
+  const nested = asRecord(row["product"]) ?? asRecord(row["offer"]);
+  return text(row["name"], 200) ?? text(nested?.["name"], 200) ?? "";
+}
+
+function productsFromKashPayData(data: Record<string, unknown>): MundpayProduct[] {
+  const products: MundpayProduct[] = [];
+  const seen = new Set<string>();
+  for (const key of LINE_ITEM_KEYS) {
+    const rows = data[key];
+    if (!Array.isArray(rows)) continue;
+    for (const offer of rows) {
+      const row = asRecord(offer);
+      if (!row) continue;
+      const mapped = productForKashPayOffer(
+        offerName(row),
+        Math.round(kashpayUsd(row["price"] ?? row["total"] ?? row["amount"])),
+      );
+      if (!mapped) continue;
+      const id = mapped.kind === "tier" ? `tier-${mapped.count}` : `${mapped.kind}-${mapped.key}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      products.push(mapped);
+    }
+  }
+  return products;
+}
+
+function comboForAmount(
+  amount: number,
+): { count: PrayerCount; bumps: readonly BumpKey[] } | undefined {
+  const usd = Math.round(amount);
+  for (const bumps of COMBO_BUMP_SETS) {
+    const extra = bumps.reduce((sum, key) => sum + ORDER_BUMPS[key].usd, 0);
+    const count = TIER_BY_PRICE[usd - extra];
+    if (count) return { count, bumps };
+  }
+  return undefined;
+}
+
+/**
+ * A kit paid together with one or both bumps can arrive as one total.
+ * Restore the missing products so the buyer still receives the bump files.
+ * A separate KashPay bump order is only $17 or $12, so this does not add a kit to it.
+ */
+function withComboProducts(found: MundpayProduct[], amount: number): MundpayProduct[] {
+  const combo = comboForAmount(amount);
+  if (!combo) {
+    if (found.length === 0 && amount) {
+      const fallback = productForKashPayOffer("", Math.round(amount));
+      return fallback ? [fallback] : [];
+    }
+    return found;
+  }
+  const bumpProduct = (key: BumpKey): MundpayProduct => ({ kind: "bump", key });
+  const onlyComboBumps =
+    found.length > 0 &&
+    found.every((product) => product.kind === "bump" && combo.bumps.includes(product.key));
+  if (found.length === 0 || onlyComboBumps) {
+    return [{ kind: "tier", count: combo.count }, ...combo.bumps.map(bumpProduct)];
+  }
+  const hasKit = found.some((product) => product.kind === "tier" && product.count === combo.count);
+  if (!hasKit) return found;
+  const missing = combo.bumps.filter(
+    (key) => !found.some((product) => product.kind === "bump" && product.key === key),
+  );
+  return missing.length ? [...found, ...missing.map(bumpProduct)] : found;
+}
+
 export function parseKashPayOrder(body: unknown): KashPayOrder {
   const root = asRecord(body) ?? {};
   const data = asRecord(root["data"]) ?? root;
@@ -123,29 +213,11 @@ export function parseKashPayOrder(body: unknown): KashPayOrder {
   const trackingRaw = asRecord(data["tracking"]) ?? {};
   const tracking: Record<string, string> = {};
   for (const [key, value] of Object.entries(trackingRaw)) {
-    if (typeof value === "string" && value.trim() && value.length <= 500) tracking[key] = value.trim();
+    if (typeof value === "string" && value.trim() && value.length <= 500)
+      tracking[key] = value.trim();
   }
-  const offers = Array.isArray(data["offers"]) ? data["offers"] : [];
-  const products: MundpayProduct[] = [];
-  const seen = new Set<string>();
-  for (const offer of offers) {
-    const row = asRecord(offer);
-    if (!row) continue;
-    const mapped = productForKashPayOffer(
-      text(row["name"], 200) ?? "",
-      Math.round(kashpayUsd(row["price"] ?? row["total"])),
-    );
-    if (!mapped) continue;
-    const key = mapped.kind === "tier" ? `tier-${mapped.count}` : `${mapped.kind}-${mapped.key}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    products.push(mapped);
-  }
+  const products = withComboProducts(productsFromKashPayData(data), kashpayUsd(data["amount"]));
   const amount = kashpayUsd(data["amount"]);
-  if (products.length === 0 && amount) {
-    const fallback = productForKashPayOffer("", Math.round(amount));
-    if (fallback) products.push(fallback);
-  }
   return {
     event: text(root["event"], 80) ?? "",
     ...(text(data["id"], 80) ? { id: text(data["id"], 80) } : {}),

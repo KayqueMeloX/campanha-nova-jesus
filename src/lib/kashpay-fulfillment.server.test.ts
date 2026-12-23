@@ -17,7 +17,10 @@ vi.mock("@/lib/brevo.server", () => ({
   brevoGatewayConfigured: () => true,
   sendBrevoGatewayEmail: state.email,
   brevoIdempotencyKey: async (_scope: string, orderId: string) =>
-    `00000000-0000-4000-8000-${orderId.replace(/[^a-f0-9]/gi, "0").padEnd(12, "0").slice(0, 12)}`,
+    `00000000-0000-4000-8000-${orderId
+      .replace(/[^a-f0-9]/gi, "0")
+      .padEnd(12, "0")
+      .slice(0, 12)}`,
 }));
 vi.mock("@/lib/meta-signals.server", () => ({ findCheckoutSignals: async () => null }));
 
@@ -102,6 +105,101 @@ describe("KashPay webhook delivery", () => {
     expect(state.utmify).toHaveBeenCalledOnce();
   });
 
+  it("delivers the kit and both bump files, and sends the full paid amount", async () => {
+    const bumped = {
+      event: "order.paid",
+      data: {
+        id: "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+        amount: 5600,
+        currency: "USD",
+        status: "paid",
+        offers: [
+          {
+            name: "Seed of Faith — Essential Blessing Kit (60 Sacred Prayers + Bonus)",
+            price: 2700,
+            type: "main",
+          },
+          {
+            name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack",
+            price: 1700,
+            type: "order_bump",
+          },
+          {
+            name: "Family & Loved Ones Blessing & Protection Prayer Pack",
+            price: 1200,
+            type: "order_bump",
+          },
+        ],
+        customer: { email: "buyer@example.test", name: "Ann" },
+      },
+    };
+    expect((await post(bumped)).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventName: "Purchase",
+        customData: { value: 56, currency: "USD" },
+      }),
+    );
+    expect(state.utmify.mock.calls[0]?.[1]).toMatchObject({
+      orderId: bumped.data.id,
+      commission: { totalPriceInCents: 5600 },
+    });
+    const message = state.email.mock.calls[0]?.[0] as {
+      subject: string;
+      htmlContent: string;
+      attachment: { name: string }[];
+    };
+    expect(message.subject).toContain("Seed of Faith");
+    expect(message.subject).toContain("Psalm 91 Divine Shield");
+    expect(message.subject).toContain("Family & Loved Ones Blessing");
+    expect(message.attachment.map((file) => file.name)).toEqual(
+      expect.arrayContaining([
+        "The-60-Sacred-Prayers-Archangel-Michael.pdf",
+        "Psalm-91-Divine-Shield-Prayer-Pack.pdf",
+        "Family-Loved-Ones-Blessing-Prayer-Pack.pdf",
+      ]),
+    );
+    expect(message.htmlContent).toContain("/psalm-91-audios");
+    expect(message.htmlContent).toContain("/family-blessing-audios");
+  });
+
+  it("delivers a separate KashPay bump order without treating it as a kit", async () => {
+    const bump = {
+      event: "order.paid",
+      data: {
+        id: "cccccccc-dddd-4eee-8fff-000000000000",
+        parent_order_id: "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+        amount: 1700,
+        currency: "USD",
+        status: "paid",
+        offers: [
+          {
+            name: "Psalm 91 Divine Shield & Emergency Warfare Prayer Pack",
+            price: 1700,
+            type: "order_bump",
+          },
+        ],
+        customer: { email: "buyer@example.test", name: "Ann" },
+      },
+    };
+    expect((await post(bump)).status).toBe(200);
+    expect(state.meta).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventName: "UpsellPurchase",
+        customData: { value: 17, currency: "USD" },
+      }),
+    );
+    const message = state.email.mock.calls[0]?.[0] as {
+      htmlContent: string;
+      attachment: { name: string }[];
+    };
+    expect(message.attachment.map((file) => file.name)).toEqual([
+      "Psalm-91-Divine-Shield-Prayer-Pack.pdf",
+    ]);
+    expect(message.htmlContent).toContain("/psalm-91-audios");
+    expect(message.htmlContent).not.toContain("The-60-Sacred-Prayers");
+  });
+
   it("delivers the Holy Seals upsell and notes a refund without emailing", async () => {
     const seals = {
       event: "order.paid",
@@ -122,9 +220,10 @@ describe("KashPay webhook delivery", () => {
     expect(message.subject).toContain("7 Holy Seals");
 
     state.email.mockClear();
-    expect((await post({ event: "order.refunded", data: { id: seals.data.id, status: "refunded" } })).status).toBe(
-      200,
-    );
+    expect(
+      (await post({ event: "order.refunded", data: { id: seals.data.id, status: "refunded" } }))
+        .status,
+    ).toBe(200);
     expect(state.email).not.toHaveBeenCalled();
   });
 });
