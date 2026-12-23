@@ -166,6 +166,47 @@ describe("branded embedded checkout", () => {
     cleanup();
   });
 
+  it("keeps a White Page front-kit visit on the Whop embed", async () => {
+    stubCheckoutWindow("/checkout/47?utm_source=meta");
+    render(<CheckoutHandoff tier="47" search="?utm_source=meta" />);
+    expect(await screen.findByTestId("whop-embed")).toHaveAttribute(
+      "data-plan-id",
+      "plan_QSznw7Pz2QRAa",
+    );
+    expect(screen.queryByText("Securing Your Checkout")).not.toBeInTheDocument();
+  });
+
+  it("sends an /offer front-kit visit to the KashPay hosted checkout", async () => {
+    stubCheckoutWindow("/checkout/77?gateway=kashpay&utm_source=meta&fbclid=click");
+    const { unmount } = render(
+      <CheckoutHandoff tier="77" search="?gateway=kashpay&utm_source=meta&fbclid=click" />,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Securing Your Checkout" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("whop-embed")).not.toBeInTheDocument();
+    expect(screen.getByText("Payments are processed securely by KashPay.")).toBeInTheDocument();
+    const proceed = screen.getByRole("link", { name: /Proceed to Checkout/ });
+    await waitFor(() => {
+      const href = proceed.getAttribute("href") ?? "";
+      expect(
+        href.startsWith("https://checkout.kashpay.com.br/checkout/checkout-1798058595236"),
+      ).toBe(true);
+      const url = new URL(href);
+      expect(url.searchParams.get("utm_source")).toBe("meta");
+      expect(url.searchParams.get("fbclid")).toBe("click");
+      expect(url.searchParams.get("gateway")).toBeNull();
+    });
+    expect((window as Window & { fbq?: ReturnType<typeof vi.fn> }).fbq).toHaveBeenCalledTimes(1);
+    expect((window as Window & { fbq?: ReturnType<typeof vi.fn> }).fbq).toHaveBeenCalledWith(
+      "track",
+      "InitiateCheckout",
+      { value: 77, currency: "USD" },
+      expect.objectContaining({ eventID: expect.stringMatching(/^ic_77_/) }),
+    );
+    unmount();
+  });
+
   it.each([
     ["seed", "27", "plan_DEt9VeGJo2lnE"],
     ["roots", "47", "plan_QSznw7Pz2QRAa"],
@@ -202,14 +243,17 @@ describe("branded embedded checkout", () => {
 });
 
 describe("offer checkout routes", () => {
-  it("sends each of the four kits to its embedded checkout path", () => {
+  it("sends each of the four kits to its KashPay checkout handoff", () => {
     window.history.pushState({}, "", "/offer?utm_source=meta&fbclid=click");
     render(<OfferPage />);
     for (const tier of ["27", "47", "77", "100"]) {
       const link = screen.getByRole("link", {
         name: new RegExp(`Choose this Seed – \\$${tier} USD`),
       });
-      expect(link).toHaveAttribute("href", `/checkout/${tier}?utm_source=meta&fbclid=click`);
+      expect(link).toHaveAttribute(
+        "href",
+        `/checkout/${tier}?utm_source=meta&fbclid=click&gateway=kashpay`,
+      );
     }
   });
 
