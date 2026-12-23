@@ -46,6 +46,22 @@
 
   function emptyState() { return { first: 0, front: [], upsell: [] }; }
 
+  var PENDING_KEY = "faith_kashpay_pending";
+  var PENDING_TTL_MS = 6 * 60 * 60 * 1000;
+
+  function readPending(storage, now) {
+    try {
+      var saved = JSON.parse(storage.getItem(PENDING_KEY) || "null");
+      if (!saved || typeof saved.step !== "string" || !saved.t) return null;
+      if (now - Number(saved.t) > PENDING_TTL_MS) return null;
+      return { step: saved.step, t: Number(saved.t) };
+    } catch (e) { return null; }
+  }
+
+  function clearPending(storage) {
+    try { storage.removeItem(PENDING_KEY); } catch (e) { /* ignore */ }
+  }
+
   function loadState(storage) {
     var state = emptyState();
     try {
@@ -92,7 +108,10 @@
 
     var p = new URLSearchParams(input.search || "");
     // Links we send in delivery emails and on confirmation pages are visits, not purchases.
-    if (p.get("delivery") === "1") return null;
+    var pending = readPending(input.storage, input.now);
+    // Links we send in delivery emails and on confirmation pages are visits, not purchases.
+    // A KashPay Holy Seals return uses the same delivery=1 flag, so a fresh pending step still counts.
+    if (p.get("delivery") === "1" && !(pending && pending.step === "protection" && page === "faith-app")) return null;
     // Whop appends status after an off-site step. A decline or cancel is not a sale.
     var outcome = String(p.get("status") || "").trim().toLowerCase();
     if (outcome === "failed" || outcome === "canceled") return null;
@@ -123,12 +142,32 @@
       return { name: "UpsellPurchase", eventId: upsellId, value: upsellValue, upsell: key, state: state };
     }
 
+    if (pending && pending.step !== "front") {
+      var pendingPage = pending.step === "activation" || pending.step === "activationDiscount"
+        ? "faith-journey"
+        : pending.step === "journey"
+          ? "faith-protection"
+          : pending.step === "protection"
+            ? "faith-app"
+            : "";
+      if (page === pendingPage) {
+        var pendingValue = pending.step === "activationDiscount" ? 47 : (UPSELL_VALUES[pending.step] || 0);
+        var pendingId = "kashpay-" + pending.step + "-" + pending.t;
+        var pendingMark = pending.step + ":" + pendingId;
+        if (state.upsell.indexOf(pendingMark) !== -1) return null;
+        state.upsell.push(pendingMark);
+        clearPending(input.storage);
+        return { name: "UpsellPurchase", eventId: pendingId, value: pendingValue, upsell: pending.step, state: state };
+      }
+    }
+
     if (isUpsellPage) return null;
-    if (!paid && !orderId) return null;
+    if (!paid && !orderId && !(pending && pending.step === "front" && page === "faith-activation")) return null;
     // The real order amount when the URL has it; the chosen kit only as a fallback.
     var value = urlAmount || firstUsd([p.get("amt"), p.get("seed"), input.fallbackSeed]);
     if (!value) return null;
     var eventId;
+    if (pending && pending.step === "front" && page === "faith-activation") clearPending(input.storage);
     if (orderId) {
       if (frontFired(orderId)) return null;
       eventId = orderId;
@@ -154,7 +193,7 @@
     var storage = win.localStorage;
     var seed = null;
     try { seed = storage.getItem("faith_selected_seed"); } catch (e) { seed = null; }
-    var d = decide({ pathname: win.location.pathname, search: win.location.search, state: loadState(storage), now: now, fallbackSeed: seed });
+    var d = decide({ pathname: win.location.pathname, search: win.location.search, state: loadState(storage), now: now, fallbackSeed: seed, storage: storage });
     if (!d) return null;
     // Record before sending: a page and the frame inside it share this storage, so only one of them sends.
     if (!saveState(storage, d.state)) return null;

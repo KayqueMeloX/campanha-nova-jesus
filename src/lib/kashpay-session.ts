@@ -17,6 +17,7 @@ import { prefersWhopUpsell, whopArrivalFromSearch } from "@/lib/whop-links";
  */
 export const KASHPAY_GATEWAY_KEY = "faith_checkout_gateway";
 export const KASHPAY_TRACKING_KEY = "faith_checkout_tracking";
+export const KASHPAY_PENDING_KEY = "faith_kashpay_pending";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
 
 const TRACKING_KEYS = [
@@ -93,6 +94,15 @@ function collectTracking(search: string): URLSearchParams {
   return merged;
 }
 
+/** Marks the checkout the buyer just left, so the bare KashPay return can fire the pixel. */
+export function rememberKashPayPending(step: "front" | UpsellKey): void {
+  try {
+    localStorage.setItem(KASHPAY_PENDING_KEY, JSON.stringify({ step, t: Date.now() }));
+  } catch {
+    // Storage can be blocked; the webhook still records the sale.
+  }
+}
+
 /** Persist KashPay as the live gateway and keep campaign params for the bare return URLs. */
 export function rememberKashPayVisit(search = ""): void {
   const tracking = collectTracking(search);
@@ -160,6 +170,7 @@ export function kashpayUpsellHref(step: UpsellKey, search: string): string {
 export function followKashPayUpsell(e: MouseEvent<HTMLAnchorElement>, plan: UpsellKey): void {
   e.preventDefault();
   rememberKashPayVisit(typeof window === "undefined" ? "" : window.location.search);
+  rememberKashPayPending(plan);
   const href = e.currentTarget.href;
   const value = UPSELL_VALUES[plan];
   const eventId = `ic_${plan}_${Date.now()}`;

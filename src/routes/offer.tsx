@@ -1,7 +1,7 @@
 import { rememberCheckoutOrigin } from "@/lib/checkout-back";
 import { MUNDPAY_LINKS, gatewayCopy } from "@/lib/checkout-links";
 import { kashpayCheckoutUrl, offerCheckoutPath } from "@/lib/kashpay-links";
-import { rememberKashPayVisit } from "@/lib/kashpay-session";
+import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -116,6 +116,7 @@ export function OfferPage() {
     } catch (err) {}
     rememberCheckoutOrigin(window.location.href);
     rememberKashPayVisit(window.location.search);
+    rememberKashPayPending("front");
 
     // InitiateCheckout (Pixel + UTMify) fires once, on /checkout, to avoid double counting.
 

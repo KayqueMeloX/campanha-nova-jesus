@@ -7,7 +7,7 @@ import {
   isKashPayFrontCheckout,
   kashpayCheckoutUrl,
 } from "@/lib/kashpay-links";
-import { rememberKashPayVisit } from "@/lib/kashpay-session";
+import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
 import { whopEmbedPlanId } from "@/lib/whop-embed";
 import { useEffect, useState } from "react";
 import {
@@ -92,7 +92,10 @@ function HostedCheckoutRedirect({
   useEffect(() => {
     if (!active || typeof window === "undefined") return undefined;
     const search = window.location.search || "";
-    if (destination === "kashpay") rememberKashPayVisit(search);
+    if (destination === "kashpay") {
+      rememberKashPayVisit(search);
+      rememberKashPayPending("front");
+    }
     const params = new URLSearchParams(search);
     const seed = checkoutTier(params, tier);
     const baseStripe =

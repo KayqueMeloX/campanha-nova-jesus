@@ -40,6 +40,10 @@ use the editor.
 - Keep the Sanctuary lifetime offer on `/faith-journey` with its existing VSL and timed reveal; its decline continues to `/faith-protection`, preserving the three-step funnel.
 - VIP Blessing collections (`vip147`/`vip197`/`vip297`) stay on their Mundpay checkouts until matching Whop plans exist; do not invent Whop ids for them.
 
+## KashPay sales webhook
+- KashPay postbacks go to `/api/public/kashpay-webhook` and are verified with `KASHPAY_WEBHOOK_SECRET` (`X-KashPay-Signature: sha256=` HMAC-SHA256 of the raw body). `order.paid` reuses the same delivery path as Whop. Duplicate `order.paid` events must not send a second access email. Refund and chargeback events are acknowledged and do not deliver.
+- KashPay thank-you redirects happen only after `status=paid` and do not append the order id. The browser remembers a pending KashPay step so Purchase / UpsellPurchase can still fire on the bare return.
+
 ## Whop sales webhook
 - Whop postbacks go to `/api/public/whop-webhook` and are verified with `WHOP_WEBHOOK_SECRET` (Standard Webhooks). Delivery, Meta CAPI, UTMify and Brevo reuse the same product mapping as Mundpay; the Whop payment id is the Meta event id. Duplicate `payment.succeeded` events must not send a second access email.
 - 1-click upsells post to `/api/public/whop-upsell` and charge the saved Whop card; any miss falls back to the hosted Whop checkout for that plan.
