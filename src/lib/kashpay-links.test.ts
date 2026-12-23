@@ -47,7 +47,7 @@ describe("offer KashPay handoff", () => {
       "/checkout/100?utm_source=meta&fbclid=click&gateway=kashpay",
     );
   });
-  it("treats a White Page checkout visit as Whop unless the offer marker is present", () => {
+  it("treats an unmarked checkout visit as Whop unless the KashPay marker is present", () => {
     expect(isKashPayFrontCheckout("", "27")).toBe(false);
     expect(isKashPayFrontCheckout("?utm_source=meta", "47")).toBe(false);
     expect(isKashPayFrontCheckout("?gateway=kashpay", "77")).toBe(true);

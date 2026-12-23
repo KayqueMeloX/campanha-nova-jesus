@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { BookCard } from "@/components/store/BookCard";
 import { STORE_BOOKS } from "@/components/store/catalog";
 import { OFFER_KITS } from "@/lib/offer-kits";
 
@@ -38,8 +41,21 @@ describe("White Page copy", () => {
 
   it("does not put quiz, countdown or income claims on the root page", () => {
     expect(source).not.toMatch(/\/quiz/);
+    expect(source).not.toMatch(/\/offer/);
     expect(source).not.toMatch(/countdown|limited time|only \d+ left/i);
     expect(source).not.toMatch(/miracle|get rich|income|make money|prosperity gospel/i);
+  });
+
+  it("sends each collection Buy now button through the KashPay checkout handoff", () => {
+    window.history.replaceState({}, "", "/?utm_source=meta&fbclid=click");
+    for (const book of STORE_BOOKS) {
+      const { unmount } = render(createElement(BookCard, { book }));
+      expect(screen.getByRole("link", { name: "Buy now" })).toHaveAttribute(
+        "href",
+        `/checkout/${book.plan}?utm_source=meta&fbclid=click&gateway=kashpay`,
+      );
+      unmount();
+    }
   });
 
   it("keeps the public White Page title and legal footer", () => {

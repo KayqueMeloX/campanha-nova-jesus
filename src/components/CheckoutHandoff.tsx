@@ -30,7 +30,7 @@ function currentSearch(search: string | undefined): string {
   return window.location.search;
 }
 
-/** Front kits stay on the embedded Whop page, except /offer visits marked for KashPay. */
+/** Front kits stay on the embedded Whop page, except visits marked for KashPay. */
 export function CheckoutHandoff({ tier, search }: CheckoutHandoffProps) {
   const rawSearch = currentSearch(search);
   if (isKashPayFrontCheckout(rawSearch, tier) && kashpayDestination(rawSearch, tier)) {

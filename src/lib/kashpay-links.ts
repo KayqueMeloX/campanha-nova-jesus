@@ -1,9 +1,9 @@
 import { checkoutPath, frontCheckoutTier, isFrontCheckoutTier } from "@/lib/checkout-path";
 
 /**
- * KashPay hosted checkouts for the four /offer front kits.
+ * KashPay hosted checkouts for the four front kits on `/offer` and the White Page `/`.
  * KashPay cannot be framed (`X-Frame-Options: DENY`), so /checkout redirects here.
- * White Page `/checkout/<tier>` visits stay on Whop unless `gateway=kashpay` is present.
+ * A `/checkout/<tier>` visit stays on Whop unless `gateway=kashpay` is present.
  */
 export const KASHPAY_GATEWAY = "kashpay";
 
@@ -52,7 +52,7 @@ export function isKashPayFrontCheckout(search: string, tier?: string): boolean {
   return Boolean(frontCheckoutTier(tier) || isFrontCheckoutTier(tier));
 }
 
-/** /offer buy buttons keep the /checkout/<tier> handoff and mark the KashPay gateway. */
+/** Front-kit buy buttons keep the /checkout/<tier> handoff and mark the KashPay gateway. */
 export function offerCheckoutPath(tier: string, search = ""): string {
   const path = checkoutPath(tier, search);
   const url = new URL(path, "https://checkout.invalid");
