@@ -15,6 +15,7 @@ export const KASHPAY_FRONT_LINKS: Readonly<Record<"27" | "47" | "77" | "100", st
 };
 
 export const KASHPAY_PAYMENTS_COPY = "Payments are processed securely by KashPay.";
+export const KASHPAY_CHARGED_COPY = "Your payment was processed securely by KashPay.";
 
 export type KashPayUpsellKey = "activation" | "activationDiscount" | "journey" | "protection";
 

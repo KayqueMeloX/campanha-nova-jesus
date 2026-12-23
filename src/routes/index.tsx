@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookCard } from "@/components/store/BookCard";
 import { STORE_BOOKS } from "@/components/store/catalog";
-import { gatewayCopy } from "@/lib/checkout-links";
+import { KASHPAY_PAYMENTS_COPY } from "@/lib/kashpay-links";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "My Faith Sanctuary — Christian Devotional E-books";
@@ -39,7 +39,7 @@ const STEPS = [
   },
   {
     title: "2. Pay on the secure checkout",
-    text: "Checkout opens on this site and is processed by Whop. You can review the collection and price before paying.",
+    text: "Checkout opens on this site and is processed by KashPay. You can review the collection and price before paying.",
   },
   {
     title: "3. Download and open the members area",
@@ -70,7 +70,7 @@ const FAQ = [
   },
   {
     q: "Who processes the payment?",
-    a: "Payments are processed securely by Whop. My Faith Sanctuary does not store full card numbers on this website.",
+    a: "Payments are processed securely by KashPay. My Faith Sanctuary does not store full card numbers on this website.",
   },
 ];
 
@@ -164,7 +164,7 @@ function WhitePage() {
 
       <footer className="border-t border-[#e4d7bf] bg-[#fffaf1]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#6f5b3e]">
-          <p>© 2026 My Faith Sanctuary. Digital products only — nothing is shipped. {gatewayCopy().payments}</p>
+          <p>© 2026 My Faith Sanctuary. Digital products only — nothing is shipped. {KASHPAY_PAYMENTS_COPY}</p>
           <p>
             Support: <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">{SUPPORT_EMAIL}</a>
           </p>

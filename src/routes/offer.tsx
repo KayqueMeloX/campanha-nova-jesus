@@ -1,6 +1,6 @@
 import { rememberCheckoutOrigin } from "@/lib/checkout-back";
-import { MUNDPAY_LINKS, gatewayCopy } from "@/lib/checkout-links";
-import { kashpayCheckoutUrl, offerCheckoutPath } from "@/lib/kashpay-links";
+import { MUNDPAY_LINKS } from "@/lib/checkout-links";
+import { KASHPAY_PAYMENTS_COPY, kashpayCheckoutUrl, offerCheckoutPath } from "@/lib/kashpay-links";
 import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -253,7 +253,7 @@ export function OfferPage() {
               <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
               <a href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms of Use</a>
             </nav>
-            <p>Digital product: immediate access to the members area and by email after payment. {gatewayCopy().payments}</p>
+            <p>Digital product: immediate access to the members area and by email after payment. {KASHPAY_PAYMENTS_COPY}</p>
             <p className="mx-auto mt-3 max-w-xl italic">
               Inspirational and spiritual content for personal reflection. Results vary from person to person. This is not
               financial, medical, legal or professional advice, and no specific outcome is promised.

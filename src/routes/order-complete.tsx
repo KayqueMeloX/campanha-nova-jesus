@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { gatewayCopy } from "@/lib/checkout-links";
+import { KASHPAY_CHARGED_COPY } from "@/lib/kashpay-links";
+import { prefersKashPayUpsell } from "@/lib/kashpay-session";
 import { deliveryFor } from "@/lib/order-delivery";
 import { getDeliveryAccess } from "@/lib/delivery.functions";
 
@@ -42,6 +45,10 @@ function OrderComplete() {
   const access = Route.useLoaderData();
   const pdfUrl = `/media/ebooks/${d.pdf}`;
   const appUrl = access.gating ? access.appUrl ?? "/support" : "/faith-app?paid=true&delivery=1";
+  const [chargedBy, setChargedBy] = useState(gatewayCopy().chargedBy);
+  useEffect(() => {
+    if (prefersKashPayUpsell(window.location.search)) setChargedBy(KASHPAY_CHARGED_COPY);
+  }, []);
   return (
     <div className="theme-sanctuary min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-xl px-4 py-12">
@@ -91,7 +98,7 @@ function OrderComplete() {
         </section>
 
         <section className="mt-6 space-y-2 text-sm text-muted-foreground">
-          <p><strong className="text-foreground">Billing:</strong> {gatewayCopy().chargedBy}</p>
+          <p><strong className="text-foreground">Billing:</strong> {chargedBy}</p>
           <p><strong className="text-foreground">30-day money-back guarantee:</strong> If you are not satisfied, request a full refund within 30 days of purchase. See our <a href="/refund" className="underline">Refund Policy</a>.</p>
           <p><strong className="text-foreground">Support:</strong> Email <a href="mailto:support.fakko.solutions@gmail.com" className="underline">support.fakko.solutions@gmail.com</a> or use our <a href="/support" className="underline">support page</a>. We reply within 24 hours.</p>
           <p><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a></p>
