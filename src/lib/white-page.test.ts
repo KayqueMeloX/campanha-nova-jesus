@@ -36,7 +36,10 @@ describe("White Page copy", () => {
     expect(source).toContain('href="/support"');
     expect(source).toContain('href="/privacy"');
     expect(source).toContain('href="/terms"');
-    expect(source).toContain("gatewayCopy().payments");
+    expect(source).toContain("KASHPAY_PAYMENTS_COPY");
+    expect(source).toContain("processed by KashPay");
+    expect(source).toContain("Payments are processed securely by KashPay.");
+    expect(source).not.toContain("Whop");
   });
 
   it("does not put quiz, countdown or income claims on the root page", () => {
@@ -56,6 +59,12 @@ describe("White Page copy", () => {
       );
       unmount();
     }
+  });
+
+  it("names KashPay as the processor on the offer page", () => {
+    const offer = readFileSync("src/routes/offer.tsx", "utf8");
+    expect(offer).toContain("KASHPAY_PAYMENTS_COPY");
+    expect(offer).not.toContain("gatewayCopy().payments");
   });
 
   it("keeps the public White Page title and legal footer", () => {

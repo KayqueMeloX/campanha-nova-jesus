@@ -1,6 +1,8 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { VslPlayer } from "./VslPlayer";
 import { gatewayCopy } from "@/lib/checkout-links";
+import { KASHPAY_PAYMENTS_COPY } from "@/lib/kashpay-links";
+import { prefersKashPayUpsell } from "@/lib/kashpay-session";
 import { rememberPurchase } from "@/lib/upsell-flow";
 
 export interface UpsellShellProps {
@@ -17,10 +19,12 @@ export interface UpsellShellProps {
 /** Shared layout for upsell pages: warning bar, headline, optional VSL with timed offer reveal. */
 export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter = 0, children }: UpsellShellProps) {
   const [revealed, setRevealed] = useState(!videoSrc || revealAfter <= 0);
+  const [billing, setBilling] = useState(gatewayCopy().billing);
 
   useEffect(() => {
     // Meta events for this page come from /purchase-tracker.js, loaded once in the root layout.
     rememberPurchase(window.location.search);
+    if (prefersKashPayUpsell(window.location.search)) setBilling(KASHPAY_PAYMENTS_COPY);
   }, []);
 
   return (
@@ -44,7 +48,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
         </div>
       </main>
       <footer className="pb-8 text-center text-xs text-muted-foreground">
-        <p>{gatewayCopy().billing}</p>
+        <p>{billing}</p>
         <p className="mt-1">Your product download link is sent to your checkout email. 30-day money-back guarantee.</p>
         <p className="mt-2"><a href="/terms" className="underline">Terms</a> · <a href="/privacy" className="underline">Privacy</a> · <a href="/refund" className="underline">Refund</a></p>
       </footer>
