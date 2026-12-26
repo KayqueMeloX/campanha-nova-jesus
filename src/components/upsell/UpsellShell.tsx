@@ -21,6 +21,10 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
   const [revealed, setRevealed] = useState(!videoSrc || revealAfter <= 0);
   const [billing, setBilling] = useState(gatewayCopy().billing);
 
+  const revealIfReady = (seconds: number) => {
+    if (!revealed && seconds >= revealAfter) setRevealed(true);
+  };
+
   useEffect(() => {
     // Meta events for this page come from /purchase-tracker.js, loaded once in the root layout.
     rememberPurchase(window.location.search);
@@ -39,12 +43,21 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">{eyebrow}</p>
         <h1 className="mt-3 text-3xl font-bold leading-tight md:text-4xl">{title}</h1>
         {videoSrc && (
-          <VslPlayer src={videoSrc} poster={videoPoster} onProgress={(t) => { if (!revealed && t >= revealAfter) setRevealed(true); }} />
+          <VslPlayer
+            src={videoSrc}
+            poster={videoPoster}
+            onProgress={revealIfReady}
+            onError={() => setRevealed(true)}
+          />
         )}
         <div className="mt-8">
-          {revealed ? children : (
+          {!revealed && (
             <p className="text-sm text-muted-foreground">Keep watching — your next step will appear below the video.</p>
           )}
+          {/* Keep buy anchors in the DOM so KashPay and 1-click checkouts can resolve them before the VSL reveal. */}
+          <div className={revealed ? "block" : "hidden"} hidden={!revealed}>
+            {children}
+          </div>
         </div>
       </main>
       <footer className="pb-8 text-center text-xs text-muted-foreground">

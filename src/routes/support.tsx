@@ -5,7 +5,8 @@ export const Route = createFileRoute("/support")({
   component: Support,
   head: () => ({
     meta: [
-      { title: "Customer Support — Plan Faith" },
+      { title: "Customer Support — My Faith Sanctuary" },
+      { name: "description", content: "Contact My Faith Sanctuary about an order or a download." },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

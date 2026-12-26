@@ -5,7 +5,7 @@ export const Route = createFileRoute("/entregavel")({
   component: EntregavelView,
   head: () => ({
     meta: [
-      { title: "Entregável | Plan Faith Sanctuary" },
+      { title: "Entregável | My Faith Sanctuary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       {
         name: "description",

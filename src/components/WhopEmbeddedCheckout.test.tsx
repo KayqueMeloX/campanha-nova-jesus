@@ -242,10 +242,18 @@ describe("branded embedded checkout", () => {
   });
 });
 
+function revealOfferPitch(container: HTMLElement) {
+  const video = container.querySelector("video");
+  if (!video) throw new Error("The offer video must exist");
+  Object.defineProperty(video, "currentTime", { configurable: true, value: 90 });
+  fireEvent.timeUpdate(video);
+}
+
 describe("offer checkout routes", () => {
   it("sends each of the four kits to its KashPay checkout handoff", () => {
     window.history.pushState({}, "", "/offer?utm_source=meta&fbclid=click");
-    render(<OfferPage />);
+    const { container } = render(<OfferPage />);
+    revealOfferPitch(container);
     for (const tier of ["27", "47", "77", "100"]) {
       const link = screen.getByRole("link", {
         name: new RegExp(`Choose this Seed – \\$${tier} USD`),
@@ -259,7 +267,8 @@ describe("offer checkout routes", () => {
 
   it("remembers the offer URL so Back from checkout can restore it", () => {
     window.history.pushState({}, "", "/offer?utm_source=meta&fbclid=click");
-    render(<OfferPage />);
+    const { container } = render(<OfferPage />);
+    revealOfferPitch(container);
     fireEvent.click(screen.getByRole("link", { name: /Choose this Seed – \$47 USD/ }));
     expect(window.sessionStorage.getItem(CHECKOUT_ORIGIN_KEY)).toBe(
       "/offer?utm_source=meta&fbclid=click",

@@ -5,7 +5,7 @@ export const Route = createFileRoute("/membros")({
   component: MembrosView,
   head: () => ({
     meta: [
-      { title: "Área de Membros | Plan Faith Sanctuary" },
+      { title: "Área de Membros | My Faith Sanctuary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       {
         name: "description",

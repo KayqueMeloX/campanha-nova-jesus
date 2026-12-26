@@ -32,7 +32,7 @@ export const Route = createFileRoute("/faith-journey")({
 });
 
 /** Seconds of VSL before the offer appears. */
-const REVEAL_AFTER = 180;
+const REVEAL_AFTER = 60;
 
 const FEATURES = [
   { title: "Sunrise Word", text: "A verse, a short reflection and a declaration to speak over your day — in under 5 minutes." },
