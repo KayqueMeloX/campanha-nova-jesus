@@ -169,14 +169,15 @@ describe("Whop catalog", () => {
     expect(done.searchParams.get("payment_id")).toBe("pay_new");
   });
 
-  it("shows the Whop line on the static offer pages and keeps their buttons on the checkout handoff", () => {
+  it("shows the VendePay line on the static offer pages and keeps their buttons on the VendePay handoff", () => {
     for (const file of ["public/offer.html", "public/offer/index.html"]) {
       const html = readFileSync(file, "utf8");
-      expect(html).toContain("Payments are processed securely by Whop.");
+      expect(html).toContain("Payments are processed securely by VendePay.");
       expect(html).not.toContain("Mundpay");
       expect(html).not.toContain("checkout.mundpay.com");
+      expect(html).not.toContain("Payments are processed securely by Whop.");
       for (const tier of ["27", "47", "77", "100"]) {
-        expect(html).toContain(`href="/checkout?seed=${tier}"`);
+        expect(html).toContain(`href="/checkout/${tier}?gateway=vendepay"`);
       }
     }
   });

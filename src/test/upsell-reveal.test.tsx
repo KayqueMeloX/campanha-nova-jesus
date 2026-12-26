@@ -52,21 +52,45 @@ describe("earlier upsell offers", () => {
     expect(buyControls().length).toBeGreaterThan(0);
   });
 
-  it.each([
-    { route: activation, label: "Yes — add my 90-Day Activation Plan for $97" },
-    { route: journey, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
-    { route: protection, label: "Yes — add the 7 Holy Seals for $47" },
-  ])("reveals $label immediately when the viewer seeks to 60 seconds", ({ route, label }) => {
-    const Page = route.options.component as ComponentType;
+  it.each([activation, journey, protection])(
+    "lets the viewer play and pause without native seek controls",
+    (route) => {
+      const Page = route.options.component as ComponentType;
+      const { container } = render(<Page />);
+      const video = container.querySelector("video");
+      if (!video) throw new Error("The upsell video must exist");
+      expect(video).not.toHaveAttribute("controls");
+      expect(video).toHaveAttribute("playsinline");
+      expect(video).toHaveAttribute("disablepictureinpicture");
+      expect(video.getAttribute("controlslist")).toContain("nodownload");
+      expect(video.getAttribute("controlslist")).toContain("noplaybackrate");
+    },
+  );
+
+  it("snaps a skip-ahead seek back so the offer cannot be revealed early", () => {
+    const Page = activation.options.component as ComponentType;
     const { container } = render(<Page />);
     const video = container.querySelector("video");
     if (!video) throw new Error("The upsell video must exist");
-    Object.defineProperty(video, "currentTime", { configurable: true, value: 61 });
-    fireEvent.seeked(video);
+    let currentTime = 10;
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      get: () => currentTime,
+      set: (value: number) => {
+        currentTime = value;
+      },
+    });
+    fireEvent.timeUpdate(video);
+    currentTime = 60;
+    fireEvent.seeking(video);
+    expect(currentTime).toBe(10);
+    fireEvent.timeUpdate(video);
     expect(
-      screen.queryAllByRole("link", { name: label }).length +
-        screen.queryAllByRole("button", { name: label }).length,
-    ).toBeGreaterThan(0);
+      screen.queryAllByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
+    ).toHaveLength(0);
+    expect(
+      screen.getByText("Keep watching — your next step will appear below the video."),
+    ).toBeInTheDocument();
   });
 
   it.each([

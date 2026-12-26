@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { UPSELL_VALUES } from "@/lib/checkout-links";
 import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
 import {
@@ -52,9 +52,27 @@ function currentSearch(): string {
   return search;
 }
 
+const VIP_SEEK_TOLERANCE_SECONDS = 0.45;
+const VIP_SEEK_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+  "j",
+  "J",
+  "l",
+  "L",
+]);
+
 export function VipBlessingPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const watchedTime = useRef(0);
   const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -79,12 +97,48 @@ export function VipBlessingPage() {
     const play = video.play();
     if (play && play.catch) play.catch(() => {});
     setStarted(true);
+    setPaused(false);
+  };
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video || !started) return;
+    if (video.paused) {
+      const play = video.play();
+      if (play && play.catch) play.catch(() => {});
+      setPaused(false);
+    } else {
+      video.pause();
+      setPaused(true);
+    }
+  };
+
+  const rememberWatched = (video: HTMLVideoElement) => {
+    if (video.seeking) return;
+    if (video.currentTime + VIP_SEEK_TOLERANCE_SECONDS >= watchedTime.current) {
+      watchedTime.current = Math.max(watchedTime.current, video.currentTime);
+    }
+  };
+
+  const lockSeek = (video: HTMLVideoElement) => {
+    const allowed = watchedTime.current;
+    if (
+      video.currentTime > allowed + VIP_SEEK_TOLERANCE_SECONDS ||
+      video.currentTime + VIP_SEEK_TOLERANCE_SECONDS < allowed
+    ) {
+      video.currentTime = allowed;
+    }
   };
 
   const onTimeUpdate = () => {
     const video = videoRef.current;
-    if (!video || revealed) return;
-    if (video.currentTime >= VIP_REVEAL_SECONDS) unlock();
+    if (!video) return;
+    rememberWatched(video);
+    if (!revealed && video.currentTime >= VIP_REVEAL_SECONDS) unlock();
+  };
+
+  const blockSeekKeys = (event: KeyboardEvent<HTMLVideoElement>) => {
+    if (VIP_SEEK_KEYS.has(event.key)) event.preventDefault();
   };
 
   const checkoutHref = (key: VipKey) => vipCheckoutHref(key, search);
@@ -132,12 +186,22 @@ export function VipBlessingPage() {
             poster={VIP_VIDEO_POSTER}
             playsInline
             preload="metadata"
-            controls={started}
+            controls={false}
+            disablePictureInPicture
+            controlsList="nodownload noplaybackrate noremoteplayback"
+            onContextMenu={(event) => event.preventDefault()}
+            onClick={started ? togglePlayback : undefined}
+            onKeyDown={blockSeekKeys}
+            onSeeking={(event) => lockSeek(event.currentTarget)}
+            onSeeked={(event) => lockSeek(event.currentTarget)}
             onTimeUpdate={onTimeUpdate}
-            onSeeked={onTimeUpdate}
+            onPlay={() => setPaused(false)}
+            onPause={() => {
+              if (started) setPaused(true);
+            }}
             onError={unlock}
             onEnded={unlock}
-            className="h-full w-full object-cover"
+            className="h-full w-full cursor-pointer object-cover"
           />
           {!started && (
             <button
@@ -149,6 +213,16 @@ export function VipBlessingPage() {
               <span className="max-w-sm rounded-xl bg-[#b88812] px-5 py-3 text-base font-bold text-[#fffaf0] shadow-lg">
                 Tap to Watch Your Private Blessing Message
               </span>
+            </button>
+          )}
+          {started && paused && (
+            <button
+              type="button"
+              onClick={togglePlayback}
+              aria-label="Resume video"
+              className="absolute inset-0 flex items-center justify-center bg-[#0d1730]/40"
+            >
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
             </button>
           )}
         </div>
