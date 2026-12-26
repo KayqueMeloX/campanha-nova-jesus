@@ -77,7 +77,7 @@ export const Route = createFileRoute("/offer")({
   component: OfferPage,
   head: () => ({
     meta: [
-      { title: "Your Divine Manifestation Script — Plan Faith" },
+      { title: "Your Divine Manifestation Script — My Faith Sanctuary" },
       { name: "description", content: "Choose your Seed of Faith prayer kit: Sacred Prayers guide, 3 free bonus guides and the members app, with a 30-day guarantee." },
       { property: "og:title", content: "Seed of Faith — Choose Your Prayer Kit" },
       { property: "og:description", content: "Sacred Prayers guide, 3 free bonus guides and the members app, delivered after payment approval." },

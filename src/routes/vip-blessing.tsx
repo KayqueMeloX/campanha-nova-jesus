@@ -134,6 +134,8 @@ export function VipBlessingPage() {
             preload="metadata"
             controls={started}
             onTimeUpdate={onTimeUpdate}
+            onSeeked={onTimeUpdate}
+            onError={unlock}
             onEnded={unlock}
             className="h-full w-full object-cover"
           />

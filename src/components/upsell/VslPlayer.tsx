@@ -5,17 +5,24 @@ export interface VslPlayerProps {
   poster?: string | undefined;
   /** Called on every time update with the current second. */
   onProgress?: (seconds: number) => void;
+  /** Called when the video cannot load, so the offer is never stuck hidden. */
+  onError?: () => void;
 }
 
 /**
  * VTurb-style sales video: autoplays muted, no seek controls, a big
  * "click to listen" overlay that restarts with sound, and a smooth fake progress bar.
  */
-export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
+export function VslPlayer({ src, poster, onProgress, onError }: VslPlayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
   const [pct, setPct] = useState(0);
+
+  const reportProgress = (video: HTMLVideoElement) => {
+    onProgress?.(video.currentTime);
+    if (video.duration) setPct(Math.sqrt(video.currentTime / video.duration) * 100);
+  };
 
   const unmute = () => {
     const v = ref.current;
@@ -41,15 +48,19 @@ export function VslPlayer({ src, poster, onProgress }: VslPlayerProps) {
         muted
         playsInline
         preload="auto"
+        controls={false}
         disablePictureInPicture
         controlsList="nodownload noplaybackrate noremoteplayback"
         onContextMenu={(e) => e.preventDefault()}
         onClick={muted ? unmute : toggle}
         onTimeUpdate={(e) => {
-          const v = e.currentTarget;
-          onProgress?.(v.currentTime);
-          // Fast-start curve: the bar looks quicker early on, like VTurb.
-          if (v.duration) setPct(Math.sqrt(v.currentTime / v.duration) * 100);
+          reportProgress(e.currentTarget);
+        }}
+        onSeeked={(e) => {
+          reportProgress(e.currentTarget);
+        }}
+        onError={() => {
+          onError?.();
         }}
         className="h-full w-full cursor-pointer object-cover"
       />

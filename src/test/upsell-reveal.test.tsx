@@ -4,10 +4,13 @@ import type { ComponentType } from "react";
 import { Route as activation } from "@/routes/faith-activation";
 import { Route as journey } from "@/routes/faith-journey";
 import { Route as protection } from "@/routes/faith-protection";
+import { KASHPAY_GATEWAY_KEY, rememberKashPayVisit } from "@/lib/kashpay-session";
+import { KASHPAY_UPSELL_LINKS } from "@/lib/kashpay-links";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
   useNavigate: () => vi.fn(),
+  redirect: (options: unknown) => options,
 }));
 vi.mock("@/lib/upsell-flow", () => ({
   rememberPurchase: vi.fn(),
@@ -19,13 +22,15 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
   window.sessionStorage.clear();
+  document.cookie = `${KASHPAY_GATEWAY_KEY}=; Path=/; Max-Age=0`;
+  window.history.replaceState({}, "", "/");
 });
 
 describe("earlier upsell offers", () => {
   it.each([
-    { route: activation, seconds: 120, label: "Yes — add my 90-Day Activation Plan for $97" },
-    { route: journey, seconds: 180, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
-    { route: protection, seconds: 120, label: "Yes — add the 7 Holy Seals for $47" },
+    { route: activation, seconds: 60, label: "Yes — add my 90-Day Activation Plan for $97" },
+    { route: journey, seconds: 60, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
+    { route: protection, seconds: 60, label: "Yes — add the 7 Holy Seals for $47" },
   ])("reveals $label at $seconds seconds of video, not before", ({ route, seconds, label }) => {
     const Page = route.options.component as ComponentType;
     const { container } = render(<Page />);
@@ -45,5 +50,80 @@ describe("earlier upsell offers", () => {
     Object.defineProperty(video, "currentTime", { configurable: true, value: 0 });
     fireEvent.timeUpdate(video);
     expect(buyControls().length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    { route: activation, label: "Yes — add my 90-Day Activation Plan for $97" },
+    { route: journey, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
+    { route: protection, label: "Yes — add the 7 Holy Seals for $47" },
+  ])("reveals $label immediately when the viewer seeks to 60 seconds", ({ route, label }) => {
+    const Page = route.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 61 });
+    fireEvent.seeked(video);
+    expect(
+      screen.queryAllByRole("link", { name: label }).length +
+        screen.queryAllByRole("button", { name: label }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it.each([
+    { route: activation, label: "Yes — add my 90-Day Activation Plan for $97" },
+    { route: journey, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
+    { route: protection, label: "Yes — add the 7 Holy Seals for $47" },
+  ])("reveals $label if the upsell video fails to load", ({ route, label }) => {
+    const Page = route.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    expect(
+      screen.queryAllByRole("link", { name: label }).length +
+        screen.queryAllByRole("button", { name: label }).length,
+    ).toBe(0);
+    fireEvent.error(video);
+    expect(
+      screen.queryAllByRole("link", { name: label }).length +
+        screen.queryAllByRole("button", { name: label }).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe("KashPay upsell buttons", () => {
+  it.each([
+    {
+      route: activation,
+      path: "/faith-activation",
+      label: "Yes — add my 90-Day Activation Plan for $97",
+      href: KASHPAY_UPSELL_LINKS.activation,
+    },
+    {
+      route: journey,
+      path: "/faith-journey",
+      label: "Yes! Claim My Lifetime Sanctuary Pass ($37)",
+      href: KASHPAY_UPSELL_LINKS.journey,
+    },
+    {
+      route: protection,
+      path: "/faith-protection",
+      label: "Yes — add the 7 Holy Seals for $47",
+      href: KASHPAY_UPSELL_LINKS.protection,
+    },
+  ])("keeps $path on its KashPay checkout after the 60-second reveal", ({ route, path, label, href }) => {
+    rememberKashPayVisit("?utm_source=meta&fbclid=click");
+    window.history.replaceState({}, "", path);
+    const Page = route.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The upsell video must exist");
+    Object.defineProperty(video, "currentTime", { configurable: true, value: 60 });
+    fireEvent.timeUpdate(video);
+    const links = screen.getAllByRole("link", { name: label });
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.getAttribute("href") ?? "").toContain(href);
+    }
+    expect(screen.getByText("Payments are processed securely by KashPay.")).toBeInTheDocument();
   });
 });

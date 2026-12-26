@@ -5,7 +5,7 @@ export const Route = createFileRoute("/refund")({
   component: Refund,
   head: () => ({
     meta: [
-      { title: "Refund Policy — Plan Faith" },
+      { title: "Refund Policy — My Faith Sanctuary" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
     ],
   }),

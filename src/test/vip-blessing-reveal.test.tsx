@@ -17,7 +17,7 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
   });
 
   it("hides the three plan cards until the VSL pitch, then keeps them unlocked", () => {
-    expect(VIP_REVEAL_SECONDS).toBe(48);
+    expect(VIP_REVEAL_SECONDS).toBe(60);
     const Page = vipBlessing.options.component as ComponentType;
     const { container } = render(<Page />);
     expect(screen.getByText("Tap to Watch Your Private Blessing Message")).toBeTruthy();

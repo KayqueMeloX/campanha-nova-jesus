@@ -82,7 +82,7 @@ function FaithActivation() {
       title={<>Watch this short message from the Archangel <span className="text-primary">before you continue.</span></>}
       videoSrc={vslVideo}
       videoPoster={vslCover}
-      revealAfter={120}
+      revealAfter={60}
     >
       <OfferCard
         regularPrice="$197"
