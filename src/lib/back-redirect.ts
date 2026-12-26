@@ -1,4 +1,5 @@
 import { checkoutPath } from "./checkout-path";
+import { VENDEPAY_GATEWAY } from "./vendepay-links";
 
 /** Recovery is limited to one display per tab; storage failures leave navigation untouched. */
 export const RECOVERY_USED_KEY = "faith_recovery_used";
@@ -20,6 +21,7 @@ export function recoveryUrl(search: string): string {
 
 export function recoveryCheckoutUrl(search: string): string {
   const params = attributionParams(search);
+  params.set("gateway", VENDEPAY_GATEWAY);
   return checkoutPath("47", params.toString());
 }
 

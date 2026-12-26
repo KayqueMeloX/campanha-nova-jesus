@@ -8,6 +8,12 @@ import {
   kashpayCheckoutUrl,
 } from "@/lib/kashpay-links";
 import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
+import {
+  VENDEPAY_PAYMENTS_COPY,
+  isVendePayFrontCheckout,
+  vendepayCheckoutUrl,
+} from "@/lib/vendepay-links";
+import { rememberVendePayPending, rememberVendePayVisit } from "@/lib/vendepay-session";
 import { whopEmbedPlanId } from "@/lib/whop-embed";
 import { useEffect, useState } from "react";
 import {
@@ -30,11 +36,14 @@ function currentSearch(search: string | undefined): string {
   return window.location.search;
 }
 
-/** Front kits stay on the embedded Whop page, except visits marked for KashPay. */
+type HostedDestination = "vendepay" | "kashpay";
+
+/** Front kits stay on the embedded Whop page, except visits marked for a hosted gateway. */
 export function CheckoutHandoff({ tier, search }: CheckoutHandoffProps) {
   const rawSearch = currentSearch(search);
-  if (isKashPayFrontCheckout(rawSearch, tier) && kashpayDestination(rawSearch, tier)) {
-    return <HostedCheckoutRedirect tier={tier} active destination="kashpay" />;
+  const hosted = hostedDestination(rawSearch, tier);
+  if (hosted) {
+    return <HostedCheckoutRedirect tier={tier} active destination={hosted} />;
   }
   if (tier && whopEmbedPlanId(tier)) return <WhopEmbeddedCheckout tier={tier} search={search} />;
   return <QueryCheckout tier={tier} search={search} />;
@@ -44,10 +53,30 @@ function resolvedTier(search: string, tier: string | undefined): string {
   return checkoutTier(new URLSearchParams(search), tier).trim();
 }
 
+function hostedDestination(search: string, tier: string | undefined): HostedDestination | undefined {
+  const seed = resolvedTier(search, tier);
+  if (isVendePayFrontCheckout(search, tier) && vendepayDestination(search, tier)) return "vendepay";
+  if (isKashPayFrontCheckout(search, tier) && kashpayDestination(search, tier)) return "kashpay";
+  if (!tier && isVendePayFrontCheckout(search) && vendepayCheckoutUrl(seed)) return "vendepay";
+  if (!tier && isKashPayFrontCheckout(search) && kashpayCheckoutUrl(seed)) return "kashpay";
+  return undefined;
+}
+
+function vendepayDestination(search: string, tier: string | undefined): string | undefined {
+  const seed = resolvedTier(search, tier);
+  if (!isFrontCheckoutTier(seed) && !vendepayCheckoutUrl(seed)) return undefined;
+  return vendepayCheckoutUrl(seed);
+}
+
 function kashpayDestination(search: string, tier: string | undefined): string | undefined {
   const seed = resolvedTier(search, tier);
   if (!isFrontCheckoutTier(seed) && !kashpayCheckoutUrl(seed)) return undefined;
   return kashpayCheckoutUrl(seed);
+}
+
+function hostedCheckoutUrl(destination: HostedDestination, seed: string): string {
+  if (destination === "vendepay") return vendepayCheckoutUrl(seed) ?? checkoutLink(seed);
+  return kashpayCheckoutUrl(seed) ?? checkoutLink(seed);
 }
 
 function QueryCheckout({
@@ -67,8 +96,9 @@ function QueryCheckout({
   }, [tier, search]);
   if (seed === null) return <div className="min-h-screen bg-[#0b1224]" aria-busy="true" />;
   const rawSearch = currentSearch(search);
-  if (isKashPayFrontCheckout(rawSearch, seed) && kashpayCheckoutUrl(seed)) {
-    return <HostedCheckoutRedirect tier={tier} active destination="kashpay" />;
+  const hosted = hostedDestination(rawSearch, seed);
+  if (hosted) {
+    return <HostedCheckoutRedirect tier={tier} active destination={hosted} />;
   }
   if (whopEmbedPlanId(seed)) return <WhopEmbeddedCheckout tier={seed} search={search} />;
   return <HostedCheckoutRedirect tier={tier} active />;
@@ -81,27 +111,29 @@ function HostedCheckoutRedirect({
 }: {
   readonly tier?: string | undefined;
   readonly active: boolean;
-  readonly destination?: "kashpay" | undefined;
+  readonly destination?: HostedDestination | undefined;
 }) {
   const [targetUrl, setTargetUrl] = useState(
-    destination === "kashpay"
-      ? (kashpayCheckoutUrl(tier ?? "27") ?? checkoutLink("27"))
+    destination
+      ? hostedCheckoutUrl(destination, tier ?? "27")
       : checkoutLink("27"),
   );
 
   useEffect(() => {
     if (!active || typeof window === "undefined") return undefined;
     const search = window.location.search || "";
-    if (destination === "kashpay") {
+    if (destination === "vendepay") {
+      rememberVendePayVisit(search);
+      rememberVendePayPending("front");
+    } else if (destination === "kashpay") {
       rememberKashPayVisit(search);
       rememberKashPayPending("front");
     }
     const params = new URLSearchParams(search);
     const seed = checkoutTier(params, tier);
-    const baseStripe =
-      destination === "kashpay"
-        ? (kashpayCheckoutUrl(seed.trim()) ?? checkoutLink(seed.trim()))
-        : checkoutLink(seed.trim());
+    const baseStripe = destination
+      ? hostedCheckoutUrl(destination, seed.trim())
+      : checkoutLink(seed.trim());
 
     const forwardParams = new URLSearchParams();
     params.forEach((val, key) => {
@@ -147,6 +179,13 @@ function HostedCheckoutRedirect({
     return () => clearTimeout(timer);
   }, [tier, active, destination]);
 
+  const paymentsCopy =
+    destination === "vendepay"
+      ? VENDEPAY_PAYMENTS_COPY
+      : destination === "kashpay"
+        ? KASHPAY_PAYMENTS_COPY
+        : gatewayCopy().payments;
+
   return (
     <div className="min-h-screen bg-[#0b0c10] text-[#e0e2ec] flex flex-col items-center justify-center p-5 font-sans">
       <div className="bg-[#141721] border border-[#232738] rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
@@ -167,7 +206,7 @@ function HostedCheckoutRedirect({
         </a>
       </div>
       <footer className="mt-8 text-center text-xs text-gray-500 max-w-sm leading-relaxed">
-        <p>{destination === "kashpay" ? KASHPAY_PAYMENTS_COPY : gatewayCopy().payments}</p>
+        <p>{paymentsCopy}</p>
         <p>&copy; 2026 Time to Blessing. All rights reserved.</p>
       </footer>
     </div>

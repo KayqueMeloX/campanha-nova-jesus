@@ -4,6 +4,7 @@
  */
 import { checkoutLink } from "@/lib/checkout-links";
 import { fillStoredTracking } from "@/lib/stripe-attribution";
+import { vendepayVipUrl } from "@/lib/vendepay-links";
 
 export type VipKey = "vip147" | "vip197" | "vip297";
 
@@ -117,9 +118,9 @@ export function vipForPrice(usd: number): VipKey | undefined {
   return VIP_KEYS.find((key) => VIP_TIERS[key].usd === Math.round(usd));
 }
 
-/** Mundpay checkout URL with the visitor's campaign parameters forwarded, matching /offer. */
+/** VendePay checkout URL with the visitor's campaign parameters forwarded, matching /offer. */
 export function vipCheckoutHref(key: VipKey, search = ""): string {
-  const base = checkoutLink(key);
+  const base = vendepayVipUrl(key) ?? checkoutLink(key);
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   fillStoredTracking(params);
   params.delete("unlock");

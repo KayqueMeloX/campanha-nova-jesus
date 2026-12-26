@@ -176,21 +176,21 @@ describe("branded embedded checkout", () => {
     expect(screen.queryByText("Securing Your Checkout")).not.toBeInTheDocument();
   });
 
-  it("sends an /offer front-kit visit to the KashPay hosted checkout", async () => {
-    stubCheckoutWindow("/checkout/77?gateway=kashpay&utm_source=meta&fbclid=click");
+  it("sends an /offer front-kit visit to the VendePay hosted checkout", async () => {
+    stubCheckoutWindow("/checkout/77?gateway=vendepay&utm_source=meta&fbclid=click");
     const { unmount } = render(
-      <CheckoutHandoff tier="77" search="?gateway=kashpay&utm_source=meta&fbclid=click" />,
+      <CheckoutHandoff tier="77" search="?gateway=vendepay&utm_source=meta&fbclid=click" />,
     );
     expect(
       await screen.findByRole("heading", { name: "Securing Your Checkout" }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("whop-embed")).not.toBeInTheDocument();
-    expect(screen.getByText("Payments are processed securely by KashPay.")).toBeInTheDocument();
+    expect(screen.getByText("Payments are processed securely by VendePay.")).toBeInTheDocument();
     const proceed = screen.getByRole("link", { name: /Proceed to Checkout/ });
     await waitFor(() => {
       const href = proceed.getAttribute("href") ?? "";
       expect(
-        href.startsWith("https://checkout.kashpay.com.br/checkout/checkout-1798058595236"),
+        href.startsWith("https://checkout.vendepay.com.br/c/698baf6d-f5d4-4a73-aad6-79af288e90de"),
       ).toBe(true);
       const url = new URL(href);
       expect(url.searchParams.get("utm_source")).toBe("meta");
@@ -205,6 +205,37 @@ describe("branded embedded checkout", () => {
       expect.objectContaining({ eventID: expect.stringMatching(/^ic_77_/) }),
     );
     unmount();
+  });
+
+  it.each([
+    ["27", "https://checkout.vendepay.com.br/c/b4fc3370-b0ae-4c84-805d-bbdf9af02f8b"],
+    ["47", "https://checkout.vendepay.com.br/c/cb636cae-96ed-4826-9e45-f2258428f441"],
+    ["77", "https://checkout.vendepay.com.br/c/698baf6d-f5d4-4a73-aad6-79af288e90de"],
+    ["100", "https://checkout.vendepay.com.br/c/c824cf36-733d-4141-9095-63610d1f81b9"],
+  ])("redirects /checkout/%s?gateway=vendepay to its VendePay checkout", async (tier, checkout) => {
+    stubCheckoutWindow(`/checkout/${tier}?gateway=vendepay&utm_source=meta`);
+    const { unmount } = render(
+      <CheckoutHandoff tier={tier} search="?gateway=vendepay&utm_source=meta" />,
+    );
+    const proceed = await screen.findByRole("link", { name: /Proceed to Checkout/ });
+    await waitFor(() => {
+      const href = proceed.getAttribute("href") ?? "";
+      expect(href.startsWith(checkout)).toBe(true);
+      expect(new URL(href).searchParams.get("utm_source")).toBe("meta");
+    });
+    unmount();
+  });
+
+  it("keeps an in-flight KashPay checkout visit on its KashPay URL", async () => {
+    stubCheckoutWindow("/checkout/47?gateway=kashpay&utm_source=meta");
+    render(<CheckoutHandoff tier="47" search="?gateway=kashpay&utm_source=meta" />);
+    expect(screen.getByText("Payments are processed securely by KashPay.")).toBeInTheDocument();
+    const proceed = screen.getByRole("link", { name: /Proceed to Checkout/ });
+    await waitFor(() => {
+      expect(proceed.getAttribute("href") ?? "").toMatch(
+        /^https:\/\/checkout\.kashpay\.com\.br\/checkout\/checkout-1798058586059/,
+      );
+    });
   });
 
   it.each([
@@ -250,7 +281,7 @@ function revealOfferPitch(container: HTMLElement) {
 }
 
 describe("offer checkout routes", () => {
-  it("sends each of the four kits to its KashPay checkout handoff", () => {
+  it("sends each of the four kits to its VendePay checkout handoff", () => {
     window.history.pushState({}, "", "/offer?utm_source=meta&fbclid=click");
     const { container } = render(<OfferPage />);
     revealOfferPitch(container);
@@ -260,7 +291,7 @@ describe("offer checkout routes", () => {
       });
       expect(link).toHaveAttribute(
         "href",
-        `/checkout/${tier}?utm_source=meta&fbclid=click&gateway=kashpay`,
+        `/checkout/${tier}?utm_source=meta&fbclid=click&gateway=vendepay`,
       );
     }
   });

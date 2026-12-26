@@ -1,6 +1,6 @@
 import { rememberCheckoutOrigin } from "@/lib/checkout-back";
-import { offerCheckoutPath } from "@/lib/kashpay-links";
-import { rememberKashPayPending, rememberKashPayVisit } from "@/lib/kashpay-session";
+import { offerCheckoutPath } from "@/lib/vendepay-links";
+import { rememberVendePayPending, rememberVendePayVisit } from "@/lib/vendepay-session";
 import type { StoreBook } from "./catalog";
 
 export interface BookCardProps { readonly book: StoreBook }
@@ -34,8 +34,8 @@ export function BookCard({ book }: BookCardProps) {
             href={whitePageCheckoutPath(book.plan)}
             onClick={() => {
               rememberCheckoutOrigin(window.location.href);
-              rememberKashPayVisit(window.location.search);
-              rememberKashPayPending("front");
+              rememberVendePayVisit(window.location.search);
+              rememberVendePayPending("front");
             }}
             className="rounded-lg bg-[#a67c42] px-4 py-2 text-sm font-semibold text-[#fff9eb] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[#a67c42]"
           >

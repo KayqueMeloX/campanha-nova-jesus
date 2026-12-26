@@ -36,9 +36,9 @@ describe("White Page copy", () => {
     expect(source).toContain('href="/support"');
     expect(source).toContain('href="/privacy"');
     expect(source).toContain('href="/terms"');
-    expect(source).toContain("KASHPAY_PAYMENTS_COPY");
-    expect(source).toContain("processed by KashPay");
-    expect(source).toContain("Payments are processed securely by KashPay.");
+    expect(source).toContain("VENDEPAY_PAYMENTS_COPY");
+    expect(source).toContain("processed by VendePay");
+    expect(source).toContain("Payments are processed securely by VendePay.");
     expect(source).not.toContain("Whop");
   });
 
@@ -49,21 +49,21 @@ describe("White Page copy", () => {
     expect(source).not.toMatch(/miracle|get rich|income|make money|prosperity gospel/i);
   });
 
-  it("sends each collection Buy now button through the KashPay checkout handoff", () => {
+  it("sends each collection Buy now button through the VendePay checkout handoff", () => {
     window.history.replaceState({}, "", "/?utm_source=meta&fbclid=click");
     for (const book of STORE_BOOKS) {
       const { unmount } = render(createElement(BookCard, { book }));
       expect(screen.getByRole("link", { name: "Buy now" })).toHaveAttribute(
         "href",
-        `/checkout/${book.plan}?utm_source=meta&fbclid=click&gateway=kashpay`,
+        `/checkout/${book.plan}?utm_source=meta&fbclid=click&gateway=vendepay`,
       );
       unmount();
     }
   });
 
-  it("names KashPay as the processor on the offer page", () => {
+  it("names VendePay as the processor on the offer page", () => {
     const offer = readFileSync("src/routes/offer.tsx", "utf8");
-    expect(offer).toContain("KASHPAY_PAYMENTS_COPY");
+    expect(offer).toContain("VENDEPAY_PAYMENTS_COPY");
     expect(offer).not.toContain("gatewayCopy().payments");
   });
 

@@ -53,14 +53,26 @@ describe("VIP Blessing Sanctuary catalog", () => {
     expect(checkout).toContain("utm_source=FB");
   });
 
-  it("forwards campaign parameters onto the Mundpay checkout", () => {
+  it("forwards campaign parameters onto the VendePay checkout", () => {
     const href = vipCheckoutHref("vip197", "?utm_source=FB&utm_content=creative%7C123&fbclid=click&unlock=1");
     const url = new URL(href);
-    expect(url.origin + url.pathname).toBe("https://checkout.mundpay.com/01a28f76-ee92-723c-8e47-d06bc6b38cb1");
+    expect(url.origin + url.pathname).toBe("https://checkout.vendepay.com.br/c/446cc8d6-a551-47f0-8009-1b75951ce64c");
     expect(url.searchParams.get("utm_source")).toBe("FB");
     expect(url.searchParams.get("utm_content")).toBe("creative|123");
     expect(url.searchParams.get("fbclid")).toBe("click");
     expect(url.searchParams.get("unlock")).toBeNull();
+  });
+
+  it("sends each VIP collection to its own VendePay checkout", () => {
+    expect(new URL(vipCheckoutHref("vip147")).origin + new URL(vipCheckoutHref("vip147")).pathname).toBe(
+      "https://checkout.vendepay.com.br/c/43d33fbe-ab76-499b-82da-5b23b0daf498",
+    );
+    expect(new URL(vipCheckoutHref("vip197")).origin + new URL(vipCheckoutHref("vip197")).pathname).toBe(
+      "https://checkout.vendepay.com.br/c/446cc8d6-a551-47f0-8009-1b75951ce64c",
+    );
+    expect(new URL(vipCheckoutHref("vip297")).origin + new URL(vipCheckoutHref("vip297")).pathname).toBe(
+      "https://checkout.vendepay.com.br/c/a313e399-c813-47c5-ac75-2c20ba72a612",
+    );
   });
 
   it("treats ?unlock=1 as a preview unlock", () => {

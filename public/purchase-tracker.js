@@ -27,14 +27,15 @@
 
   function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
 
-  /** True when this browser left for a KashPay checkout and the return URL has no order id. */
-  function isKashPayReturn(storage, params) {
+  /** True when this browser left for a hosted checkout whose return URL has no order id. */
+  function isHostedGatewayReturn(storage, params) {
     if (params.get("gateway") === "whop") return false;
     for (var i = 0; i < ORDER_KEYS.length; i++) {
       if (String(params.get(ORDER_KEYS[i]) || "").trim()) return false;
     }
     try {
-      return storage && storage.getItem("faith_checkout_gateway") === "kashpay";
+      var gateway = storage && storage.getItem("faith_checkout_gateway");
+      return gateway === "kashpay" || gateway === "vendepay";
     } catch (e) {
       return false;
     }
@@ -106,8 +107,8 @@
     var p = new URLSearchParams(input.search || "");
     // Links we send in delivery emails and on confirmation pages are visits, not purchases.
     if (p.get("delivery") === "1") return null;
-    // KashPay returns carry no order id. The webhook is the only Purchase / UpsellPurchase for those sales.
-    if (isKashPayReturn(input.storage, p)) return null;
+    // Hosted KashPay and VendePay returns carry no order id. Skip the browser Purchase so a later webhook can own it.
+    if (isHostedGatewayReturn(input.storage, p)) return null;
     // Whop appends status after an off-site step. A decline or cancel is not a sale.
     var outcome = String(p.get("status") || "").trim().toLowerCase();
     if (outcome === "failed" || outcome === "canceled") return null;

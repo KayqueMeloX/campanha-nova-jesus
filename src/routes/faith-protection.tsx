@@ -5,6 +5,7 @@ import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_LINKS } from "@/lib/checkout-links";
 import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
 import { followKashPayUpsell, kashpayUpsellHref, prefersKashPayUpsell } from "@/lib/kashpay-session";
+import { followVendePayUpsell, vendepayUpsellHref, prefersVendePayUpsell } from "@/lib/vendepay-session";
 import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/funnel/faith_protection_message.mp4";
@@ -34,14 +35,17 @@ function FaithProtection() {
   const [kit, setKit] = useState<FunnelKit | null>(null);
   const [whop, setWhop] = useState(false);
   const [kashpay, setKashpay] = useState(false);
+  const [vendepay, setVendepay] = useState(false);
   useEffect(() => {
     const next = window.location.search;
-    const useKashPay = prefersKashPayUpsell(next);
-    const useWhop = !useKashPay && prefersWhopUpsell(next);
+    const useVendePay = prefersVendePayUpsell(next);
+    const useKashPay = !useVendePay && prefersKashPayUpsell(next);
+    const useWhop = !useVendePay && !useKashPay && prefersWhopUpsell(next);
     setSearch(next);
+    setVendepay(useVendePay);
     setKashpay(useKashPay);
     setWhop(useWhop);
-    setKit(useWhop || useKashPay ? null : funnelKit(next));
+    setKit(useWhop || useKashPay || useVendePay ? null : funnelKit(next));
   }, []);
   return (
     <UpsellShell eyebrow="One final message for you" title={<>Watch this before you <span className="text-primary">enter your Sanctuary.</span></>}
@@ -51,11 +55,11 @@ function FaithProtection() {
     >
       <OfferCard
         price="$47"
-        buyHref={kashpay ? kashpayUpsellHref("protection", search) : whop ? whopCheckoutUrl("protection") || upsellCheckoutUrl("protection", search) : kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
-        onBuyClick={kashpay ? (e) => followKashPayUpsell(e, "protection") : whop || !kit ? undefined : (e) => followUpsellLink(e, "protection")}
-        declineHref={kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u3", true)}
+        buyHref={vendepay ? vendepayUpsellHref("protection", search) : kashpay ? kashpayUpsellHref("protection", search) : whop ? whopCheckoutUrl("protection") || upsellCheckoutUrl("protection", search) : kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
+        onBuyClick={vendepay ? (e) => followVendePayUpsell(e, "protection") : kashpay ? (e) => followKashPayUpsell(e, "protection") : whop || !kit ? undefined : (e) => followUpsellLink(e, "protection")}
+        declineHref={vendepay || kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u3", true)}
         buyLabel="Yes — add the 7 Holy Seals for $47"
-        oneClick={kashpay ? undefined : whop ? <WhopBuyButton step="protection" label="Yes — add the 7 Holy Seals for $47" /> : !MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
+        oneClick={vendepay || kashpay ? undefined : whop ? <WhopBuyButton step="protection" label="Yes — add the 7 Holy Seals for $47" /> : !MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
         declineLabel="No thanks, take me to my Sanctuary"
         onDecline={() => { window.location.href = memberAppUrl(); }}
       >
