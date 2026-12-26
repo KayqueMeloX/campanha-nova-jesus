@@ -34,7 +34,7 @@ export interface PaidDeliveryInput {
   products: MundpayProduct[];
   tracking: Record<string, string>;
   platform: string;
-  emailScope: "whop-delivery" | "kashpay-delivery";
+  emailScope: "whop-delivery" | "kashpay-delivery" | "vendepay-delivery";
   logTag: string;
 }
 

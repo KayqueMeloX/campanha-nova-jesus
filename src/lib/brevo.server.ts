@@ -8,7 +8,8 @@ export type BrevoIdempotencyScope =
   | "mundpay-delivery"
   | "mundpay-recovery"
   | "whop-delivery"
-  | "kashpay-delivery";
+  | "kashpay-delivery"
+  | "vendepay-delivery";
 
 /** True when the server has a Brevo v3 API key. No Lovable connector is required. */
 export function brevoGatewayConfigured(): boolean {
