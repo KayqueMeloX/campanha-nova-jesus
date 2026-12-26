@@ -76,6 +76,15 @@ describe("one Purchase per front sale", () => {
     expect(visit("/faith-app?paid=true&delivery=1", T0 + 4000)).toBeNull();
     expect(fbq).not.toHaveBeenCalled();
   });
+  it("does not fire a browser Purchase on a bare VendePay return", () => {
+    localStorage.setItem("faith_checkout_gateway", "vendepay");
+    localStorage.setItem("faith_selected_seed", "27");
+    expect(visit("/faith-activation", T0 + 1000)).toBeNull();
+    expect(visit("/faith-journey", T0 + 2000)).toBeNull();
+    expect(visit("/faith-protection", T0 + 3000)).toBeNull();
+    expect(visit("/faith-app?paid=true&delivery=1", T0 + 4000)).toBeNull();
+    expect(fbq).not.toHaveBeenCalled();
+  });
   it("still fires a Whop return Purchase when a leftover KashPay marker exists", () => {
     localStorage.setItem("faith_checkout_gateway", "kashpay");
     expect(visit("/faith-activation?gateway=whop&plan=47&payment_id=pay_receipt1&amt=47")?.eventId).toBe(

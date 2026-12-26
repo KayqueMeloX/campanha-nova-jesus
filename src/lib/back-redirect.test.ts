@@ -19,7 +19,7 @@ describe("back redirect safeguards", () => {
     expect(url).toBe("/payment-help?utm_content=creative%7C123&fbclid=click1&sck=ad123");
   });
   it("uses the existing $47 tier instead of the original $100 or upsell", () => {
-    expect(recoveryCheckoutUrl("?seed=100&plan=activation&utm_campaign=Christmas")).toBe("/checkout/47?utm_campaign=Christmas");
+    expect(recoveryCheckoutUrl("?seed=100&plan=activation&utm_campaign=Christmas")).toBe("/checkout/47?utm_campaign=Christmas&gateway=vendepay");
   });
   it("fails open when storage is blocked", () => {
     const storage = memoryStorage();

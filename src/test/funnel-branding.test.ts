@@ -18,9 +18,9 @@ describe("funnel branding matches My Faith Sanctuary", () => {
     expect(source).not.toContain("Plan Faith");
   });
 
-  it("keeps KashPay as the offer and upsell processor copy", () => {
-    expect(readFileSync("src/routes/offer.tsx", "utf8")).toContain("KASHPAY_PAYMENTS_COPY");
-    expect(readFileSync("src/components/upsell/UpsellShell.tsx", "utf8")).toContain("KASHPAY_PAYMENTS_COPY");
+  it("keeps VendePay as the offer and upsell processor copy", () => {
+    expect(readFileSync("src/routes/offer.tsx", "utf8")).toContain("VENDEPAY_PAYMENTS_COPY");
+    expect(readFileSync("src/components/upsell/UpsellShell.tsx", "utf8")).toContain("VENDEPAY_PAYMENTS_COPY");
     expect(readFileSync("src/routes/offer.tsx", "utf8")).toContain("offerCheckoutPath");
   });
 });

@@ -175,7 +175,7 @@ export function VipBlessingPage() {
         <section className="mx-auto mt-12 max-w-3xl rounded-2xl border border-[#b88812]/40 bg-white p-6 text-center shadow-[0_10px_30px_rgba(13,23,48,0.08)]">
           <h2 className="text-2xl font-bold text-[#0d1730]" style={{ fontFamily: '"Cormorant Garamond", serif' }}>30-Day Peace-of-Mind Guarantee</h2>
           <p className="mt-3 text-[#3b4a68]">
-            If a collection is not right for you, write to support within 30 days and we will refund your payment. Every PDF is delivered by email after Mundpay confirms the order.
+            If a collection is not right for you, write to support within 30 days and we will refund your payment. Every PDF is delivered by email after VendePay confirms the order.
           </p>
           <p className="mt-4 text-sm font-semibold text-[#b88812]">🔒 Secure checkout · One-time payment · Instant digital delivery</p>
         </section>

@@ -3,6 +3,8 @@ import { VslPlayer } from "./VslPlayer";
 import { gatewayCopy } from "@/lib/checkout-links";
 import { KASHPAY_PAYMENTS_COPY } from "@/lib/kashpay-links";
 import { prefersKashPayUpsell } from "@/lib/kashpay-session";
+import { VENDEPAY_PAYMENTS_COPY } from "@/lib/vendepay-links";
+import { prefersVendePayUpsell } from "@/lib/vendepay-session";
 import { rememberPurchase } from "@/lib/upsell-flow";
 
 export interface UpsellShellProps {
@@ -28,7 +30,8 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
   useEffect(() => {
     // Meta events for this page come from /purchase-tracker.js, loaded once in the root layout.
     rememberPurchase(window.location.search);
-    if (prefersKashPayUpsell(window.location.search)) setBilling(KASHPAY_PAYMENTS_COPY);
+    if (prefersVendePayUpsell(window.location.search)) setBilling(VENDEPAY_PAYMENTS_COPY);
+    else if (prefersKashPayUpsell(window.location.search)) setBilling(KASHPAY_PAYMENTS_COPY);
   }, []);
 
   return (
@@ -54,7 +57,7 @@ export function UpsellShell({ eyebrow, title, videoSrc, videoPoster, revealAfter
           {!revealed && (
             <p className="text-sm text-muted-foreground">Keep watching — your next step will appear below the video.</p>
           )}
-          {/* Keep buy anchors in the DOM so KashPay and 1-click checkouts can resolve them before the VSL reveal. */}
+          {/* Keep buy anchors in the DOM so hosted and 1-click checkouts can resolve them before the VSL reveal. */}
           <div className={revealed ? "block" : "hidden"} hidden={!revealed}>
             {children}
           </div>

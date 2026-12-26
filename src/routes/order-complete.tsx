@@ -4,6 +4,8 @@ import { z } from "zod";
 import { gatewayCopy } from "@/lib/checkout-links";
 import { KASHPAY_CHARGED_COPY } from "@/lib/kashpay-links";
 import { prefersKashPayUpsell } from "@/lib/kashpay-session";
+import { VENDEPAY_CHARGED_COPY } from "@/lib/vendepay-links";
+import { prefersVendePayUpsell } from "@/lib/vendepay-session";
 import { deliveryFor } from "@/lib/order-delivery";
 import { getDeliveryAccess } from "@/lib/delivery.functions";
 
@@ -47,7 +49,8 @@ function OrderComplete() {
   const appUrl = access.gating ? access.appUrl ?? "/support" : "/faith-app?paid=true&delivery=1";
   const [chargedBy, setChargedBy] = useState(gatewayCopy().chargedBy);
   useEffect(() => {
-    if (prefersKashPayUpsell(window.location.search)) setChargedBy(KASHPAY_CHARGED_COPY);
+    if (prefersVendePayUpsell(window.location.search)) setChargedBy(VENDEPAY_CHARGED_COPY);
+    else if (prefersKashPayUpsell(window.location.search)) setChargedBy(KASHPAY_CHARGED_COPY);
   }, []);
   return (
     <div className="theme-sanctuary min-h-screen bg-background text-foreground">

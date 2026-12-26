@@ -9,6 +9,12 @@ import {
   kashpayUpsellHref,
   prefersKashPayUpsell,
 } from "@/lib/kashpay-session";
+import {
+  followVendePayUpsell,
+  vendepayFunnelSearch,
+  vendepayUpsellHref,
+  prefersVendePayUpsell,
+} from "@/lib/vendepay-session";
 import { WhopBuyButton } from "@/components/upsell/WhopBuyButton";
 import { MUNDPAY_UPSELL_SCRIPT, followUpsellLink, funnelKit, oneClickUrl, type FunnelKit } from "@/lib/mundpay-upsell-links";
 import vslVideo from "@/assets/funnel/faith_journey_message.mp4";
@@ -56,27 +62,34 @@ function FaithJourney() {
   const [kit, setKit] = useState<FunnelKit | null>(null);
   const [whop, setWhop] = useState(false);
   const [kashpay, setKashpay] = useState(false);
+  const [vendepay, setVendepay] = useState(false);
   useEffect(() => {
     const next = window.location.search;
-    const useKashPay = prefersKashPayUpsell(next);
-    const useWhop = !useKashPay && prefersWhopUpsell(next);
+    const useVendePay = prefersVendePayUpsell(next);
+    const useKashPay = !useVendePay && prefersKashPayUpsell(next);
+    const useWhop = !useVendePay && !useKashPay && prefersWhopUpsell(next);
     setSearch(next);
+    setVendepay(useVendePay);
     setKashpay(useKashPay);
     setWhop(useWhop);
-    setKit(useWhop || useKashPay ? null : funnelKit(next));
+    setKit(useWhop || useKashPay || useVendePay ? null : funnelKit(next));
   }, []);
   const offer = (
     <OfferCard
       price="$37"
-      buyHref={kashpay ? kashpayUpsellHref("journey", search) : whop ? whopCheckoutUrl("journey") || upsellCheckoutUrl("journey", search) : kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
-      onBuyClick={kashpay ? (e) => followKashPayUpsell(e, "journey") : whop || !kit ? undefined : (e) => followUpsellLink(e, "journey")}
+      buyHref={vendepay ? vendepayUpsellHref("journey", search) : kashpay ? kashpayUpsellHref("journey", search) : whop ? whopCheckoutUrl("journey") || upsellCheckoutUrl("journey", search) : kit ? oneClickUrl(kit, "u2") : upsellCheckoutUrl("journey", search)}
+      onBuyClick={vendepay ? (e) => followVendePayUpsell(e, "journey") : kashpay ? (e) => followKashPayUpsell(e, "journey") : whop || !kit ? undefined : (e) => followUpsellLink(e, "journey")}
       oneClick={whop ? <WhopBuyButton step="journey" label="Yes! Claim My Lifetime Sanctuary Pass ($37)" /> : undefined}
-      declineHref={kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u2", true)}
+      declineHref={vendepay || kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u2", true)}
       buyLabel="Yes! Claim My Lifetime Sanctuary Pass ($37)"
       note="One-time payment · No monthly fees · Lifetime access · 30-day money-back guarantee"
       declineLabel="No thanks, I'll walk my journey alone"
       onDecline={() => {
         const current = window.location.search;
+        if (prefersVendePayUpsell(current)) {
+          window.location.assign(`/faith-protection${vendepayFunnelSearch(current)}`);
+          return;
+        }
         if (prefersKashPayUpsell(current)) {
           window.location.assign(`/faith-protection${kashpayFunnelSearch(current)}`);
           return;

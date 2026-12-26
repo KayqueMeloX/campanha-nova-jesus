@@ -4,8 +4,8 @@ import type { ComponentType } from "react";
 import { Route as activation } from "@/routes/faith-activation";
 import { Route as journey } from "@/routes/faith-journey";
 import { Route as protection } from "@/routes/faith-protection";
-import { KASHPAY_GATEWAY_KEY, rememberKashPayVisit } from "@/lib/kashpay-session";
-import { KASHPAY_UPSELL_LINKS } from "@/lib/kashpay-links";
+import { VENDEPAY_GATEWAY_KEY, rememberVendePayVisit } from "@/lib/vendepay-session";
+import { VENDEPAY_UPSELL_LINKS } from "@/lib/vendepay-links";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
@@ -22,7 +22,7 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
   window.sessionStorage.clear();
-  document.cookie = `${KASHPAY_GATEWAY_KEY}=; Path=/; Max-Age=0`;
+  document.cookie = `${VENDEPAY_GATEWAY_KEY}=; Path=/; Max-Age=0`;
   window.history.replaceState({}, "", "/");
 });
 
@@ -90,28 +90,28 @@ describe("earlier upsell offers", () => {
   });
 });
 
-describe("KashPay upsell buttons", () => {
+describe("VendePay upsell buttons", () => {
   it.each([
     {
       route: activation,
       path: "/faith-activation",
       label: "Yes — add my 90-Day Activation Plan for $97",
-      href: KASHPAY_UPSELL_LINKS.activation,
+      href: VENDEPAY_UPSELL_LINKS.activation,
     },
     {
       route: journey,
       path: "/faith-journey",
       label: "Yes! Claim My Lifetime Sanctuary Pass ($37)",
-      href: KASHPAY_UPSELL_LINKS.journey,
+      href: VENDEPAY_UPSELL_LINKS.journey,
     },
     {
       route: protection,
       path: "/faith-protection",
       label: "Yes — add the 7 Holy Seals for $47",
-      href: KASHPAY_UPSELL_LINKS.protection,
+      href: VENDEPAY_UPSELL_LINKS.protection,
     },
-  ])("keeps $path on its KashPay checkout after the 60-second reveal", ({ route, path, label, href }) => {
-    rememberKashPayVisit("?utm_source=meta&fbclid=click");
+  ])("keeps $path on its VendePay checkout after the 60-second reveal", ({ route, path, label, href }) => {
+    rememberVendePayVisit("?utm_source=meta&fbclid=click");
     window.history.replaceState({}, "", path);
     const Page = route.options.component as ComponentType;
     const { container } = render(<Page />);
@@ -124,6 +124,6 @@ describe("KashPay upsell buttons", () => {
     for (const link of links) {
       expect(link.getAttribute("href") ?? "").toContain(href);
     }
-    expect(screen.getByText("Payments are processed securely by KashPay.")).toBeInTheDocument();
+    expect(screen.getByText("Payments are processed securely by VendePay.")).toBeInTheDocument();
   });
 });

@@ -20,7 +20,7 @@ describe("offer page VSL", () => {
     expect(offerRoute).toContain(VIDEO_SRC);
     expect(offerRoute).toContain(POSTER_SRC);
     expect(offerRoute).toContain("OFFER_PITCH_REVEAL_SECONDS = 90");
-    expect(offerRoute).toContain("KASHPAY_PAYMENTS_COPY");
+    expect(offerRoute).toContain("VENDEPAY_PAYMENTS_COPY");
     expect(offerRoute).toContain("offerCheckoutPath");
     expect(offerRoute).not.toContain("offer-message.mp4");
     expect(offerRoute).not.toContain("offer-message-cover.jpg");
