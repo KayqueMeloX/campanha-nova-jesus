@@ -13,9 +13,12 @@ export interface UtmifyOrderInput {
   productName?: string;
   /** Sales platform shown in UTMify (defaults to Whop). */
   platform?: string;
+  /** Defaults to paid, matching the existing Whop/KashPay/Mundpay backup path. */
+  status?: "waiting_payment" | "paid" | "refused" | "refunded" | "chargedback";
   approvedAt: Date;
+  refundedAt?: Date | null;
   country?: string | null;
-  tracking: Partial<Record<UtmKey, string | null | undefined>>;
+  tracking: Partial<Record<UtmKey | "src" | "sck", string | null | undefined>>;
 }
 
 function fmt(d: Date): string {
@@ -32,19 +35,20 @@ export function cleanUtm(key: UtmKey, v: string | null | undefined): string | nu
 
 export function buildUtmifyOrder(i: UtmifyOrderInput) {
   const cents = Math.round(i.amount * 100);
+  const status = i.status ?? "paid";
   const trackingParameters = {
-    src: null as string | null,
-    sck: null as string | null,
+    src: i.tracking.src?.trim() || null,
+    sck: i.tracking.sck?.trim() || null,
     ...(Object.fromEntries(UTM_KEYS.map((k) => [k, cleanUtm(k, i.tracking[k])])) as Record<UtmKey, string | null>),
   };
   return {
     orderId: i.orderId,
     platform: i.platform ?? "Whop",
     paymentMethod: "credit_card",
-    status: "paid",
+    status,
     createdAt: fmt(i.approvedAt),
-    approvedDate: fmt(i.approvedAt),
-    refundedAt: null,
+    approvedDate: status === "paid" ? fmt(i.approvedAt) : null,
+    refundedAt: i.refundedAt ? fmt(i.refundedAt) : status === "refunded" || status === "chargedback" ? fmt(i.approvedAt) : null,
     customer: { name: i.name, email: i.email, phone: null, document: null, ...(i.country ? { country: i.country } : {}) },
     products: [{
       id: `seed_${Math.round(i.amount)}`,
