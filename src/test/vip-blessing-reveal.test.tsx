@@ -25,6 +25,8 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     const video = container.querySelector("video");
     if (!video) throw new Error("The VIP video must exist");
     expect(video.getAttribute("src")).toBe("/media/videos/vip-blessing-vsl.mp4");
+    expect(video).not.toHaveAttribute("controls");
+    expect(video.getAttribute("controlslist")).toContain("nodownload");
     Object.defineProperty(video, "currentTime", { configurable: true, value: VIP_REVEAL_SECONDS - 1 });
     fireEvent.timeUpdate(video);
     expect(screen.queryByText("MOST POPULAR")).toBeNull();

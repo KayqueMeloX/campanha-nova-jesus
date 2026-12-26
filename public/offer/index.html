@@ -197,10 +197,10 @@ if (!_inIframe) {
           muted
           loop
           preload="auto"
-          poster="/__l5e/assets-v1/614c4114-c3e4-4983-b53b-ab41c834a77d/offer-message-cover.jpg"
+          poster="/media/friend-offer-vsl-cover.jpg"
           style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;cursor:pointer;"
         >
-          <source src="/__l5e/assets-v1/78096129-57f7-4d1f-b383-ffec259b67df/offer-message.mp4" type="video/mp4" />
+          <source src="/media/friend-offer-vsl.mp4" type="video/mp4" />
         </video>
 
         <!-- Unmute CTA Button Overlay (Red Box matching original) -->
@@ -303,40 +303,40 @@ if (!_inIframe) {
       <div class="seeds" id="seeds">
         <!-- Seed 27 -->
         <div class="seed-block">
-          <a href="/checkout?seed=27" target="_top" class="seed-card checkout-btn" data-amt="27" style="display:block;cursor:pointer;">
+          <a href="/checkout/27?gateway=vendepay" target="_top" class="seed-card checkout-btn" data-amt="27" style="display:block;cursor:pointer;">
             <img src="sedd-of-fath-27.jpg" onerror="this.onerror=null;this.src='seed-of-faith-27.jpg';" alt="Seed of Faith $27">
           </a>
-          <a href="/checkout?seed=27" target="_top" class="seed-cta checkout-btn" data-amt="27" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+          <a href="/checkout/27?gateway=vendepay" target="_top" class="seed-cta checkout-btn" data-amt="27" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
             This is the life I choose &mdash; $27
           </a>
         </div>
 
         <!-- Seed 47 -->
         <div class="seed-block">
-          <a href="/checkout?seed=47" target="_top" class="seed-card checkout-btn" data-amt="47" style="display:block;cursor:pointer;">
+          <a href="/checkout/47?gateway=vendepay" target="_top" class="seed-card checkout-btn" data-amt="47" style="display:block;cursor:pointer;">
             <img src="seed-of-faith47.jpg" alt="Seed of Faith $47">
           </a>
-          <a href="/checkout?seed=47" target="_top" class="seed-cta checkout-btn" data-amt="47" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+          <a href="/checkout/47?gateway=vendepay" target="_top" class="seed-cta checkout-btn" data-amt="47" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
             This is the life I choose &mdash; $47
           </a>
         </div>
 
         <!-- Seed 77 -->
         <div class="seed-block">
-          <a href="/checkout?seed=77" target="_top" class="seed-card checkout-btn" data-amt="77" style="display:block;cursor:pointer;">
+          <a href="/checkout/77?gateway=vendepay" target="_top" class="seed-card checkout-btn" data-amt="77" style="display:block;cursor:pointer;">
             <img src="seed-of-fath-77.jpg" alt="Seed of Faith $77">
           </a>
-          <a href="/checkout?seed=77" target="_top" class="seed-cta checkout-btn" data-amt="77" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+          <a href="/checkout/77?gateway=vendepay" target="_top" class="seed-cta checkout-btn" data-amt="77" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
             This is the life I choose &mdash; $77
           </a>
         </div>
 
         <!-- Seed 100 -->
         <div class="seed-block">
-          <a href="/checkout?seed=100" target="_top" class="seed-card checkout-btn" data-amt="100" style="display:block;cursor:pointer;">
+          <a href="/checkout/100?gateway=vendepay" target="_top" class="seed-card checkout-btn" data-amt="100" style="display:block;cursor:pointer;">
             <img src="seed-of-faith-100.jpg" alt="Seed of Faith $100">
           </a>
-          <a href="/checkout?seed=100" target="_top" class="seed-cta checkout-btn" data-amt="100" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
+          <a href="/checkout/100?gateway=vendepay" target="_top" class="seed-cta checkout-btn" data-amt="100" style="display:block;cursor:pointer;text-decoration:none;text-align:center;">
             This is the life I choose &mdash; $100
           </a>
         </div>
@@ -349,7 +349,7 @@ if (!_inIframe) {
           <a href="/refund">Refund Policy</a>
           <a href="/support">Support</a>
         </div>
-        <div class="foot-legal">Digital product delivered by email immediately after purchase. Payments are processed securely by Whop. Support: <a href="/support">contact form</a>.</div>
+        <div class="foot-legal">Digital product delivered by email immediately after purchase. Payments are processed securely by VendePay. Support: <a href="/support">contact form</a>.</div>
         <div class="foot-disc">Educational and inspirational content. Results vary from person to person. This is not financial, medical, or professional advice.</div>
       </footer>
     </div>
@@ -368,8 +368,9 @@ if (!_inIframe) {
       }
     } catch(e) {}
     var p = new URLSearchParams(curSearch);
-    p.set('seed', amt);
-    var slugUrl = '/checkout?' + p.toString();
+    p.delete('seed');
+    p.set('gateway', 'vendepay');
+    var slugUrl = '/checkout/' + amt + '?' + p.toString();
     // InitiateCheckout fires once, on /checkout (avoids double counting)
     try {
       if (window.top && window.top !== window) {

@@ -30,7 +30,7 @@ export function MembersFrame() {
   }, []);
 
   return (
-    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#120e0a]">
+    <div className="fixed inset-0 h-screen w-screen overflow-hidden bg-background">
       <iframe
         ref={ref}
         title="My Faith Sanctuary - Members Area"

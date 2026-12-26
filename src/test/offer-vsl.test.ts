@@ -24,5 +24,12 @@ describe("offer page VSL", () => {
     expect(offerRoute).toContain("offerCheckoutPath");
     expect(offerRoute).not.toContain("offer-message.mp4");
     expect(offerRoute).not.toContain("offer-message-cover.jpg");
+
+    for (const file of ["public/offer.html", "public/offer/index.html"]) {
+      const html = readFileSync(file, "utf8");
+      expect(html).toContain(`src="${VIDEO_SRC}"`);
+      expect(html).toContain(`poster="${POSTER_SRC}"`);
+      expect(html).not.toContain("offer-message.mp4");
+    }
   });
 });
