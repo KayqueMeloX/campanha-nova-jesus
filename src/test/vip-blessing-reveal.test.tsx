@@ -8,33 +8,78 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
 }));
 
-afterEach(cleanup);
+function mockMediaPlayback() {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    Object.defineProperty(this, "paused", { configurable: true, get: () => false });
+    this.dispatchEvent(new Event("play"));
+    return Promise.resolve();
+  });
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    Object.defineProperty(this, "paused", { configurable: true, get: () => true });
+    this.dispatchEvent(new Event("pause"));
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("VIP Blessing Sanctuary offer reveal", () => {
   beforeEach(() => {
     localStorage.clear();
     window.history.replaceState({}, "", "/vip-blessing");
+    mockMediaPlayback();
   });
 
-  it("hides the three plan cards until the VSL pitch, then keeps them unlocked", () => {
+  it("hides the three plan cards until real unmuted VSL playback reaches the pitch", () => {
     expect(VIP_REVEAL_SECONDS).toBe(60);
     const Page = vipBlessing.options.component as ComponentType;
     const { container } = render(<Page />);
-    expect(screen.getByText("Tap to Watch Your Private Blessing Message")).toBeTruthy();
+    expect(screen.getByText("Your video has already started")).toBeTruthy();
+    expect(screen.getByText("Click to listen")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: /The 40-Day Breakthrough Sanctuary/ })).toBeNull();
     const video = container.querySelector("video");
     if (!video) throw new Error("The VIP video must exist");
     expect(video.getAttribute("src")).toBe("/media/videos/vip-blessing-vsl.mp4");
     expect(video).not.toHaveAttribute("controls");
     expect(video.getAttribute("controlslist")).toContain("nodownload");
-    Object.defineProperty(video, "currentTime", { configurable: true, value: VIP_REVEAL_SECONDS - 1 });
+    expect(video.muted).toBe(true);
+
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      writable: true,
+      value: VIP_REVEAL_SECONDS,
+    });
     fireEvent.timeUpdate(video);
     expect(screen.queryByText("MOST POPULAR")).toBeNull();
-    Object.defineProperty(video, "currentTime", { configurable: true, value: VIP_REVEAL_SECONDS });
+    expect(screen.queryByRole("heading", { name: /The 40-Day Breakthrough Sanctuary/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Click to listen/i }));
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      writable: true,
+      value: VIP_REVEAL_SECONDS - 1,
+    });
+    fireEvent.timeUpdate(video);
+    expect(screen.queryByText("MOST POPULAR")).toBeNull();
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      writable: true,
+      value: VIP_REVEAL_SECONDS,
+    });
     fireEvent.timeUpdate(video);
     expect(screen.getByRole("heading", { name: /The 40-Day Breakthrough Sanctuary/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /365-Day Royal Covenant & Family Vault/ })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /The Inner Circle — 1-Year VIP Blessing/ })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: /365-Day Royal Covenant & Family Vault/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: /The Inner Circle — 1-Year VIP Blessing/ }),
+    ).toBeTruthy();
     expect(screen.getByText("MOST POPULAR")).toBeTruthy();
     expect(screen.getByText("VIP INNER CIRCLE")).toBeTruthy();
     expect(localStorage.getItem(VIP_UNLOCK_KEY)).toBe("1");
@@ -52,6 +97,17 @@ describe("VIP Blessing Sanctuary offer reveal", () => {
     localStorage.clear();
     window.history.replaceState({}, "", "/vip-blessing?unlock=1");
     render(<Page />);
-    expect(screen.getByRole("heading", { name: /365-Day Royal Covenant & Family Vault/ })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: /365-Day Royal Covenant & Family Vault/ }),
+    ).toBeTruthy();
+  });
+
+  it("still reveals the plans if the VSL fails to load", () => {
+    const Page = vipBlessing.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const video = container.querySelector("video");
+    if (!video) throw new Error("The VIP video must exist");
+    fireEvent.error(video);
+    expect(screen.getByRole("heading", { name: /The 40-Day Breakthrough Sanctuary/ })).toBeTruthy();
   });
 });
