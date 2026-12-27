@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { VturbVslPlayer } from "@/components/vsl/VturbVslPlayer";
 import { UPSELL_VALUES } from "@/lib/checkout-links";
 import { sendMetaEventBeacon } from "@/lib/meta-browser-signals";
 import {
@@ -8,6 +9,7 @@ import {
   VIP_UNLOCK_KEY,
   VIP_VIDEO_POSTER,
   VIP_VIDEO_SRC,
+  VIP_VSL_PROGRESS_KEY,
   vipCheckoutHref,
   vipUnlockedFromSearch,
   type VipKey,
@@ -52,27 +54,7 @@ function currentSearch(): string {
   return search;
 }
 
-const VIP_SEEK_TOLERANCE_SECONDS = 0.45;
-const VIP_SEEK_KEYS = new Set([
-  "ArrowLeft",
-  "ArrowRight",
-  "ArrowUp",
-  "ArrowDown",
-  "Home",
-  "End",
-  "PageUp",
-  "PageDown",
-  "j",
-  "J",
-  "l",
-  "L",
-]);
-
 export function VipBlessingPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const watchedTime = useRef(0);
-  const [started, setStarted] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -90,55 +72,8 @@ export function VipBlessingPage() {
     setRevealed(true);
   };
 
-  const playMessage = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = false;
-    const play = video.play();
-    if (play && play.catch) play.catch(() => {});
-    setStarted(true);
-    setPaused(false);
-  };
-
-  const togglePlayback = () => {
-    const video = videoRef.current;
-    if (!video || !started) return;
-    if (video.paused) {
-      const play = video.play();
-      if (play && play.catch) play.catch(() => {});
-      setPaused(false);
-    } else {
-      video.pause();
-      setPaused(true);
-    }
-  };
-
-  const rememberWatched = (video: HTMLVideoElement) => {
-    if (video.seeking) return;
-    if (video.currentTime + VIP_SEEK_TOLERANCE_SECONDS >= watchedTime.current) {
-      watchedTime.current = Math.max(watchedTime.current, video.currentTime);
-    }
-  };
-
-  const lockSeek = (video: HTMLVideoElement) => {
-    const allowed = watchedTime.current;
-    if (
-      video.currentTime > allowed + VIP_SEEK_TOLERANCE_SECONDS ||
-      video.currentTime + VIP_SEEK_TOLERANCE_SECONDS < allowed
-    ) {
-      video.currentTime = allowed;
-    }
-  };
-
-  const onTimeUpdate = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    rememberWatched(video);
-    if (!revealed && video.currentTime >= VIP_REVEAL_SECONDS) unlock();
-  };
-
-  const blockSeekKeys = (event: KeyboardEvent<HTMLVideoElement>) => {
-    if (VIP_SEEK_KEYS.has(event.key)) event.preventDefault();
+  const onRealProgress = (seconds: number) => {
+    if (!revealed && seconds >= VIP_REVEAL_SECONDS) unlock();
   };
 
   const checkoutHref = (key: VipKey) => vipCheckoutHref(key, search);
@@ -180,51 +115,14 @@ export function VipBlessingPage() {
 
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <div className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border-[3px] border-[#b88812] bg-[#0d1730] shadow-[0_18px_50px_rgba(13,23,48,0.18)]">
-          <video
-            ref={videoRef}
+          <VturbVslPlayer
             src={VIP_VIDEO_SRC}
             poster={VIP_VIDEO_POSTER}
-            playsInline
-            preload="metadata"
-            controls={false}
-            disablePictureInPicture
-            controlsList="nodownload noplaybackrate noremoteplayback"
-            onContextMenu={(event) => event.preventDefault()}
-            onClick={started ? togglePlayback : undefined}
-            onKeyDown={blockSeekKeys}
-            onSeeking={(event) => lockSeek(event.currentTarget)}
-            onSeeked={(event) => lockSeek(event.currentTarget)}
-            onTimeUpdate={onTimeUpdate}
-            onPlay={() => setPaused(false)}
-            onPause={() => {
-              if (started) setPaused(true);
-            }}
+            storageKey={VIP_VSL_PROGRESS_KEY}
+            onRealProgress={onRealProgress}
             onError={unlock}
             onEnded={unlock}
-            className="h-full w-full cursor-pointer object-cover"
           />
-          {!started && (
-            <button
-              type="button"
-              onClick={playMessage}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0d1730]/45 p-6 text-center"
-            >
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
-              <span className="max-w-sm rounded-xl bg-[#b88812] px-5 py-3 text-base font-bold text-[#fffaf0] shadow-lg">
-                Tap to Watch Your Private Blessing Message
-              </span>
-            </button>
-          )}
-          {started && paused && (
-            <button
-              type="button"
-              onClick={togglePlayback}
-              aria-label="Resume video"
-              className="absolute inset-0 flex items-center justify-center bg-[#0d1730]/40"
-            >
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#b88812] text-4xl text-[#fffaf0] shadow-[0_0_30px_rgba(184,136,18,0.55)]">▶</span>
-            </button>
-          )}
         </div>
 
         {!revealed && (
