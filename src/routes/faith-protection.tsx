@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { OfferCard, UpsellShell } from "@/components/upsell/UpsellShell";
+import { OfferCard, RECEIVE_BUY_CLASS, UpsellShell } from "@/components/upsell/UpsellShell";
 import { memberAppUrl, upsellCheckoutUrl } from "@/lib/upsell-flow";
 import { MUNDPAY_LINKS } from "@/lib/checkout-links";
 import { prefersWhopUpsell, whopCheckoutUrl } from "@/lib/whop-links";
@@ -27,8 +27,25 @@ export const Route = createFileRoute("/faith-protection")({
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" },
+    ],
   }),
 });
+
+const SHIELD = [
+  { icon: "🛡️", lead: "The Seal of the Blood", rest: " — Home and family" },
+  { icon: "🛡️", lead: "The Seal of the Name", rest: " — Authority over fear" },
+  { icon: "🛡️", lead: "The Seal of the Word", rest: " — Mind and decisions" },
+  { icon: "🛡️", lead: "The Seal of the Spirit", rest: " — Inner peace" },
+  { icon: "🛡️", lead: "The Seal of the Armor", rest: " — Spiritual battles" },
+  { icon: "🛡️", lead: "The Seal of the Angels", rest: " — Travel and daily protection" },
+  { icon: "🛡️", lead: "The Seal of Provision", rest: " — Finances and work" },
+  { icon: "🙏", lead: "Every seal includes", rest: " a verse, a prayer, a daily decree and a reflection" },
+  { icon: "🌙", lead: "Psalm 91 closing prayer", rest: " for any night you feel afraid" },
+] as const;
 
 function FaithProtection() {
   const [search, setSearch] = useState("");
@@ -54,16 +71,32 @@ function FaithProtection() {
       revealAfter={REVEAL_AFTER}
     >
       <OfferCard
+        layout="receive"
+        title="Inside Heavenly Shield"
         price="$47"
+        priceBelow
+        cardNote="A 7-day prayer journey · Instant digital access · also sent by email"
+        chargeNote="One-time charge of $47."
+        note="Instant digital access · Secure checkout · 7-day money-back guarantee"
         buyHref={vendepay ? vendepayUpsellHref("protection", search) : kashpay ? kashpayUpsellHref("protection", search) : whop ? whopCheckoutUrl("protection") || upsellCheckoutUrl("protection", search) : kit ? oneClickUrl(kit, "u3") : upsellCheckoutUrl("protection", search)}
         onBuyClick={vendepay ? (e) => followVendePayUpsell(e, "protection") : kashpay ? (e) => followKashPayUpsell(e, "protection") : whop || !kit ? undefined : (e) => followUpsellLink(e, "protection")}
         declineHref={vendepay || kashpay || whop || !kit ? undefined : oneClickUrl(kit, "u3", true)}
         buyLabel="Yes — add the 7 Holy Seals for $47"
-        oneClick={vendepay || kashpay ? undefined : whop ? <WhopBuyButton step="protection" label="Yes — add the 7 Holy Seals for $47" /> : !MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
+        oneClick={vendepay || kashpay ? undefined : whop ? <WhopBuyButton step="protection" label="Yes — add the 7 Holy Seals for $47" className={RECEIVE_BUY_CLASS} /> : !MUNDPAY_LINKS["protection"] ? <button type="button" disabled className="block w-full rounded-xl bg-muted px-5 py-4 text-base font-bold text-muted-foreground">Holy Seals checkout temporarily unavailable</button> : undefined}
         declineLabel="No thanks, take me to my Sanctuary"
         onDecline={() => { window.location.href = memberAppUrl(); }}
       >
-        <p className="text-sm text-muted-foreground">Seven guided prayers, one for each day of the week, to cover your home and family with peace.</p>
+        <ul className="mt-5 space-y-3 text-left text-sm">
+          {SHIELD.map((item) => (
+            <li key={item.lead} className="flex items-start gap-2.5">
+              <span aria-hidden="true" className="mt-0.5 shrink-0">{item.icon}</span>
+              <span>
+                <strong className="font-semibold text-foreground">{item.lead}</strong>
+                <span className="text-muted-foreground">{item.rest}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </OfferCard>
     </UpsellShell>
   );

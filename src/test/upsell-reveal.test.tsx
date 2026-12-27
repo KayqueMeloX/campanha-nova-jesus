@@ -28,7 +28,7 @@ afterEach(() => {
 
 describe("earlier upsell offers", () => {
   it.each([
-    { route: activation, seconds: 60, label: "Yes — add my 90-Day Activation Plan for $97" },
+    { route: activation, seconds: 60, label: "YES — I want to continue my journey" },
     { route: journey, seconds: 60, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
     { route: protection, seconds: 60, label: "Yes — add the 7 Holy Seals for $47" },
   ])("reveals $label at $seconds seconds of video, not before", ({ route, seconds, label }) => {
@@ -86,7 +86,7 @@ describe("earlier upsell offers", () => {
     expect(currentTime).toBe(10);
     fireEvent.timeUpdate(video);
     expect(
-      screen.queryAllByRole("link", { name: "Yes — add my 90-Day Activation Plan for $97" }),
+      screen.queryAllByRole("link", { name: "YES — I want to continue my journey" }),
     ).toHaveLength(0);
     expect(
       screen.getByText("Keep watching — your next step will appear below the video."),
@@ -94,7 +94,7 @@ describe("earlier upsell offers", () => {
   });
 
   it.each([
-    { route: activation, label: "Yes — add my 90-Day Activation Plan for $97" },
+    { route: activation, label: "YES — I want to continue my journey" },
     { route: journey, label: "Yes! Claim My Lifetime Sanctuary Pass ($37)" },
     { route: protection, label: "Yes — add the 7 Holy Seals for $47" },
   ])("reveals $label if the upsell video fails to load", ({ route, label }) => {
@@ -119,7 +119,7 @@ describe("VendePay upsell buttons", () => {
     {
       route: activation,
       path: "/faith-activation",
-      label: "Yes — add my 90-Day Activation Plan for $97",
+      label: "YES — I want to continue my journey",
       href: VENDEPAY_UPSELL_LINKS.activation,
     },
     {
@@ -149,5 +149,63 @@ describe("VendePay upsell buttons", () => {
       expect(link.getAttribute("href") ?? "").toContain(href);
     }
     expect(screen.getByText("Payments are processed securely by VendePay.")).toBeInTheDocument();
+  });
+});
+
+function revealOffer(route: { options: { component?: unknown } }) {
+  const Page = route.options.component as ComponentType;
+  const rendered = render(<Page />);
+  const video = rendered.container.querySelector("video");
+  if (!video) throw new Error("The upsell video must exist");
+  Object.defineProperty(video, "currentTime", { configurable: true, value: 60 });
+  fireEvent.timeUpdate(video);
+  return rendered;
+}
+
+describe("upsell offer copy", () => {
+  it("paints the shared warning bar solid red with white text", () => {
+    revealOffer(activation);
+    const banner = screen.getByText(/Do not close this page or press the back button/);
+    expect(banner.className).toContain("bg-red-600");
+    expect(banner.className).toContain("text-white");
+    expect(screen.getByText(/Your order is confirmed/)).toBeInTheDocument();
+  });
+
+  it("shows the first upsell receive card without a $97 or $197 price", () => {
+    revealOffer(activation);
+    expect(screen.getByRole("heading", { name: "What you receive today" })).toBeInTheDocument();
+    expect(screen.getByText("The 90-Day Sacred Activation Plan")).toBeInTheDocument();
+    expect(screen.getByText("Three 30-day waves:")).toBeInTheDocument();
+    expect(screen.getByText("Every day:")).toBeInTheDocument();
+    expect(screen.getByText("A small Daily Action")).toBeInTheDocument();
+    expect(screen.getByText("An Evening Sealing Prayer")).toBeInTheDocument();
+    expect(screen.getByText("Added to your Members app")).toBeInTheDocument();
+    expect(screen.getByText("One-time payment · Instant digital access · 7-day money-back guarantee")).toBeInTheDocument();
+    expect(screen.getByText("No thanks, I'll try to apply my Blueprint on my own")).toBeInTheDocument();
+    expect(screen.queryByText("$97")).toBeNull();
+    expect(screen.queryByText("$197")).toBeNull();
+    expect(screen.queryByText(/Regular price/)).toBeNull();
+  });
+
+  it("shows the $47 Heavenly Shield card without a third-party bank descriptor", () => {
+    revealOffer(protection);
+    expect(screen.getByRole("heading", { name: "Inside Heavenly Shield" })).toBeInTheDocument();
+    expect(screen.getByText("The Seal of the Blood")).toBeInTheDocument();
+    expect(screen.getByText("The Seal of Provision")).toBeInTheDocument();
+    expect(screen.getByText("Every seal includes")).toBeInTheDocument();
+    expect(screen.getByText("Psalm 91 closing prayer")).toBeInTheDocument();
+    expect(screen.getByText("A 7-day prayer journey · Instant digital access · also sent by email")).toBeInTheDocument();
+    expect(screen.getByText("$47")).toBeInTheDocument();
+    expect(screen.getByText("One-time charge of $47.")).toBeInTheDocument();
+    expect(screen.getByText("Instant digital access · Secure checkout · 7-day money-back guarantee")).toBeInTheDocument();
+    expect(screen.getByText("No thanks, take me to my Sanctuary")).toBeInTheDocument();
+    expect(screen.queryByText(/JARIK/i)).toBeNull();
+  });
+
+  it("keeps the Sanctuary lifetime offer on its existing price card", () => {
+    revealOffer(journey);
+    expect(screen.getAllByText("Sanctuary VIP Lifetime Pass").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("$37").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Yes! Claim My Lifetime Sanctuary Pass ($37)").length).toBeGreaterThan(0);
   });
 });
