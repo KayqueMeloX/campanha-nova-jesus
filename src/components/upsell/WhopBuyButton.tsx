@@ -12,10 +12,12 @@ export function WhopBuyButton({
   step,
   label,
   variant = "card",
+  className,
 }: {
   step: WhopUpsellStep;
   label: string;
   variant?: "card" | "wheel";
+  className?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [hold, setHold] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export function WhopBuyButton({
     <button
       type="button"
       disabled={busy}
-      className={variant === "wheel" ? WHEEL : CARD}
+      className={className ?? (variant === "wheel" ? WHEEL : CARD)}
       onClick={() => {
         if (lock.current) return;
         lock.current = true;
